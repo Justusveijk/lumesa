@@ -1,0 +1,13 @@
+:root {
+  --cream: #F4EEE0;
+  --cream-light: #FAF5E8;
+  --clay: #E8D9C4;
+  --bone: #1A1612;
+  --bone-soft: #3A332A;
+  --bone-mid: #5C544A;
+  --terracotta: #C0492A;
+  --terracotta-soft: #E2A48E;
+  --terracotta-deep: #8E3320;
+  --line: rgba(26, 22, 18, 0.12);
+  --line-strong: rgba(26, 22, 18, 0.24);
+}

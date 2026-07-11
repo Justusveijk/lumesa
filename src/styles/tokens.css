@@ -12,4 +12,8 @@
   --terracotta-deep: #8E3320;
   --line: rgba(26, 22, 18, 0.14);        /* hairline */
   --line-strong: rgba(26, 22, 18, 0.24);
+  --line-light: rgba(250, 246, 236, 0.16); /* hairline on dark surfaces (v6) */
+  --surface-dark: #2B241D;               /* MESAi dark stat card */
+  --shadow-lift: 0 24px 60px -30px rgba(26, 22, 18, 0.35);
+  --shadow-float: 0 30px 70px -34px rgba(26, 22, 18, 0.45);
 }

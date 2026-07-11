@@ -14,6 +14,10 @@
   --color-terracotta-deep: var(--terracotta-deep);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-line-light: var(--line-light);
+  --color-surface-dark: var(--surface-dark);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-float: var(--shadow-float);
   --font-display: var(--font-fraunces), serif;
   --font-body: var(--font-geist), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -23,18 +27,24 @@ body {
   background: var(--cream);
   color: var(--bone);
   font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
 }
 
-/* Paper-grain noise overlay — mandatory on every page (spec §4). */
+::selection {
+  background: var(--terracotta);
+  color: var(--cream-light);
+}
+
+/* Paper-grain noise overlay — mandatory on every page (spec §4, tuned to v6). */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 9999;
-  opacity: 0.6;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  z-index: 2000;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Display type utilities */
@@ -55,10 +65,10 @@ body::before {
   letter-spacing: 0.22em;
 }
 
-/* Visible keyboard focus — 2px terracotta outline (spec §4 quality floor). */
+/* Visible keyboard focus — 2px terracotta outline (spec §4 quality floor, v6). */
 :focus-visible {
   outline: 2px solid var(--terracotta);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: 2px;
 }
 

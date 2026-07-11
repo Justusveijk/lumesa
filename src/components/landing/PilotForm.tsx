@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/Button';
 
+// v6 pilot form: pill input + solid ink pill button, with a chip-style
+// confirmation on success.
 export function PilotForm() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -13,7 +14,6 @@ export function PilotForm() {
     e.preventDefault();
     if (loading) return;
     setLoading(true);
-
     try {
       const res = await fetch('/api/pilot-application', {
         method: 'POST',
@@ -24,12 +24,8 @@ export function PilotForm() {
         success?: boolean;
         error?: string;
       };
-
-      if (res.ok && data.success) {
-        setDone(true);
-      } else {
-        toast.error(data.error ?? 'Something went wrong. Please try again.');
-      }
+      if (res.ok && data.success) setDone(true);
+      else toast.error(data.error ?? 'Something went wrong. Please try again.');
     } catch {
       toast.error('Something went wrong. Please try again.');
     } finally {
@@ -39,36 +35,40 @@ export function PilotForm() {
 
   if (done) {
     return (
-      <div className="border-t border-line pt-8 text-center">
-        <p className="font-display text-2xl italic tracking-display text-terracotta">
-          You are on the list.
-        </p>
-        <p className="mt-3 font-body text-bone-soft">
-          We will be in touch as pilot places open in Amsterdam.
-        </p>
+      <div
+        className="pilot-form"
+        style={{ marginTop: 28 }}
+        role="status"
+        aria-live="polite"
+      >
+        <span
+          className="inline-flex items-center gap-2.5 rounded-full border border-line bg-cream px-5 py-3"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
+          <span className="h-2 w-2 rounded-full bg-terracotta" aria-hidden />
+          <span className="text-[15px]" style={{ color: 'var(--bone)' }}>
+            You are on the list. We will be in touch.
+          </span>
+        </span>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
-      <label htmlFor="pilot-email" className="sr-only">
-        Email address
-      </label>
+    <form className="pilot-form" onSubmit={handleSubmit}>
       <input
-        id="pilot-email"
-        name="email"
         type="email"
-        required
-        autoComplete="email"
+        name="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@restaurant.com"
-        className="w-full flex-1 rounded-full border border-line bg-cream-light px-5 py-3 font-body text-bone placeholder:text-bone-mid/60 focus:border-line-strong focus:outline-none"
+        placeholder="you@yourrestaurant.nl"
+        aria-label="Your email address"
+        autoComplete="email"
+        required
       />
-      <Button type="submit" size="md" disabled={loading} className="shrink-0">
-        {loading ? 'Sending' : 'Request a place'}
-      </Button>
+      <button className="btn btn-primary" type="submit" disabled={loading}>
+        {loading ? 'Sending…' : 'Apply for the pilot'}
+      </button>
     </form>
   );
 }

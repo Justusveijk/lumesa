@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, Geist } from 'next/font/google';
+import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
 import { Toaster } from 'sonner';
 import './globals.css';
 
@@ -14,6 +14,11 @@ const geist = Geist({
   variable: '--font-geist',
 });
 
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+});
+
 export const metadata: Metadata = {
   title: 'MESA — Every dish, understood.',
   description:
@@ -26,7 +31,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${geist.variable}`}>
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${geist.variable} ${geistMono.variable}`}
+    >
       <body className="min-h-dvh antialiased">
         {children}
         <Toaster

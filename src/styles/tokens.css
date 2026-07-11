@@ -1,13 +1,15 @@
 :root {
+  /* Locked brand palette — spec §4. Do not deviate. */
   --cream: #F4EEE0;
-  --cream-light: #FAF5E8;
+  --cream-light: #FAF6EC;
   --clay: #E8D9C4;
-  --bone: #1A1612;
-  --bone-soft: #3A332A;
-  --bone-mid: #5C544A;
+  --bone: #1A1612;        /* ink */
+  --bone-soft: #4A4138;   /* ink-soft */
+  --bone-mid: #6B6055;    /* muted labels/eyebrows */
+  --bone-dark: #221C16;   /* deep surface */
   --terracotta: #C0492A;
-  --terracotta-soft: #E2A48E;
+  --terracotta-soft: #D98C72;
   --terracotta-deep: #8E3320;
-  --line: rgba(26, 22, 18, 0.12);
+  --line: rgba(26, 22, 18, 0.14);        /* hairline */
   --line-strong: rgba(26, 22, 18, 0.24);
 }

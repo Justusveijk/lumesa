@@ -1,13 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Wordmark } from '@/components/brand/Wordmark';
 import { Button } from '@/components/ui/Button';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
-export default function LoginPage() {
+function LoginForm() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get('next') || '/dashboard';
+  const linkError = searchParams.get('error') === 'link';
+
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -17,15 +23,16 @@ export default function LoginPage() {
     setLoading(true);
 
     const supabase = createClient();
+    const redirect = new URL('/auth/callback', window.location.origin);
+    redirect.searchParams.set('next', next);
+
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
-      },
+      options: { emailRedirectTo: redirect.toString() },
     });
 
     if (error) {
-      toast.error('Could not send magic link. Try again.');
+      toast.error('Could not send the link. Please try again.');
     } else {
       setSent(true);
     }
@@ -33,45 +40,68 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex items-center justify-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-        className="w-full max-w-sm text-center"
-      >
-        <Wordmark size="md" className="mb-8" />
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+      className="w-full max-w-sm text-center"
+    >
+      <Link href="/" className="inline-block mb-10">
+        <Wordmark size="md" />
+      </Link>
 
-        {sent ? (
-          <div>
-            <h1 className="font-display text-2xl tracking-display text-bone mb-3">
-              Check your email.
-            </h1>
-            <p className="font-body text-bone-soft">
-              We sent a magic link to <strong>{email}</strong>. Click it to sign in.
+      {sent ? (
+        <div>
+          <h1 className="font-display text-3xl tracking-display text-bone mb-3">
+            Check your <span className="italic text-terracotta">inbox</span>.
+          </h1>
+          <p className="font-body text-bone-soft leading-relaxed">
+            We sent a link to <strong className="text-bone">{email}</strong>. Open
+            it on this device to sign in.
+          </p>
+        </div>
+      ) : (
+        <>
+          <h1 className="font-display text-3xl tracking-display text-bone mb-2">
+            Sign in.
+          </h1>
+          <p className="font-mono text-xs uppercase tracking-eyebrow text-bone-mid mb-8">
+            No password. We send you a link.
+          </p>
+
+          {linkError && (
+            <p className="mb-4 text-sm text-terracotta-deep font-body">
+              That link expired or was already used. Request a fresh one.
             </p>
-          </div>
-        ) : (
-          <>
-            <h1 className="font-display text-2xl tracking-display text-bone mb-8">
-              Sign in to your dashboard.
-            </h1>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                placeholder="your@email.com"
-                className="w-full px-4 py-3 rounded-xl bg-cream-light border border-line font-body text-bone placeholder:text-bone-mid/50 focus:outline-none focus:border-terracotta transition-colors"
-              />
-              <Button type="submit" size="lg" className="w-full" disabled={loading}>
-                {loading ? 'Sending...' : 'Send magic link'}
-              </Button>
-            </form>
-          </>
-        )}
-      </motion.div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              placeholder="you@restaurant.com"
+              aria-label="Email address"
+              className="w-full px-4 py-3 rounded-md bg-cream-light border border-line font-body text-bone placeholder:text-bone-mid/60 focus:border-terracotta transition-colors"
+            />
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+              {loading ? 'Sending…' : 'Send me a link'}
+            </Button>
+          </form>
+        </>
+      )}
+    </motion.div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="min-h-dvh flex items-center justify-center px-6">
+      <Suspense fallback={null}>
+        <LoginForm />
+      </Suspense>
     </div>
   );
 }

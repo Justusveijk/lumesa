@@ -8,6 +8,7 @@
   --color-bone: var(--bone);
   --color-bone-soft: var(--bone-soft);
   --color-bone-mid: var(--bone-mid);
+  --color-bone-dark: var(--bone-dark);
   --color-terracotta: var(--terracotta);
   --color-terracotta-soft: var(--terracotta-soft);
   --color-terracotta-deep: var(--terracotta-deep);
@@ -15,6 +16,7 @@
   --color-line-strong: var(--line-strong);
   --font-display: var(--font-fraunces), serif;
   --font-body: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
@@ -23,15 +25,16 @@ body {
   font-family: var(--font-body);
 }
 
+/* Paper-grain noise overlay — mandatory on every page (spec §4). */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 50;
+  z-index: 9999;
   opacity: 0.6;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Display type utilities */
@@ -40,10 +43,33 @@ body::before {
   font-variation-settings: 'opsz' 144, 'SOFT' 100;
 }
 
+.font-mono {
+  font-family: var(--font-mono);
+}
+
 .tracking-display {
   letter-spacing: -0.03em;
 }
 
 .tracking-eyebrow {
   letter-spacing: 0.22em;
+}
+
+/* Visible keyboard focus — 2px terracotta outline (spec §4 quality floor). */
+:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Respect reduced motion everywhere (spec §4). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

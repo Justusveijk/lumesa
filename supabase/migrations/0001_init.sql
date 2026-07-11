@@ -1,145 +1,199 @@
--- Restaurants (tenants)
+-- MESA V1 schema (final spec §5). Fresh build — supersedes the earlier "v2" schema.
+-- Every table carries created_at timestamptz default now().
+-- Secrets never touch this file. RLS is enabled on every table.
+
+-- Clean slate: drop any tables left from the superseded schema.
+drop table if exists waiter_signals cascade;
+drop table if exists insights cascade;
+drop table if exists ingredient_definitions cascade;
+drop table if exists owners cascade;
+drop table if exists recommendations cascade;
+drop table if exists quiz_sessions cascade;
+drop table if exists pairings cascade;
+drop table if exists allergen_confirmations cascade;
+drop table if exists tag_orders cascade;
+drop table if exists ingredient_explanations cascade;
+drop table if exists pilot_applications cascade;
+drop table if exists dishes cascade;
+drop table if exists restaurants cascade;
+
+-- ---------------------------------------------------------------------------
+-- Tables
+-- ---------------------------------------------------------------------------
+
 create table restaurants (
   id uuid primary key default gen_random_uuid(),
-  slug text unique not null,
+  owner_id uuid references auth.users not null,
   name text not null,
+  slug text unique not null,
   address text,
-  city text default 'Amsterdam',
-  country text default 'NL',
-  brand_primary_color text default '#C0492A',
-  logo_url text,
-  owner_email text not null,
-  subscription_status text default 'trial' check (subscription_status in ('trial','active','past_due','cancelled')),
-  pilot_until timestamptz,
-  stripe_customer_id text,
-  stripe_subscription_id text,
+  city text,
+  cuisine text,
+  tag_material text check (tag_material in ('steel','wood','recycled')),
+  table_count int,
+  status text not null default 'onboarding' check (status in ('onboarding','live','paused')),
+  went_live_at timestamptz,
+  -- onboarding progress so a chef can close the laptop mid-flow and resume (spec §9)
+  onboarding_step int not null default 1,
   created_at timestamptz default now()
 );
 
--- Dishes
 create table dishes (
   id uuid primary key default gen_random_uuid(),
-  restaurant_id uuid not null references restaurants(id) on delete cascade,
+  restaurant_id uuid references restaurants on delete cascade not null,
   name text not null,
   description text,
-  price decimal(10,2),
-  category text check (category in ('starter','main','dessert','side','drink_wine','drink_cocktail','drink_beer','drink_nonalc','other')),
-  flavor_tags text[] default '{}',
-  dietary_tags text[] default '{}',
-  hunger_fit text default 'medium' check (hunger_fit in ('light','medium','hungry')),
-  pairing_dish_ids uuid[] default '{}',
-  ingredients text[] default '{}',
-  is_active boolean default true,
-  display_order int default 0,
-  created_at timestamptz default now(),
-  updated_at timestamptz default now()
+  price numeric(8,2),
+  category text not null check (category in ('starter','main','dessert','side','drink','snack')),
+  flavour_tags jsonb not null default '{}',
+  diet_flags jsonb not null default '{}',
+  is_active boolean not null default true,
+  parse_confidence text default 'high' check (parse_confidence in ('high','low')),
+  sort_order int,
+  created_at timestamptz default now()
 );
 create index dishes_restaurant_idx on dishes(restaurant_id);
-create index dishes_category_idx on dishes(category);
 
--- Quiz sessions
+create table allergen_confirmations (
+  id uuid primary key default gen_random_uuid(),
+  dish_id uuid references dishes on delete cascade not null,
+  allergen text not null check (allergen in (
+    'gluten','crustaceans','eggs','fish','peanuts','soybeans','milk','nuts',
+    'celery','mustard','sesame','sulphites','lupin','molluscs')),
+  present boolean not null,
+  ai_suggested boolean not null,
+  confirmed_by uuid references auth.users not null,
+  confirmed_at timestamptz not null default now(),
+  created_at timestamptz default now(),
+  unique (dish_id, allergen)
+);
+
+create table pairings (
+  id uuid primary key default gen_random_uuid(),
+  dish_id uuid references dishes on delete cascade not null,
+  drink_dish_id uuid references dishes on delete cascade not null,
+  note text,
+  created_at timestamptz default now()
+);
+
 create table quiz_sessions (
   id uuid primary key default gen_random_uuid(),
-  restaurant_id uuid not null references restaurants(id) on delete cascade,
-  diner_intent text check (diner_intent in ('drinks','dinner','both')),
-  hunger_level text,
-  vibe_tags text[] default '{}',
-  avoid_tags text[] default '{}',
-  recommended_dish_ids uuid[] default '{}',
-  ordered_dish_ids uuid[] default '{}',
-  ordered_at timestamptz,
-  device_hash text,
+  restaurant_id uuid references restaurants not null,
+  answers jsonb not null,
+  locale text,
   created_at timestamptz default now()
 );
-create index quiz_restaurant_idx on quiz_sessions(restaurant_id);
-create index quiz_created_idx on quiz_sessions(created_at);
+create index quiz_sessions_restaurant_idx on quiz_sessions(restaurant_id);
+create index quiz_sessions_created_idx on quiz_sessions(created_at);
 
--- Owners
-create table owners (
+create table recommendations (
   id uuid primary key default gen_random_uuid(),
-  email text unique not null,
-  restaurant_id uuid not null references restaurants(id) on delete cascade,
-  role text default 'owner' check (role in ('owner','staff')),
+  session_id uuid references quiz_sessions on delete cascade not null,
+  dish_id uuid references dishes not null,
+  rank int not null check (rank in (1,2,3)),
+  reasoning text,
+  pairing_dish_id uuid references dishes,
   created_at timestamptz default now()
 );
 
--- Weekly insights cache
-create table insights (
-  id uuid primary key default gen_random_uuid(),
-  restaurant_id uuid not null references restaurants(id) on delete cascade,
-  week_of date not null,
-  cravings_gap jsonb default '[]',
-  bev_attach_rate decimal(5,2),
-  top_recommended jsonb default '[]',
-  hidden_heroes jsonb default '[]',
-  total_quizzes int default 0,
-  created_at timestamptz default now(),
-  unique(restaurant_id, week_of)
-);
-
--- Ingredient definitions cache
-create table ingredient_definitions (
-  id uuid primary key default gen_random_uuid(),
-  ingredient text unique not null,
-  language text default 'en',
-  definition text not null,
-  created_at timestamptz default now()
-);
-create index ingredient_lookup on ingredient_definitions(lower(ingredient), language);
-
--- Waiter signals
-create table waiter_signals (
-  id uuid primary key default gen_random_uuid(),
-  restaurant_id uuid not null references restaurants(id) on delete cascade,
-  quiz_session_id uuid references quiz_sessions(id),
-  table_identifier text,
-  signal_type text default 'ready_to_order',
-  acknowledged boolean default false,
-  created_at timestamptz default now()
-);
-
--- Pilot application leads from marketing site
 create table pilot_applications (
   id uuid primary key default gen_random_uuid(),
-  restaurant_name text not null,
-  contact_email text not null,
-  contact_name text,
-  phone text,
-  city text,
+  email text not null,
+  source text default 'landing',
   created_at timestamptz default now()
 );
 
--- RLS
+create table tag_orders (
+  id uuid primary key default gen_random_uuid(),
+  restaurant_id uuid references restaurants not null,
+  material text not null,
+  quantity int not null,
+  status text not null default 'requested',
+  created_at timestamptz default now()
+);
+
+-- Ingredient explanations cache for the diner flow (spec §10:
+-- "tappable unfamiliar-ingredient explanations, cached per ingredient per restaurant").
+-- Not in §5's list but required by §10. Written/read via the service role only.
+create table ingredient_explanations (
+  id uuid primary key default gen_random_uuid(),
+  restaurant_id uuid references restaurants on delete cascade not null,
+  ingredient text not null,
+  explanation text not null,
+  created_at timestamptz default now(),
+  unique (restaurant_id, ingredient)
+);
+
+-- ---------------------------------------------------------------------------
+-- Row Level Security (spec §3, §5)
+-- Owners reach only their own rows (owner_id = auth.uid(), joined through
+-- restaurant/dish where needed). quiz_sessions, recommendations,
+-- pilot_applications, ingredient_explanations, tag_orders are reached by the
+-- server via the service role, which bypasses RLS — so no anon policies exist
+-- and the anon key can never read across tenants.
+-- ---------------------------------------------------------------------------
+
 alter table restaurants enable row level security;
 alter table dishes enable row level security;
+alter table allergen_confirmations enable row level security;
+alter table pairings enable row level security;
 alter table quiz_sessions enable row level security;
-alter table owners enable row level security;
-alter table insights enable row level security;
-alter table ingredient_definitions enable row level security;
-alter table waiter_signals enable row level security;
+alter table recommendations enable row level security;
 alter table pilot_applications enable row level security;
+alter table tag_orders enable row level security;
+alter table ingredient_explanations enable row level security;
 
--- Public read for the consumer quiz
-create policy "public_read_restaurants" on restaurants for select using (true);
-create policy "public_read_dishes" on dishes for select using (is_active = true);
-create policy "public_read_ingredients" on ingredient_definitions for select using (true);
-create policy "public_insert_quiz" on quiz_sessions for insert with check (true);
-create policy "public_insert_signal" on waiter_signals for insert with check (true);
-create policy "public_insert_pilot" on pilot_applications for insert with check (true);
+create policy owner_all_restaurants on restaurants
+  for all
+  using (owner_id = auth.uid())
+  with check (owner_id = auth.uid());
 
--- Owners full access to their restaurant
-create policy "owner_full_access_restaurant" on restaurants for all using (
-  id in (select restaurant_id from owners where email = auth.jwt() ->> 'email')
-);
-create policy "owner_full_access_dishes" on dishes for all using (
-  restaurant_id in (select restaurant_id from owners where email = auth.jwt() ->> 'email')
-);
-create policy "owner_read_quiz" on quiz_sessions for select using (
-  restaurant_id in (select restaurant_id from owners where email = auth.jwt() ->> 'email')
-);
-create policy "owner_read_insights" on insights for select using (
-  restaurant_id in (select restaurant_id from owners where email = auth.jwt() ->> 'email')
-);
-create policy "owner_read_signals" on waiter_signals for all using (
-  restaurant_id in (select restaurant_id from owners where email = auth.jwt() ->> 'email')
-);
+create policy owner_all_dishes on dishes
+  for all
+  using (restaurant_id in (select id from restaurants where owner_id = auth.uid()))
+  with check (restaurant_id in (select id from restaurants where owner_id = auth.uid()));
+
+create policy owner_all_allergen_confirmations on allergen_confirmations
+  for all
+  using (dish_id in (
+    select d.id from dishes d
+    join restaurants r on r.id = d.restaurant_id
+    where r.owner_id = auth.uid()))
+  with check (dish_id in (
+    select d.id from dishes d
+    join restaurants r on r.id = d.restaurant_id
+    where r.owner_id = auth.uid()));
+
+create policy owner_all_pairings on pairings
+  for all
+  using (dish_id in (
+    select d.id from dishes d
+    join restaurants r on r.id = d.restaurant_id
+    where r.owner_id = auth.uid()))
+  with check (dish_id in (
+    select d.id from dishes d
+    join restaurants r on r.id = d.restaurant_id
+    where r.owner_id = auth.uid()));
+
+create policy owner_all_tag_orders on tag_orders
+  for all
+  using (restaurant_id in (select id from restaurants where owner_id = auth.uid()))
+  with check (restaurant_id in (select id from restaurants where owner_id = auth.uid()));
+
+-- Owners may read their own reporting data (sessions + recommendations).
+create policy owner_read_quiz_sessions on quiz_sessions
+  for select
+  using (restaurant_id in (select id from restaurants where owner_id = auth.uid()));
+
+create policy owner_read_recommendations on recommendations
+  for select
+  using (session_id in (
+    select qs.id from quiz_sessions qs
+    join restaurants r on r.id = qs.restaurant_id
+    where r.owner_id = auth.uid()));
+
+-- ---------------------------------------------------------------------------
+-- Retention (spec §5): quiz_sessions store no PII and are purged after 90 days.
+-- V1 has no cron; run this periodically (Supabase scheduled function / manual).
+-- ---------------------------------------------------------------------------
+-- delete from quiz_sessions where created_at < now() - interval '90 days';

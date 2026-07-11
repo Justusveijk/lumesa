@@ -4,10 +4,11 @@ import { motion } from 'framer-motion';
 import type { Recommendation } from '@/types/db';
 import { IngredientText } from './IngredientText';
 
+// Rank labels match the v6 phone mock exactly (the public promise).
 const RANK_LABELS: Record<1 | 2 | 3, string> = {
-  1: 'Nº1 · Best match',
-  2: 'Nº2 · Close second',
-  3: 'Nº3 · The wildcard',
+  1: 'Nº1 — Best match',
+  2: 'Nº2 — Close second',
+  3: 'Nº3 — The wildcard',
 };
 
 export function RecommendationCard({

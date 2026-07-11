@@ -8,8 +8,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary:
-    'bg-terracotta text-cream hover:bg-terracotta-deep active:bg-terracotta-deep',
+  // v6 ink pill: ink surface, cream-light label at weight 600, terracotta on hover.
+  primary: 'bg-bone text-cream-light font-semibold hover:bg-terracotta',
   secondary:
     'bg-cream-light text-bone border border-line hover:border-line-strong',
   ghost: 'text-bone-soft hover:text-bone',

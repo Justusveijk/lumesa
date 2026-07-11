@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
+import { Ledger, LedgerRow } from '@/components/brand/Ledger';
 import { TAG_MATERIALS } from '@/lib/constants';
 import type { Restaurant } from '@/types/db';
 
@@ -61,14 +62,18 @@ export function StepGoLive({ restaurant, dishCount, confirmedCount }: StepGoLive
           the rest.
         </p>
 
-        <div className="mx-auto mt-8 flex max-w-md items-center gap-2 rounded-md border border-line bg-cream-light px-4 py-3">
+        <div
+          className="mx-auto mt-8 flex max-w-md items-center gap-3 rounded-full border border-line bg-cream-light px-4 py-2.5"
+          style={{ boxShadow: 'var(--shadow-float)' }}
+        >
+          <span className="h-2 w-2 shrink-0 rounded-full bg-terracotta" aria-hidden />
           <span className="flex-1 truncate text-left font-mono text-sm text-bone">
             {live.liveUrl}
           </span>
           <button
             type="button"
             onClick={copy}
-            className="rounded-full bg-terracotta px-4 py-1.5 font-body text-sm text-cream hover:bg-terracotta-deep"
+            className="shrink-0 rounded-full bg-bone px-4 py-1.5 font-body text-sm font-semibold text-cream-light hover:bg-terracotta"
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
@@ -94,24 +99,13 @@ export function StepGoLive({ restaurant, dishCount, confirmedCount }: StepGoLive
         ordered.
       </p>
 
-      <dl className="mt-8 divide-y divide-line border-y border-line">
-        <div className="flex items-center justify-between py-4">
-          <dt className="font-body text-bone-soft">Dishes on the menu</dt>
-          <dd className="font-display text-xl text-bone">{dishCount}</dd>
-        </div>
-        <div className="flex items-center justify-between py-4">
-          <dt className="font-body text-bone-soft">Allergen sign-offs</dt>
-          <dd className="font-display text-xl text-bone">
-            {confirmedCount} of {dishCount}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between py-4">
-          <dt className="font-body text-bone-soft">Tag order</dt>
-          <dd className="font-display text-xl text-bone">
-            {quantity} × {materialLabel}
-          </dd>
-        </div>
-      </dl>
+      <div className="mt-8">
+        <Ledger>
+          <LedgerRow label="Dishes on the menu" value={dishCount} />
+          <LedgerRow label="Allergen sign-offs" value={`${confirmedCount} of ${dishCount}`} />
+          <LedgerRow label="Tag order" value={`${quantity} × ${materialLabel}`} />
+        </Ledger>
+      </div>
 
       {!allConfirmed && (
         <p className="mt-4 font-body text-sm text-terracotta">

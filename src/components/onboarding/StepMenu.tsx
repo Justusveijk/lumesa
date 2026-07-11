@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
+import { Surface } from '@/components/brand/Surface';
 
 interface StepMenuProps {
   restaurantId: string;
@@ -66,35 +67,40 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
 
   return (
     <div className="space-y-5">
-      <div
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          addFiles(e.dataTransfer.files);
-        }}
-        onClick={() => inputRef.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
-        }}
-        className="cursor-pointer rounded-md border-2 border-dashed border-line-strong p-10 text-center transition-colors hover:border-terracotta"
-      >
-        <p className="font-body text-bone-soft">
-          Drop your menu photos or one PDF here. Or click to browse.
-        </p>
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">
-          JPG · PNG · PDF
-        </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPT}
-          multiple
-          className="hidden"
-          onChange={(e) => addFiles(e.target.files)}
-        />
-      </div>
+      <h2 className="mb-2 font-display text-3xl tracking-display text-bone">
+        Show us your <span className="italic text-terracotta">menu</span>.
+      </h2>
+      <Surface className="p-3">
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            addFiles(e.dataTransfer.files);
+          }}
+          onClick={() => inputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+          }}
+          className="cursor-pointer rounded-md border border-dashed border-line-strong p-10 text-center transition-colors hover:border-terracotta"
+        >
+          <p className="font-body text-bone-soft">
+            Drop your menu photos or one PDF here. Or click to browse.
+          </p>
+          <p className="mt-1 font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">
+            JPG · PNG · PDF
+          </p>
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT}
+            multiple
+            className="hidden"
+            onChange={(e) => addFiles(e.target.files)}
+          />
+        </div>
+      </Surface>
 
       {files.length > 0 && (
         <ul className="space-y-1">

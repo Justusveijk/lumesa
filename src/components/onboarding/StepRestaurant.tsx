@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
+import { Surface } from '@/components/brand/Surface';
+import { MaterialSwatch } from '@/components/brand/MaterialSwatch';
 import { CUISINES, TAG_MATERIALS, type TagMaterial } from '@/lib/constants';
 import type { Restaurant } from '@/types/db';
 
@@ -99,15 +101,20 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
     'w-full rounded-md border border-line bg-cream-light px-4 py-3 font-body text-bone placeholder:text-bone-mid/60 focus:border-terracotta transition-colors';
 
   return (
-    <form onSubmit={submit} className="space-y-5">
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        required
-        placeholder="Restaurant name"
-        className={field}
-        aria-label="Restaurant name"
-      />
+    <div>
+      <h2 className="mb-6 font-display text-3xl tracking-display text-bone">
+        Where do we <span className="italic text-terracotta">find</span> you?
+      </h2>
+      <Surface className="p-6">
+        <form onSubmit={submit} className="space-y-5">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            placeholder="Restaurant name"
+            className={field}
+            aria-label="Restaurant name"
+          />
 
       <div>
         <div className="flex items-center rounded-md border border-line bg-cream-light px-4 py-3">
@@ -123,9 +130,14 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
             aria-label="Web address"
           />
         </div>
-        <p className="mt-1 font-mono text-[10px] uppercase tracking-eyebrow">
+        <p className="mt-2 font-mono text-[10px] uppercase tracking-eyebrow">
           {slugState === 'checking' && <span className="text-bone-mid">Checking…</span>}
-          {slugState === 'ok' && <span className="text-bone-soft">Available</span>}
+          {slugState === 'ok' && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream px-2.5 py-1 text-terracotta">
+              <span className="h-1.5 w-1.5 rounded-full bg-terracotta" aria-hidden />
+              Available
+            </span>
+          )}
           {slugState === 'taken' && <span className="text-terracotta">Taken, try another</span>}
           {slugState === 'invalid' && (
             <span className="text-terracotta">Lowercase, numbers and hyphens</span>
@@ -183,21 +195,24 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
               type="button"
               aria-pressed={material === m.key}
               onClick={() => setMaterial(m.key)}
-              className={`rounded-md border px-3 py-4 text-left transition-colors ${
+              className={`flex flex-col items-start gap-3 rounded-md border px-4 py-4 text-left transition-colors ${
                 material === m.key
                   ? 'border-terracotta bg-terracotta/5'
                   : 'border-line hover:border-bone-soft'
               }`}
             >
-              <span className="block font-body text-sm text-bone">{m.label}</span>
+              <MaterialSwatch material={m.key} size={36} />
+              <span className="font-body text-sm text-bone">{m.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={!canSubmit || saving}>
-        {saving ? 'Saving…' : 'Continue to menu'}
-      </Button>
-    </form>
+          <Button type="submit" size="lg" className="w-full" disabled={!canSubmit || saving}>
+            {saving ? 'Saving…' : 'Continue to menu'}
+          </Button>
+        </form>
+      </Surface>
+    </div>
   );
 }

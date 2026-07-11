@@ -70,7 +70,7 @@ function Pill({
       onClick={onClick}
       className={`rounded-full border px-4 py-2 font-body text-sm transition-colors ${
         active
-          ? 'border-terracotta bg-terracotta text-cream'
+          ? 'border-bone bg-bone text-cream-light'
           : 'border-line text-bone hover:border-bone-soft'
       }`}
     >
@@ -461,15 +461,18 @@ export function DinerFlow({
                 </div>
               ) : (
                 <>
-                  <p className="mb-6 font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">
-                    {results.recommendations.length < 3
-                      ? `Only ${results.recommendations.length} safe ${
-                          results.recommendations.length === 1 ? 'dish' : 'dishes'
-                        } fit what you asked. Here ${
-                          results.recommendations.length === 1 ? 'it is' : 'they are'
-                        }.`
-                      : 'Three for you'}
-                  </p>
+                  {results.recommendations.length < 3 ? (
+                    <h2 className="mb-6 font-display text-2xl leading-snug tracking-display text-bone">
+                      {results.recommendations.length}{' '}
+                      {results.recommendations.length === 1 ? 'dish is' : 'dishes are'} safe
+                      for you tonight. Here{' '}
+                      {results.recommendations.length === 1 ? 'it is' : 'they are'}.
+                    </h2>
+                  ) : (
+                    <p className="mb-6 font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">
+                      Three for you
+                    </p>
+                  )}
                   <div className="space-y-4">
                     {results.recommendations.map((rec, i) => (
                       <RecommendationCard

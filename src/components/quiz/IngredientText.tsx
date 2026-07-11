@@ -75,7 +75,8 @@ function IngredientTooltip({
 // §10). Keyboard accessible. Falls back to plain text when nothing to highlight.
 export function IngredientText({ description, ingredients, restaurantId }: IngredientTextProps) {
   const [active, setActive] = useState<string | null>(null);
-  const refs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  // The currently-open button element, captured on click (not read during render).
+  const anchorRef = useRef<HTMLButtonElement | null>(null);
 
   if (!description || ingredients.length === 0) {
     return <p className="font-body text-base leading-relaxed text-bone-soft">{description}</p>;
@@ -96,10 +97,10 @@ export function IngredientText({ description, ingredients, restaurantId }: Ingre
           <span key={i} className="relative inline-block">
             <button
               type="button"
-              ref={(el) => {
-                refs.current.set(matched, el);
+              onClick={(e) => {
+                anchorRef.current = e.currentTarget;
+                setActive(active === matched ? null : matched);
               }}
-              onClick={() => setActive(active === matched ? null : matched)}
               aria-expanded={active === matched}
               className="cursor-pointer underline decoration-terracotta/40 decoration-1 underline-offset-2 transition-colors hover:decoration-terracotta"
             >
@@ -110,7 +111,7 @@ export function IngredientText({ description, ingredients, restaurantId }: Ingre
                 ingredient={matched}
                 restaurantId={restaurantId}
                 onClose={() => setActive(null)}
-                anchorRef={{ current: refs.current.get(matched) ?? null }}
+                anchorRef={anchorRef}
               />
             )}
           </span>

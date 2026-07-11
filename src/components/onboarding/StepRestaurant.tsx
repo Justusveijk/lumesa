@@ -28,18 +28,18 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
     restaurant?.table_count != null ? String(restaurant.table_count) : ''
   );
   const [material, setMaterial] = useState<TagMaterial>(restaurant?.tag_material ?? 'steel');
-  const [slug, setSlug] = useState(restaurant?.slug ?? '');
+  const [slugManual, setSlugManual] = useState(restaurant?.slug ?? '');
   const [slugEdited, setSlugEdited] = useState(Boolean(restaurant?.slug));
   const [slugState, setSlugState] = useState<'idle' | 'checking' | 'ok' | 'taken' | 'invalid'>('idle');
   const [saving, setSaving] = useState(false);
 
-  // Auto-slug from name until the chef edits the slug directly.
-  useEffect(() => {
-    if (!slugEdited) setSlug(slugify(name));
-  }, [name, slugEdited]);
+  // Slug is derived from the name until the chef edits it directly (no effect).
+  const slug = slugEdited ? slugManual : slugify(name);
 
-  // Live uniqueness check (debounced).
+  // Live uniqueness check (debounced). Debounced async validation reacting to
+  // input is a legitimate effect; the state writes below are intentional.
   const checkRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (!slug) return setSlugState('idle');
     if (!/^[a-z0-9-]{2,60}$/.test(slug)) return setSlugState('invalid');
@@ -60,6 +60,7 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
       if (checkRef.current) clearTimeout(checkRef.current);
     };
   }, [slug, restaurant?.id]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const canSubmit = useMemo(
     () => name.trim().length > 0 && (slugState === 'ok' || (restaurant?.slug === slug && slug)),
@@ -115,7 +116,7 @@ export function StepRestaurant({ restaurant, onSaved }: StepRestaurantProps) {
             value={slug}
             onChange={(e) => {
               setSlugEdited(true);
-              setSlug(e.target.value.toLowerCase());
+              setSlugManual(e.target.value.toLowerCase());
             }}
             placeholder="your-name"
             className="flex-1 bg-transparent font-mono text-sm text-bone focus:outline-none"

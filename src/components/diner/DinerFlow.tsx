@@ -157,9 +157,13 @@ export function DinerFlow({
       if (raw) {
         const p = JSON.parse(raw) as { diets?: DietFlag[]; avoid_allergens?: Allergen[] };
         if (p.diets?.length || p.avoid_allergens?.length) {
+          // Hydrating from localStorage must happen after mount (no localStorage
+          // during SSR), so these state writes are a legitimate external sync.
+          /* eslint-disable react-hooks/set-state-in-effect */
           setDiets(p.diets ?? []);
           setAvoid(p.avoid_allergens ?? []);
           setHasPrefs(true);
+          /* eslint-enable react-hooks/set-state-in-effect */
         }
       }
     } catch {

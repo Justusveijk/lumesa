@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MESA — The menu, narrowed</title>
+<meta name="description" content="Tap the tag on your table. Thirty seconds later you're choosing between three dishes worth ordering. MESA narrows. You choose." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --cream:#F4EEE0;
+  --cream-light:#FAF6EC;
+  --ink:#1A1612;
+  --ink-soft:#4A4138;
+  --terracotta:#C0492A;
+  --terracotta-soft:#D98C72;
+  --bone-dark:#221C16;
+  --hairline:rgba(26,22,18,.14);
+  --hairline-light:rgba(250,246,236,.16);
+  --shadow-lift:0 24px 60px -30px rgba(26,22,18,.35);
+  --shadow-float:0 30px 70px -34px rgba(26,22,18,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--cream);color:var(--ink);
+  font-family:'Geist',system-ui,sans-serif;font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:2000;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--terracotta);color:var(--cream-light)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta);font-weight:500}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:clamp(44px,7vw,84px)}
+h2{font-size:clamp(32px,4.6vw,52px)}
+h3{font-size:clamp(20px,2.3vw,25px)}
+.accent-i{font-style:italic;color:var(--terracotta)}
+p.lede{font-size:clamp(18px,2vw,21px);color:var(--ink-soft);max-width:46ch}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--cream) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--hairline)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px}
+.wordmark{font-family:'Fraunces',serif;font-weight:600;font-size:22px;letter-spacing:.02em;display:inline-flex;align-items:baseline;gap:2px;text-decoration:none}
+.wordmark .dot{width:8px;height:8px;border-radius:50%;background:var(--terracotta);display:inline-block;transform:translateY(-1px)}
+.nav-links{display:flex;gap:32px;align-items:center;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--ink-soft);transition:color .18s}
+.nav-links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:15px;padding:13px 26px;border-radius:100px;text-decoration:none;transition:transform .18s ease,background .18s ease;border:1px solid transparent;cursor:pointer;font-family:'Geist',sans-serif}
+.btn-primary{background:var(--ink);color:var(--cream-light);font-weight:600}
+.btn-primary:hover{background:var(--terracotta);color:var(--cream-light);transform:translateY(-1px)}
+.btn-ghost{border-color:var(--hairline);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+.nav-links .btn{padding:11px 22px;font-size:14.5px;letter-spacing:.01em}
+@media(max-width:760px){.nav-links a:not(.btn){display:none}}
+
+/* HERO */
+.hero{padding:clamp(64px,9vw,120px) 0 clamp(70px,9vw,120px);position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,6vw,80px);align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{margin:22px 0 24px}
+.hero .lede{margin-bottom:36px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-note{margin-top:24px;font-size:14px;color:var(--ink-soft)}
+.hero-note strong{color:var(--ink);font-weight:500}
+
+/* hero scene: stacked surfaces + tag + floating chip */
+.tag-stage{display:flex;flex-direction:column;align-items:center;gap:28px;position:relative}
+.scene{position:relative;width:min(390px,86vw);aspect-ratio:1/1}
+.table-surface{
+  position:absolute;inset:0;border-radius:6px;
+  background:linear-gradient(160deg,rgba(26,22,18,.05),rgba(26,22,18,0) 55%),var(--cream-light);
+  border:1px solid var(--hairline);
+  display:flex;align-items:center;justify-content:center;
+  transform:rotate(-2deg);box-shadow:var(--shadow-lift);
+}
+.table-surface::after{content:"";position:absolute;inset:14px;border:1px solid var(--hairline);border-radius:3px;pointer-events:none}
+.surface-behind{
+  position:absolute;inset:0;border-radius:6px;background:var(--cream-light);
+  border:1px solid var(--hairline);transform:rotate(3deg) translate(14px,10px);
+  opacity:.55;
+}
+.nfc-tag{
+  width:132px;height:132px;border-radius:50%;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .5s ease;
+  box-shadow:0 2px 3px rgba(26,22,18,.22),0 16px 30px -12px rgba(26,22,18,.42),inset 0 1px 1px rgba(255,255,255,.35);
+}
+.nfc-tag::before{content:"";position:absolute;inset:10px;border-radius:50%;border:1px solid rgba(26,22,18,.18)}
+.nfc-tag[data-material="steel"]{background:conic-gradient(from 210deg,#c9c9c6,#f0f0ee 18%,#b4b4b1 38%,#e6e6e3 55%,#a9a9a6 74%,#dcdcd9 90%,#c9c9c6)}
+.nfc-tag[data-material="wood"]{background:repeating-linear-gradient(84deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px),linear-gradient(150deg,#4a3223,#2e1e13 60%,#3b2718)}
+.nfc-tag[data-material="plastic"]{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 46%),linear-gradient(150deg,#B7AE9C,#9B937F)}
+.tag-mark{font-family:'Fraunces',serif;font-weight:600;font-size:17px;letter-spacing:.04em;display:flex;align-items:baseline;gap:2px;position:relative;z-index:1}
+.nfc-tag[data-material="steel"] .tag-mark{color:#3f3f3c}
+.nfc-tag[data-material="wood"] .tag-mark{color:#EAD9C4}
+.nfc-tag[data-material="plastic"] .tag-mark{color:#332F26}
+.tag-mark .dot{width:6px;height:6px;border-radius:50%;background:var(--terracotta);display:inline-block}
+.pulse{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.pulse span{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--terracotta);opacity:0;animation:pulse 2.6s cubic-bezier(.2,.6,.35,1) infinite}
+.pulse span:nth-child(2){animation-delay:.65s}
+.pulse span:nth-child(3){animation-delay:1.3s}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(1.65);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse span{animation:none;opacity:0}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* floating confirmation chip */
+.chip{
+  position:absolute;right:-6%;top:12%;
+  background:var(--cream-light);border:1px solid var(--hairline);border-radius:100px;
+  padding:10px 18px;font-size:13.5px;color:var(--ink-soft);
+  box-shadow:var(--shadow-float);transform:rotate(2deg);
+  display:flex;align-items:center;gap:9px;white-space:nowrap;
+}
+.chip .tick{width:8px;height:8px;border-radius:50%;background:var(--terracotta);flex:none}
+.chip strong{color:var(--ink);font-weight:500}
+.chip.two{right:auto;left:-8%;top:auto;bottom:10%;transform:rotate(-2deg)}
+@media(max-width:900px){.chip{right:0}.chip.two{left:0}}
+.material-picker{display:flex;gap:10px;align-items:center}
+.material-picker button{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:9px 16px;border-radius:100px;border:1px solid var(--hairline);background:transparent;color:var(--ink-soft);cursor:pointer;transition:all .18s ease}
+.material-picker button:hover{border-color:var(--ink);color:var(--ink)}
+.material-picker button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream-light)}
+
+/* STATS */
+.stats{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+@media(max-width:760px){.stats-grid{grid-template-columns:1fr}}
+.stat{padding:clamp(28px,4vw,44px) clamp(4px,2vw,32px)}
+.stat+.stat{border-left:1px solid var(--hairline)}
+@media(max-width:760px){.stat+.stat{border-left:none;border-top:1px solid var(--hairline)}}
+.stat .num{font-family:'Fraunces',serif;font-size:clamp(34px,4vw,46px);font-weight:500;line-height:1}
+.stat .num em{font-style:italic;color:var(--terracotta)}
+.stat .cap{margin-top:10px;font-size:14.5px;color:var(--ink-soft);max-width:26ch}
+
+/* SECTIONS */
+section{padding:clamp(68px,9vw,116px) 0}
+.section-head{max-width:620px;margin-bottom:clamp(36px,5vw,56px)}
+.section-head .eyebrow{display:block;margin-bottom:16px}
+.section-head p{margin-top:18px;color:var(--ink-soft);font-size:clamp(17px,1.8vw,19px);max-width:50ch}
+
+/* VETO — tightened */
+.veto{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(36px,6vw,80px);align-items:center}
+@media(max-width:860px){.veto{grid-template-columns:1fr}}
+.veto-quote{font-family:'Fraunces',serif;font-size:clamp(26px,3.4vw,38px);line-height:1.3;font-weight:400}
+.veto-quote em{font-style:italic;color:var(--terracotta)}
+.veto-body p{color:var(--ink-soft);font-size:clamp(16px,1.8vw,18px)}
+.veto-body p+p{margin-top:14px}
+.veto-body strong{color:var(--ink);font-weight:500}
+
+/* HOW IT WORKS — phone mock carries the story */
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,88px);align-items:center}
+@media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+.steps-v{list-style:none}
+.steps-v li{display:flex;gap:20px;padding:clamp(18px,2.4vw,26px) 0;border-top:1px solid var(--hairline);align-items:baseline}
+.steps-v .k{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--terracotta);flex:none;width:34px}
+.steps-v h3{font-size:clamp(18px,2vw,21px);margin-bottom:4px}
+.steps-v p{font-size:15px;color:var(--ink-soft)}
+/* phone */
+.phone-wrap{display:flex;justify-content:center;position:relative}
+.phone{
+  width:min(320px,80vw);border-radius:38px;background:var(--cream-light);
+  border:1px solid var(--hairline);padding:22px 18px 26px;
+  box-shadow:var(--shadow-float);transform:rotate(2deg);position:relative;
+}
+.phone::before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:64px;height:5px;border-radius:100px;background:var(--hairline)}
+.phone-head{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:16px 4px 14px;display:flex;justify-content:space-between}
+.phone-head b{color:var(--terracotta);font-weight:500}
+.rec{border:1px solid var(--hairline);border-radius:14px;padding:16px;background:var(--cream)}
+.rec+.rec{margin-top:10px}
+.rec .rk{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta)}
+.rec h4{font-family:'Fraunces',serif;font-weight:500;font-size:18px;margin:6px 0 4px}
+.rec .why{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.rec .pair{margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline);font-size:12px;color:var(--ink-soft);display:flex;gap:8px;align-items:baseline}
+.rec .pair .dot{width:5px;height:5px;border-radius:50%;background:var(--terracotta);flex:none;transform:translateY(-2px)}
+.rec.dim{opacity:.55;transform:scale(.985)}
+.rec.dim h4{font-size:16px}
+
+/* TAG SECTION */
+.tag-section{background:var(--cream-light);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.materials{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.5vw,28px)}
+@media(max-width:760px){.materials{grid-template-columns:1fr}}
+.material-card{padding:clamp(22px,3vw,32px) 0;border-top:1px solid var(--hairline)}
+.material-card .swatch{width:52px;height:52px;border-radius:50%;margin-bottom:16px;box-shadow:0 3px 5px rgba(26,22,18,.22),0 14px 24px -14px rgba(26,22,18,.4),inset 0 1px 1px rgba(255,255,255,.3)}
+.swatch.steel{background:conic-gradient(from 210deg,#c9c9c6,#f0f0ee 18%,#b4b4b1 38%,#e6e6e3 55%,#a9a9a6 74%,#dcdcd9 90%,#c9c9c6)}
+.swatch.wood{background:repeating-linear-gradient(84deg,rgba(0,0,0,.16) 0 1.5px,transparent 1.5px 5px),linear-gradient(150deg,#4a3223,#2e1e13 60%,#3b2718)}
+.swatch.plastic{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.28),transparent 46%),linear-gradient(150deg,#B7AE9C,#9B937F)}
+.material-card h3{font-size:19px;margin-bottom:6px}
+.material-card p{font-size:15px;color:var(--ink-soft)}
+/* photo slots for future tag photography */
+.photo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.5vw,28px);margin-top:clamp(34px,4vw,48px)}
+@media(max-width:760px){.photo-row{grid-template-columns:1fr}}
+.photo-slot{
+  aspect-ratio:4/3;border-radius:6px;overflow:hidden;position:relative;
+  background:linear-gradient(155deg,rgba(26,22,18,.06),rgba(26,22,18,.02));
+  border:1px solid var(--hairline);box-shadow:var(--shadow-lift);
+  display:flex;align-items:center;justify-content:center;
+}
+.photo-slot .mini-tag{width:72px;height:72px;border-radius:50%;box-shadow:0 2px 3px rgba(26,22,18,.25),0 12px 22px -10px rgba(26,22,18,.4)}
+.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nothing-list{margin-top:clamp(36px,5vw,52px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.5vw,28px)}
+@media(max-width:760px){.nothing-list{grid-template-columns:1fr}}
+.nothing{font-size:15px;color:var(--ink-soft);padding-top:16px;border-top:1px solid var(--hairline)}
+.nothing strong{display:block;color:var(--ink);font-weight:500;margin-bottom:2px;font-size:16px}
+
+/* MESAI */
+.mesai{background:var(--bone-dark);color:var(--cream-light);position:relative;overflow:hidden}
+.mesai .eyebrow{color:var(--terracotta-soft)}
+.mesai .section-head p{color:rgba(250,246,236,.7)}
+.mesai-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:center}
+@media(max-width:900px){.mesai-grid{grid-template-columns:1fr}}
+.mesai-points{list-style:none}
+.mesai-points li{padding:clamp(18px,2.4vw,24px) 0;border-top:1px solid var(--hairline-light)}
+.mesai-points h3{color:var(--cream-light);font-size:clamp(18px,2vw,21px);margin-bottom:4px}
+.mesai-points p{font-size:15px;color:rgba(250,246,236,.65)}
+/* floating dashboard card */
+.dash-wrap{display:flex;justify-content:center;position:relative}
+.dash-card{
+  width:min(360px,86vw);border-radius:16px;background:#2B241D;
+  border:1px solid var(--hairline-light);padding:26px;
+  box-shadow:0 34px 80px -36px rgba(0,0,0,.7);transform:rotate(-2deg);
+}
+.dash-card .dk{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta-soft)}
+.dash-card .big{font-family:'Fraunces',serif;font-size:56px;font-weight:500;color:var(--cream-light);line-height:1.05;margin:10px 0 2px}
+.dash-card .sub{font-size:13.5px;color:rgba(250,246,236,.6)}
+.dash-rows{margin-top:22px;border-top:1px solid var(--hairline-light)}
+.dash-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hairline-light);font-size:13.5px;color:rgba(250,246,236,.75)}
+.dash-row b{font-family:'Fraunces',serif;font-weight:500;font-size:17px;color:var(--cream-light)}
+.dash-chip{
+  position:absolute;right:4%;bottom:-8%;
+  background:var(--cream-light);color:var(--ink);border-radius:100px;padding:10px 18px;
+  font-size:13px;box-shadow:var(--shadow-float);transform:rotate(2deg);
+  display:flex;gap:9px;align-items:center;white-space:nowrap;
+}
+.dash-chip .tick{width:8px;height:8px;border-radius:50%;background:var(--terracotta)}
+.data-line{margin-top:clamp(44px,5vw,60px);padding-top:clamp(28px,4vw,40px);border-top:1px solid var(--hairline-light);font-family:'Fraunces',serif;font-size:clamp(22px,2.8vw,30px);line-height:1.4;max-width:44ch}
+.data-line em{font-style:italic;color:var(--terracotta-soft)}
+
+/* PRICING — stacked ledger */
+.tier-list{border-top:1px solid var(--hairline)}
+.tier{border-bottom:1px solid var(--hairline);padding:clamp(26px,3.4vw,40px) 0;cursor:default}
+.tier-row{display:grid;grid-template-columns:150px 1fr auto 22px;gap:clamp(16px,3vw,44px);align-items:baseline}
+@media(max-width:700px){.tier-row{grid-template-columns:1fr auto 22px}.tier-row .who{grid-column:1/-1;margin-top:8px}}
+.tier .k{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);transition:color .45s cubic-bezier(.22,.61,.36,1)}
+.tier:hover .k,.tier:focus-within .k,.tier.open .k{color:var(--terracotta)}
+.tier .who{font-size:15.5px;color:var(--ink-soft)}
+.tier .price-wrap{text-align:right;white-space:nowrap}
+.tier .price{font-family:'Fraunces',serif;font-size:clamp(26px,3vw,34px);font-weight:500;line-height:1}
+.tier .per{font-size:13px;color:var(--ink-soft);margin-top:3px}
+.tier .plus{font-family:'Fraunces',serif;font-size:20px;color:var(--ink-soft);line-height:1;justify-self:end;align-self:center;transition:transform .5s cubic-bezier(.22,.61,.36,1),color .45s ease}
+.tier:hover .plus,.tier:focus-within .plus,.tier.open .plus{transform:rotate(45deg);color:var(--terracotta)}
+.tier-details{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.22,.61,.36,1),opacity .45s ease .1s}
+.tier:hover .tier-details,.tier:focus-within .tier-details,.tier.open .tier-details{grid-template-rows:1fr;opacity:1}
+.tier-details-inner{overflow:hidden}
+.tier ul{list-style:none;margin-top:clamp(22px,3vw,32px);display:grid;grid-template-columns:repeat(2,1fr);gap:0 clamp(28px,5vw,72px)}
+@media(max-width:700px){.tier ul{grid-template-columns:1fr}}
+.tier li{font-size:14.5px;color:var(--ink-soft);padding:11px 0;border-top:1px solid var(--hairline)}
+.tier li strong{color:var(--ink);font-weight:500}
+.pricing-note{margin-top:clamp(28px,4vw,40px);font-size:14.5px;color:var(--ink-soft);max-width:56ch}
+
+/* PILOT */
+.pilot{background:var(--cream-light);border-top:1px solid var(--hairline)}
+.pilot-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,80px);align-items:start}
+@media(max-width:860px){.pilot-grid{grid-template-columns:1fr}}
+.pilot-terms{list-style:none}
+.pilot-terms li{padding:16px 0;border-top:1px solid var(--hairline);font-size:15.5px;color:var(--ink-soft)}
+.pilot-terms li strong{color:var(--ink);font-weight:500}
+.pilot-form{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap}
+.pilot-form input{flex:1;min-width:220px;font-family:'Geist',sans-serif;font-size:15px;padding:13px 18px;border-radius:100px;border:1px solid var(--hairline);background:var(--cream);color:var(--ink)}
+.pilot-form input::placeholder{color:var(--ink-soft)}
+.pilot-form input:focus{outline:2px solid var(--terracotta);outline-offset:1px;border-color:transparent}
+
+footer{border-top:1px solid var(--hairline);padding:clamp(34px,5vw,52px) 0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="wordmark" href="#top" aria-label="MESA home">MESA<span class="dot" aria-hidden="true"></span></a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#tag">The tag</a>
+      <a href="#restaurants">For restaurants</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/login">Log in</a>
+      <a class="btn btn-primary" href="#pilot">Become a pilot</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">On the table, not in the way</span>
+      <h1>The menu, <span class="accent-i">narrowed</span>.</h1>
+      <p class="lede">Guests tap the tag on the table. Thirty seconds later they're choosing between three dishes worth ordering. MESA narrows. They choose.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#pilot">Become a pilot restaurant</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <p class="hero-note">No app. No account. Nothing to install. <strong>A tag, not a terminal.</strong></p>
+    </div>
+    <div class="tag-stage">
+      <div class="scene" aria-hidden="true">
+        <div class="surface-behind"></div>
+        <div class="table-surface">
+          <div class="nfc-tag" id="heroTag" data-material="steel">
+            <div class="pulse"><span></span><span></span><span></span></div>
+            <div class="tag-mark">MESA<span class="dot"></span></div>
+          </div>
+        </div>
+        <div class="chip"><span class="tick"></span><span><strong>No nuts</strong> · chef confirmed</span></div>
+        <div class="chip two"><span class="tick"></span><span>Recommendation in <strong>27s</strong></span></div>
+      </div>
+      <div class="material-picker" role="group" aria-label="Choose tag material">
+        <button type="button" data-set="steel" aria-pressed="true">Steel</button>
+        <button type="button" data-set="wood" aria-pressed="false">Dark wood</button>
+        <button type="button" data-set="plastic" aria-pressed="false">Recycled</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat">
+      <div class="num">500<em>k</em></div>
+      <p class="cap">Dutch diners with a food allergy. They pick the restaurant for the whole table.</p>
+    </div>
+    <div class="stat">
+      <div class="num">&gt;<em>half</em></div>
+      <p class="cap">of venues fail NVWA allergen information checks.</p>
+    </div>
+    <div class="stat">
+      <div class="num">30<em>s</em></div>
+      <p class="cap">from tap to three ranked dishes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- VETO — one quote, two short paragraphs -->
+<section>
+  <div class="wrap veto">
+    <div>
+      <span class="eyebrow">The veto vote</span>
+      <p class="veto-quote" style="margin-top:16px">One guest decides where <em>six people</em> eat tonight.</p>
+    </div>
+    <div class="veto-body">
+      <p>The guest with an allergy chooses the restaurant. Everyone follows. <strong>MESA makes them choose yours</strong>, with chef-confirmed allergen answers on every dish, handled quietly on their own phone.</p>
+      <p>And for everyone else it solves the universal one: the menu is a wall. MESA finds the dish they'd have missed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS — the phone does the talking -->
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">For diners</span>
+      <h2>Tap. Answer. <span class="accent-i">Choose</span>.</h2>
+    </div>
+    <div class="how-grid">
+      <ul class="steps-v">
+        <li><span class="k">01</span><div><h3>Mood</h3><p>Comforting, fresh, rich or adventurous. One tap.</p></div></li>
+        <li><span class="k">02</span><div><h3>The meal</h3><p>Quick bite or long evening. Sharing or not. How much heat.</p></div></li>
+        <li><span class="k">03</span><div><h3>What they avoid</h3><p>Diets and all 14 EU allergens. Asked last, remembered for next time.</p></div></li>
+      </ul>
+      <div class="phone-wrap">
+        <div class="phone" aria-label="Example of MESA recommendations on a phone">
+          <div class="phone-head"><span>Your matches</span><b>De Zilveren Vork</b></div>
+          <div class="rec">
+            <span class="rk">Nº1 — Best match</span>
+            <h4>Slow-braised short rib</h4>
+            <p class="why">Rich and comforting, exactly the evening you're after. No nuts, chef confirmed.</p>
+            <p class="pair"><span class="dot"></span>Pairs with the Rioja Crianza</p>
+          </div>
+          <div class="rec dim">
+            <span class="rk">Nº2 — Close second</span>
+            <h4>Wild mushroom risotto</h4>
+            <p class="pair"><span class="dot"></span>Pairs with the white Côtes du Rhône</p>
+          </div>
+          <div class="rec dim">
+            <span class="rk">Nº3 — The wildcard</span>
+            <h4>Charred hispi, miso butter</h4>
+            <p class="pair"><span class="dot"></span>Pairs with the dry cider</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE TAG -->
+<section class="tag-section" id="tag">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The hardware, all of it</span>
+      <h2>A small tag. <span class="accent-i">Nothing</span> else.</h2>
+      <p>No tablet on the counter, no terminal integration, no staff training. The waiter mentions it once. The tag does the rest.</p>
+    </div>
+    <div class="materials">
+      <div class="material-card">
+        <div class="swatch steel" aria-hidden="true"></div>
+        <h3>Brushed steel</h3>
+        <p>Cool and precise, for marble and linen.</p>
+      </div>
+      <div class="material-card">
+        <div class="swatch wood" aria-hidden="true"></div>
+        <h3>Dark wood</h3>
+        <p>Warm and quiet, for oak and candlelight.</p>
+      </div>
+      <div class="material-card">
+        <div class="swatch plastic" aria-hidden="true"></div>
+        <h3>Recycled neutral</h3>
+        <p>Understated and durable, responsibly made.</p>
+      </div>
+    </div>
+    <!-- PHOTO SLOTS: replace inner content with <img src="..."> of real tag photography when shot.
+         Until then each slot renders a styled in-situ suggestion so the section never looks unfinished. -->
+    <div class="photo-row" aria-hidden="true">
+      <div class="photo-slot"><div class="mini-tag swatch steel"></div></div>
+      <div class="photo-slot"><div class="mini-tag swatch wood"></div></div>
+      <div class="photo-slot"><div class="mini-tag swatch plastic"></div></div>
+    </div>
+    <div class="nothing-list">
+      <div class="nothing"><strong>No QR stickers</strong>The tag reads as an object, not an advert.</div>
+      <div class="nothing"><strong>No POS integration</strong>Ordering stays exactly as your service runs.</div>
+      <div class="nothing"><strong>Responsibly sourced</strong>Materials chosen against B&nbsp;Corp standards.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MESAI -->
+<section class="mesai" id="restaurants">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">For restaurants — MESAi</span>
+      <h2 style="color:var(--cream-light)">See what your menu <span class="accent-i" style="color:var(--terracotta-soft)">couldn't tell you</span>.</h2>
+    </div>
+    <div class="mesai-grid">
+      <ul class="mesai-points">
+        <li><h3>Menu read by AI, confirmed by your chef.</h3><p>Photograph the menu, sign off each allergen, dish by dish.</p></li>
+        <li><h3>An allergen record the NVWA can read.</h3><p>Every confirmation timestamped and attributable.</p></li>
+        <li><h3>Edit in minutes, not print runs.</h3><p>Eighty-six the sea bass at 21:40, MESA stops recommending it at 21:40.</p></li>
+        <li><h3>Reports you can act on.</h3><p>Top dishes, pairing uptake, dietary demand at your tables.</p></li>
+      </ul>
+      <div class="dash-wrap">
+        <div class="dash-card" aria-label="Example MESAi dashboard card">
+          <span class="dk">Today — De Zilveren Vork</span>
+          <div class="big">47</div>
+          <p class="sub">recommendations served</p>
+          <div class="dash-rows">
+            <div class="dash-row"><span>Most recommended</span><b>Short rib</b></div>
+            <div class="dash-row"><span>Pairing uptake</span><b>38%</b></div>
+            <div class="dash-row"><span>Asked for, not served</span><b>Veg starter</b></div>
+          </div>
+        </div>
+        <div class="dash-chip"><span class="tick"></span><span>41 of 41 dishes chef-confirmed</span></div>
+      </div>
+    </div>
+    <p class="data-line">Your POS tells you what sold. <em>MESA tells you what was wanted.</em></p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Pricing</span>
+      <h2>One subscription. <span class="accent-i">Everything</span> on the table.</h2>
+      <p>Tags included. No setup fee, no per-guest pricing.</p>
+    </div>
+    <div class="tier-list">
+      <div class="tier" tabindex="0">
+        <div class="tier-row">
+          <span class="k">Starter</span>
+          <p class="who">For the single restaurant that wants MESA on its tables.</p>
+          <div class="price-wrap"><div class="price">€199</div><div class="per">per month, per location</div></div>
+          <span class="plus" aria-hidden="true">+</span>
+        </div>
+        <div class="tier-details"><div class="tier-details-inner">
+          <ul>
+            <li><strong>Diner recommendations</strong>, the full tap-to-dish experience</li>
+            <li><strong>Tags for every table</strong> in your choice of material</li>
+            <li><strong>Menu dashboard</strong> with live editing</li>
+            <li><strong>Allergen audit trail</strong>, chef-confirmed and timestamped</li>
+            <li><strong>Monthly report</strong> on dishes and pairings</li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="tier" tabindex="0">
+        <div class="tier-row">
+          <span class="k">Pro</span>
+          <p class="who">For the restaurant that wants to run the menu on evidence.</p>
+          <div class="price-wrap"><div class="price">€349</div><div class="per">per month, per location</div></div>
+          <span class="plus" aria-hidden="true">+</span>
+        </div>
+        <div class="tier-details"><div class="tier-details-inner">
+          <ul>
+            <li><strong>Everything in Starter</strong></li>
+            <li><strong>Weekly reports</strong> instead of monthly</li>
+            <li><strong>Demand insights</strong>: what guests asked for that you don't serve</li>
+            <li><strong>Drink pairing analytics</strong> to grow beverage attach</li>
+            <li><strong>Quarterly menu re-ingestion</strong> done for you</li>
+            <li><strong>Priority support</strong>, same-day response</li>
+          </ul>
+        </div></div>
+      </div>
+      <div class="tier flag" tabindex="0">
+        <div class="tier-row">
+          <span class="k">Flagship</span>
+          <p class="who">For groups and hotels that want one view across every room.</p>
+          <div class="price-wrap"><div class="price">€599</div><div class="per">per month, up to four locations</div></div>
+          <span class="plus" aria-hidden="true">+</span>
+        </div>
+        <div class="tier-details"><div class="tier-details-inner">
+          <ul>
+            <li><strong>Everything in Pro</strong></li>
+            <li><strong>Multi-location</strong> under one account</li>
+            <li><strong>Consolidated reporting</strong> across venues</li>
+            <li><strong>Dedicated onboarding</strong>, on site</li>
+            <li><strong>Custom tag finish</strong> matched to your interiors</li>
+          </ul>
+        </div></div>
+      </div>
+    </div>
+    <p class="pricing-note">MESA earns its line by lifting drink pairings and keeping constrained guests, the ones who choose for the whole table, choosing you.</p>
+  </div>
+</section>
+
+<!-- PILOT -->
+<section class="pilot" id="pilot">
+  <div class="wrap pilot-grid">
+    <div>
+      <span class="eyebrow">The pilot programme</span>
+      <h2 style="margin-top:16px">Six months. <span class="accent-i">Free</span>.</h2>
+      <p style="margin-top:18px;color:var(--ink-soft)">A small group of pilot restaurants in Amsterdam and Utrecht. Full MESA, no invoice, first say in what we build next.</p>
+      <form class="pilot-form" action="/api/pilot-application" method="POST">
+        <input type="email" name="email" placeholder="you@yourrestaurant.nl" aria-label="Your email address" required />
+        <button class="btn btn-primary" type="submit">Apply for the pilot</button>
+      </form>
+    </div>
+    <div>
+      <ul class="pilot-terms">
+        <li><strong>Six months free</strong>, tags included.</li>
+        <li><strong>In return:</strong> a case study and two introductions.</li>
+        <li><strong>Month seven:</strong> converts to a paid plan unless cancelled in writing. It's in the agreement, no surprises.</li>
+        <li><strong>The tags stay</strong> when you convert.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <a class="wordmark" href="#top" style="font-size:18px">MESA<span class="dot" aria-hidden="true"></span></a>
+    <span>Built in Amsterdam by <a href="https://numinalabs.app">Numina Labs</a></span>
+    <span><a href="mailto:justus@numinalabs.app">justus@numinalabs.app</a></span>
+  </div>
+</footer>
+
+<script>
+const tag=document.getElementById('heroTag');
+document.querySelectorAll('.material-picker button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    tag.dataset.material=btn.dataset.set;
+    document.querySelectorAll('.material-picker button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  });
+});
+if(window.matchMedia('(hover: none)').matches){
+  document.querySelectorAll('.tier').forEach(t=>{
+    t.addEventListener('click',()=>t.classList.toggle('open'));
+  });
+}
+</script>
+</body>
+</html>

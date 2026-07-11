@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
+import { jsonError } from '@/lib/api';
 import { DISH_CATEGORIES } from '@/lib/constants';
 
 const schema = z.object({
@@ -41,8 +42,7 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    console.error('Create dish error:', error);
-    return NextResponse.json({ error: 'Could not add the dish.' }, { status: 500 });
+    return jsonError('Could not add the dish.', 500, error, 'dishes/create');
   }
   return NextResponse.json({ dish: data });
 }

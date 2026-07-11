@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
+import { jsonError } from '@/lib/api';
 import { DISH_CATEGORIES } from '@/lib/constants';
 
 const schema = z.object({
@@ -37,8 +38,7 @@ export async function PATCH(
     .maybeSingle();
 
   if (error) {
-    console.error('Update dish error:', error);
-    return NextResponse.json({ error: 'Could not save the change.' }, { status: 500 });
+    return jsonError('Could not save the change.', 500, error, 'dishes/update');
   }
   if (!data) return NextResponse.json({ error: 'Dish not found' }, { status: 404 });
   return NextResponse.json({ dish: data });

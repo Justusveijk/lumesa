@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
+import { jsonError } from '@/lib/api';
 import { EU_ALLERGENS } from '@/lib/constants';
 import type { AiAllergens } from '@/types/db';
 
@@ -50,8 +51,7 @@ export async function POST(
     .from('allergen_confirmations')
     .upsert(rows, { onConflict: 'dish_id,allergen' });
   if (confErr) {
-    console.error('Allergen confirm error:', confErr);
-    return NextResponse.json({ error: 'Could not save the sign-off.' }, { status: 500 });
+    return jsonError('Could not save the sign-off.', 500, confErr, 'dishes/confirm');
   }
 
   const { error: flagErr } = await auth.supabase

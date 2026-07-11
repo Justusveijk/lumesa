@@ -74,11 +74,12 @@ export function AllergenGrid({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ present }),
       });
-      if (!res.ok) throw new Error();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Save failed');
       await setConfirmedState(true);
       toast.success('Allergens confirmed.');
-    } catch {
-      toast.error('Could not save the sign-off. Try again.');
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Could not save the sign-off.');
     } finally {
       setSaving(false);
     }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
+import { jsonError } from '@/lib/api';
 import { TAG_MATERIALS } from '@/lib/constants';
 
 const schema = z.object({
@@ -75,7 +76,6 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
-    console.error('Restaurant upsert error:', err);
-    return NextResponse.json({ error: 'Could not save your restaurant.' }, { status: 500 });
+    return jsonError('Could not save your restaurant.', 500, err, 'onboarding/restaurant');
   }
 }

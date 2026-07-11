@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
+import { jsonError } from '@/lib/api';
 import { sendEmail, OPS_INBOX } from '@/lib/email';
 
 const schema = z.object({ id: z.string().uuid() });
@@ -48,8 +49,7 @@ export async function POST(request: Request) {
     .update({ status: 'live', went_live_at: wentLiveAt, onboarding_step: 4 })
     .eq('id', restaurantId);
   if (liveErr) {
-    console.error('Go-live error:', liveErr);
-    return NextResponse.json({ error: 'Could not go live.' }, { status: 500 });
+    return jsonError('Could not go live.', 500, liveErr, 'onboarding/go-live');
   }
 
   // Order the NFC tags (material × table count).

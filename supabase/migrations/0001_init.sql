@@ -47,9 +47,18 @@ create table dishes (
   category text not null check (category in ('starter','main','dessert','side','drink','snack')),
   flavour_tags jsonb not null default '{}',
   diet_flags jsonb not null default '{}',
+  -- Key recognisable ingredients for the diner ingredient tooltips (spec §10).
+  ingredients text[] not null default '{}',
   is_active boolean not null default true,
   parse_confidence text default 'high' check (parse_confidence in ('high','low')),
   sort_order int,
+  -- Raw AI allergen suggestion {allergen: {present, confidence}} kept so the
+  -- review screen is resumable (spec §9). The confirmed audit trail lives in
+  -- allergen_confirmations; this is only the pre-confirmation suggestion.
+  ai_allergens jsonb not null default '{}',
+  -- Set true when the chef signs off every allergen; edits void it (spec §9).
+  -- Backs the go-live gate and the review progress line.
+  allergens_confirmed boolean not null default false,
   created_at timestamptz default now()
 );
 create index dishes_restaurant_idx on dishes(restaurant_id);
@@ -191,6 +200,15 @@ create policy owner_read_recommendations on recommendations
     select qs.id from quiz_sessions qs
     join restaurants r on r.id = qs.restaurant_id
     where r.owner_id = auth.uid()));
+
+-- ---------------------------------------------------------------------------
+-- Storage: private bucket for uploaded menu files (spec §9 step 2). Reads and
+-- writes go through the service role in /api/menu/parse, so no anon storage
+-- policies are needed and the bucket stays private.
+-- ---------------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('menus', 'menus', false)
+on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Retention (spec §5): quiz_sessions store no PII and are purged after 90 days.

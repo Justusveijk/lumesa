@@ -4,56 +4,71 @@ import { motion } from 'framer-motion';
 import type { Recommendation } from '@/types/db';
 import { IngredientText } from './IngredientText';
 
-interface RecommendationCardProps {
+const RANK_LABELS: Record<1 | 2 | 3, string> = {
+  1: 'Nº1 · Best match',
+  2: 'Nº2 · Close second',
+  3: 'Nº3 · The wildcard',
+};
+
+export function RecommendationCard({
+  recommendation,
+  index,
+  restaurantId,
+}: {
   recommendation: Recommendation;
   index: number;
-}
-
-export function RecommendationCard({ recommendation, index }: RecommendationCardProps) {
-  const { dish, reasoning, paired_drink } = recommendation;
+  restaurantId: string;
+}) {
+  const { rank, dish, reasoning, pairing } = recommendation;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 28 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: 1,
-        delay: 0.2 + index * 0.15,
-        ease: [0.2, 0.8, 0.2, 1],
-      }}
-      className="bg-cream-light border border-line rounded-xl p-6"
+      transition={{ duration: 0.9, delay: 0.15 + index * 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+      className="rounded-lg border border-line bg-cream-light p-6"
     >
-      <div className="flex items-start justify-between mb-3">
-        <h3 className="font-display font-medium text-[28px] tracking-display text-bone leading-tight">
+      <p className="mb-3 font-mono text-[10px] uppercase tracking-eyebrow text-terracotta">
+        {RANK_LABELS[rank]}
+      </p>
+
+      <div className="mb-3 flex items-start justify-between gap-4">
+        <h3 className="font-display text-[28px] font-medium leading-tight tracking-display text-bone">
           {dish.name}
         </h3>
-        {dish.price && (
-          <span className="font-body text-lg text-bone-mid tabular-nums ml-4 shrink-0">
-            &euro;{dish.price.toFixed(2)}
+        {dish.price != null && (
+          <span className="shrink-0 font-body text-lg tabular-nums text-bone-mid">
+            €{dish.price.toFixed(2)}
           </span>
         )}
       </div>
 
       <IngredientText
-        description={dish.description || ''}
-        ingredients={dish.ingredients}
+        description={dish.description ?? ''}
+        ingredients={dish.ingredients ?? []}
+        restaurantId={restaurantId}
       />
 
-      {paired_drink && (
-        <p className="mt-4 font-display italic font-light text-base text-bone-mid">
-          Pairs with {paired_drink.name}
-          {paired_drink.price && (
-            <span className="font-body not-italic text-sm ml-2">
-              &euro;{paired_drink.price.toFixed(2)}
-            </span>
-          )}
+      {reasoning && (
+        <p className="mt-3 font-display text-sm font-light italic leading-relaxed text-bone-soft">
+          {reasoning}
         </p>
       )}
 
-      {reasoning && (
-        <p className="mt-3 font-display italic font-light text-sm text-terracotta-soft leading-relaxed">
-          {reasoning}
-        </p>
+      {pairing && (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="font-display text-base font-light italic text-bone-mid">
+            Pairs with {pairing.dish.name}
+            {pairing.dish.price != null && (
+              <span className="ml-2 font-body text-sm not-italic">
+                €{pairing.dish.price.toFixed(2)}
+              </span>
+            )}
+          </p>
+          {pairing.note && (
+            <p className="mt-1 font-body text-sm text-bone-soft">{pairing.note}</p>
+          )}
+        </div>
       )}
     </motion.div>
   );

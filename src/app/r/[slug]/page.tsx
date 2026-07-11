@@ -1,39 +1,62 @@
-import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { notFound } from 'next/navigation';
-import { IntentSelector } from './IntentSelector';
+import { getSupabaseAdmin } from '@/lib/supabase/admin';
+import { DinerFlow, type MenuItem } from '@/components/diner/DinerFlow';
+import type { Dish } from '@/types/db';
 
+export const dynamic = 'force-dynamic';
+
+// Public diner entry (spec §10). Server-fetches the restaurant + active menu via
+// the service role so there is no auth roundtrip and the anon key never reads
+// across tenants.
 export default async function RestaurantEntry({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const admin = getSupabaseAdmin();
 
-  const { data: restaurant } = await getSupabaseAdmin()
+  const { data: restaurant } = await admin
     .from('restaurants')
-    .select('id, name, slug')
+    .select('id, name, slug, status')
     .eq('slug', slug)
-    .single();
+    .maybeSingle();
 
   if (!restaurant) notFound();
 
-  return (
-    <div className="min-h-dvh flex flex-col items-center justify-center px-6 py-12">
-      <div className="text-center max-w-md">
-        <p className="font-body text-xs uppercase tracking-eyebrow text-bone-mid mb-6">
-          Welcome to
-        </p>
-
-        <h1 className="font-display font-normal text-4xl md:text-5xl tracking-display text-bone mb-4 leading-tight">
+  if (restaurant.status !== 'live') {
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+        <h1 className="font-display text-3xl tracking-display text-bone">
           {restaurant.name}
         </h1>
-
-        <p className="font-body text-lg text-bone-soft mb-12">
-          Three questions. We will find what suits you.
+        <p className="mt-3 font-body text-bone-soft">
+          This menu is not live yet. Please check back soon.
         </p>
-
-        <IntentSelector slug={slug} restaurantId={restaurant.id} />
       </div>
-    </div>
+    );
+  }
+
+  const { data: dishes } = await admin
+    .from('dishes')
+    .select('*')
+    .eq('restaurant_id', restaurant.id)
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+
+  const menu: MenuItem[] = (dishes ?? []).map((d: Dish) => ({
+    id: d.id,
+    name: d.name,
+    description: d.description,
+    price: d.price,
+    category: d.category,
+  }));
+
+  return (
+    <DinerFlow
+      restaurantId={restaurant.id}
+      restaurantName={restaurant.name}
+      menu={menu}
+    />
   );
 }

@@ -1,40 +1,42 @@
 import { getAnthropic } from './anthropic';
 import { getSupabaseAdmin } from './supabase/admin';
 
-export async function getIngredientDefinition(
-  ingredient: string,
-  language: string = 'en'
+// Explains an unfamiliar ingredient in one warm sentence, cached per ingredient
+// per restaurant (spec §10). Cache is permanent — culinary meanings don't change.
+export async function explainIngredient(
+  restaurantId: string,
+  ingredient: string
 ): Promise<string> {
-  const { data: cached } = await getSupabaseAdmin()
-    .from('ingredient_definitions')
-    .select('definition')
-    .ilike('ingredient', ingredient)
-    .eq('language', language)
-    .limit(1)
-    .single();
+  const key = ingredient.trim().toLowerCase();
+  const admin = getSupabaseAdmin();
 
-  if (cached?.definition) return cached.definition;
+  const { data: cached } = await admin
+    .from('ingredient_explanations')
+    .select('explanation')
+    .eq('restaurant_id', restaurantId)
+    .eq('ingredient', key)
+    .maybeSingle();
+  if (cached?.explanation) return cached.explanation;
 
   const resp = await getAnthropic().messages.create({
     model: 'claude-haiku-4-5-20251001',
-    max_tokens: 60,
+    max_tokens: 70,
     messages: [
       {
         role: 'user',
-        content: `Define this culinary ingredient in one sentence, under 25 words, conversational and warm. The diner is reading this at a restaurant table and may not be familiar with it. Ingredient: "${ingredient}". Language: ${language}. Return only the definition sentence.`,
+        content: `Explain this culinary ingredient in one warm sentence, under 25 words, British English, no em-dashes. A diner is reading it at the table and may not know it. Ingredient: "${ingredient}". Return only the sentence.`,
       },
     ],
   });
 
-  const definition =
-    resp.content[0].type === 'text' ? resp.content[0].text.trim() : '';
-
-  if (definition) {
-    await getSupabaseAdmin().from('ingredient_definitions').upsert(
-      { ingredient: ingredient.toLowerCase(), language, definition },
-      { onConflict: 'ingredient' }
-    );
+  const explanation = resp.content[0]?.type === 'text' ? resp.content[0].text.trim() : '';
+  if (explanation) {
+    await admin
+      .from('ingredient_explanations')
+      .upsert(
+        { restaurant_id: restaurantId, ingredient: key, explanation },
+        { onConflict: 'restaurant_id,ingredient' }
+      );
   }
-
-  return definition;
+  return explanation;
 }

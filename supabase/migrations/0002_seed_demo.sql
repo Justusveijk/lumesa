@@ -108,3 +108,15 @@ insert into pairings (dish_id, drink_dish_id, note) values
 ('d0000000-0000-0000-0000-000000000004','d0000000-0000-0000-0000-00000000000b','Barolo stands up to the richness of the short rib.'),
 ('d0000000-0000-0000-0000-000000000006','d0000000-0000-0000-0000-00000000000c','Ginger kombucha echoes the pickled ginger and clears the miso.')
 on conflict do nothing;
+
+-- The demo menu is signed off (its confirmations are seeded above).
+update dishes set allergens_confirmed = true
+where restaurant_id = 'b0000000-0000-0000-0000-000000000001';
+
+-- Ingredients power the diner tooltips (spec §10) for the showcase dishes.
+update dishes set ingredients = '{burrata,heirloom tomatoes,basil,sourdough}' where id = 'd0000000-0000-0000-0000-000000000001';
+update dishes set ingredients = '{squid,lemon,smoked paprika,aioli}' where id = 'd0000000-0000-0000-0000-000000000002';
+update dishes set ingredients = '{sea bass,fennel,samphire,beurre blanc}' where id = 'd0000000-0000-0000-0000-000000000003';
+update dishes set ingredients = '{short rib,truffle,red wine}' where id = 'd0000000-0000-0000-0000-000000000004';
+update dishes set ingredients = '{arborio rice,wild mushrooms,parmesan,truffle oil}' where id = 'd0000000-0000-0000-0000-000000000005';
+update dishes set ingredients = '{aubergine,white miso,pickled ginger,shiso}' where id = 'd0000000-0000-0000-0000-000000000006';

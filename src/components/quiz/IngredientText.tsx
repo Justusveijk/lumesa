@@ -5,39 +5,45 @@ import { useState, useRef, useEffect } from 'react';
 interface IngredientTextProps {
   description: string;
   ingredients: string[];
+  restaurantId: string;
 }
 
 function IngredientTooltip({
   ingredient,
+  restaurantId,
   onClose,
   anchorRef,
 }: {
   ingredient: string;
+  restaurantId: string;
   onClose: () => void;
-  anchorRef: React.RefObject<HTMLSpanElement | null>;
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
 }) {
   const [definition, setDefinition] = useState<string | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function fetchDefinition() {
+    let active = true;
+    (async () => {
       try {
         const res = await fetch('/api/ingredient/define', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ingredient }),
+          body: JSON.stringify({ ingredient, restaurantId }),
         });
         const data = await res.json();
-        setDefinition(data.definition);
+        if (active) setDefinition(data.definition || 'No description available.');
       } catch {
-        setDefinition('Definition unavailable.');
+        if (active) setDefinition('Description unavailable.');
       }
-    }
-    fetchDefinition();
-  }, [ingredient]);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [ingredient, restaurantId]);
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    function handleOutside(e: MouseEvent) {
       if (
         tooltipRef.current &&
         !tooltipRef.current.contains(e.target as Node) &&
@@ -47,31 +53,32 @@ function IngredientTooltip({
         onClose();
       }
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
   }, [onClose, anchorRef]);
 
   return (
     <div
       ref={tooltipRef}
-      className="absolute left-0 top-full mt-1.5 z-30 bg-cream-light border border-line rounded-lg p-3 max-w-[280px] shadow-sm"
+      role="tooltip"
+      className="absolute left-0 top-full z-30 mt-1.5 max-w-[280px] rounded-lg border border-line bg-cream-light p-3 shadow-sm"
     >
-      <div className="absolute -top-1.5 left-4 w-3 h-3 bg-cream-light border-l border-t border-line rotate-45" />
-      <p className="text-sm font-body text-bone leading-relaxed">
-        {definition || (
-          <span className="text-bone-mid animate-pulse">Loading...</span>
-        )}
+      <div className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 border-l border-t border-line bg-cream-light" />
+      <p className="font-body text-sm leading-relaxed text-bone">
+        {definition ?? <span className="animate-pulse text-bone-mid">Reading…</span>}
       </p>
     </div>
   );
 }
 
-export function IngredientText({ description, ingredients }: IngredientTextProps) {
-  const [activeIngredient, setActiveIngredient] = useState<string | null>(null);
-  const spanRefs = useRef<Map<string, HTMLSpanElement | null>>(new Map());
+// Highlights known ingredients in a description; tapping one explains it (spec
+// §10). Keyboard accessible. Falls back to plain text when nothing to highlight.
+export function IngredientText({ description, ingredients, restaurantId }: IngredientTextProps) {
+  const [active, setActive] = useState<string | null>(null);
+  const refs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
 
   if (!description || ingredients.length === 0) {
-    return <p className="text-bone-soft font-body text-base leading-relaxed">{description}</p>;
+    return <p className="font-body text-base leading-relaxed text-bone-soft">{description}</p>;
   }
 
   const pattern = new RegExp(
@@ -81,38 +88,33 @@ export function IngredientText({ description, ingredients }: IngredientTextProps
   const parts = description.split(pattern);
 
   return (
-    <p className="text-bone-soft font-body text-base leading-relaxed relative">
+    <p className="relative font-body text-base leading-relaxed text-bone-soft">
       {parts.map((part, i) => {
-        const matchedIngredient = ingredients.find(
-          (ing) => ing.toLowerCase() === part.toLowerCase()
+        const matched = ingredients.find((ing) => ing.toLowerCase() === part.toLowerCase());
+        if (!matched) return <span key={i}>{part}</span>;
+        return (
+          <span key={i} className="relative inline-block">
+            <button
+              type="button"
+              ref={(el) => {
+                refs.current.set(matched, el);
+              }}
+              onClick={() => setActive(active === matched ? null : matched)}
+              aria-expanded={active === matched}
+              className="cursor-pointer underline decoration-terracotta/40 decoration-1 underline-offset-2 transition-colors hover:decoration-terracotta"
+            >
+              {part}
+            </button>
+            {active === matched && (
+              <IngredientTooltip
+                ingredient={matched}
+                restaurantId={restaurantId}
+                onClose={() => setActive(null)}
+                anchorRef={{ current: refs.current.get(matched) ?? null }}
+              />
+            )}
+          </span>
         );
-
-        if (matchedIngredient) {
-          return (
-            <span key={i} className="relative inline-block">
-              <span
-                ref={(el) => { spanRefs.current.set(matchedIngredient, el); }}
-                onClick={() =>
-                  setActiveIngredient(
-                    activeIngredient === matchedIngredient ? null : matchedIngredient
-                  )
-                }
-                className="cursor-pointer underline decoration-terracotta/40 decoration-1 underline-offset-2 hover:decoration-terracotta transition-colors duration-250"
-              >
-                {part}
-              </span>
-              {activeIngredient === matchedIngredient && (
-                <IngredientTooltip
-                  ingredient={matchedIngredient}
-                  onClose={() => setActiveIngredient(null)}
-                  anchorRef={{ current: spanRefs.current.get(matchedIngredient) || null }}
-                />
-              )}
-            </span>
-          );
-        }
-
-        return <span key={i}>{part}</span>;
       })}
     </p>
   );

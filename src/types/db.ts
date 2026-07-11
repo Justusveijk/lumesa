@@ -34,11 +34,23 @@ export interface Dish {
   category: DishCategory;
   flavour_tags: FlavourTags;
   diet_flags: DietFlags;
+  ingredients: string[];
   is_active: boolean;
   parse_confidence: 'high' | 'low';
   sort_order: number | null;
+  // Raw AI allergen suggestion, kept so the review screen resumes (spec §9).
+  ai_allergens: AiAllergens;
+  // True once the chef has signed off every allergen; edits void it.
+  allergens_confirmed: boolean;
   created_at: string;
 }
+
+// AI allergen suggestion shape: every EU allergen mapped to presence + how sure
+// the model was. Low-confidence entries are flagged and sorted to the top of
+// the review grid (spec §9).
+export type AiAllergens = Partial<
+  Record<Allergen, { present: boolean; confidence: 'high' | 'low' }>
+>;
 
 export interface AllergenConfirmation {
   id: string;
@@ -66,7 +78,7 @@ export interface QuizAnswers {
   // Step 2 — meal details
   hunger?: 'light' | 'regular' | 'hungry';
   occasion?: string;
-  spice?: 0 | 1 | 2 | 3;
+  spice?: number; // 0-3
   // Step 3 — diets + allergens
   diets?: string[];
   avoid_allergens?: Allergen[];

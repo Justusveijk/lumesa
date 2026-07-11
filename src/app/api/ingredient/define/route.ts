@@ -1,18 +1,32 @@
 import { NextResponse } from 'next/server';
-import { getIngredientDefinition } from '@/lib/ingredients';
+import { z } from 'zod';
+import { explainIngredient } from '@/lib/ingredients';
+import { rateLimit, clientIp } from '@/lib/ratelimit';
+
+const schema = z.object({
+  restaurantId: z.string().uuid(),
+  ingredient: z.string().min(1).max(60),
+});
 
 export async function POST(request: Request) {
+  const gate = rateLimit(`ingredient:${clientIp(request)}`, 60, 60_000);
+  if (!gate.ok) {
+    return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+  }
+
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+  }
+
   try {
-    const { ingredient, language = 'en' } = await request.json();
-
-    if (!ingredient) {
-      return NextResponse.json({ error: 'Missing ingredient' }, { status: 400 });
-    }
-
-    const definition = await getIngredientDefinition(ingredient, language);
+    const definition = await explainIngredient(
+      parsed.data.restaurantId,
+      parsed.data.ingredient
+    );
     return NextResponse.json({ definition });
-  } catch (error) {
-    console.error('Ingredient define error:', error);
-    return NextResponse.json({ error: 'Failed to define ingredient' }, { status: 500 });
+  } catch (err) {
+    console.error('Ingredient define error:', err);
+    return NextResponse.json({ definition: '' });
   }
 }

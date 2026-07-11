@@ -1,134 +1,144 @@
-import type { Dish, QuizAnswers } from '@/types/db';
 import { getSupabaseAdmin } from './supabase/admin';
+import { DRINK_CATEGORY, type Allergen } from './constants';
+import type { Dish, DishWithAllergens, QuizAnswers, Pairing } from '@/types/db';
 
-const FOOD_CATEGORIES = ['starter', 'main', 'dessert', 'side'];
-const DRINK_CATEGORIES = ['drink_wine', 'drink_cocktail', 'drink_beer', 'drink_nonalc'];
+// ---------------------------------------------------------------------------
+// Safety-critical candidate selection (spec §10). The allergen HARD FILTER runs
+// FIRST and is absolute: a dish whose confirmed-present allergens intersect the
+// diner's avoided set can never appear, and only dishes the chef has signed off
+// (allergens_confirmed) are ever considered. Flavour scoring only ranks what is
+// already safe. Never widen this to unconfirmed or unsafe dishes.
+// ---------------------------------------------------------------------------
 
-export async function findCandidates(
-  restaurantId: string,
-  answers: QuizAnswers
-): Promise<Dish[]> {
-  const { data: allDishes } = await getSupabaseAdmin()
-    .from('dishes')
-    .select('*')
-    .eq('restaurant_id', restaurantId)
-    .eq('is_active', true);
+const HUNGER_TO_PORTION: Record<string, string> = {
+  light: 'small',
+  regular: 'regular',
+  hungry: 'large',
+};
 
-  if (!allDishes || allDishes.length === 0) return [];
-
-  const isDrinksOnly = answers.intent === 'drinks';
-  const targetCategories = isDrinksOnly ? DRINK_CATEGORIES : FOOD_CATEGORIES;
-
-  const filtered = allDishes.filter((dish: Dish) => {
-    if (!targetCategories.includes(dish.category)) return false;
-
-    if (answers.avoid && answers.avoid.length > 0) {
-      const avoidMap: Record<string, string> = {
-        'Vegetarian': 'contains_pork,contains_seafood',
-        'Vegan': 'contains_pork,contains_seafood,dairy',
-        'Gluten-free': 'gluten',
-        'No dairy': 'dairy',
-        'No pork': 'pork',
-        'No seafood': 'seafood',
-        'No alcohol': 'alcohol',
-      };
-
-      for (const avoidTag of answers.avoid) {
-        const conflicts = avoidMap[avoidTag]?.split(',') || [];
-        for (const conflict of conflicts) {
-          if (dish.dietary_tags.some((dt) => dt.includes(conflict))) {
-            return false;
-          }
-        }
-      }
-    }
-
-    return true;
-  });
-
-  const scored = filtered.map((dish: Dish) => {
-    let score = 0;
-
-    if (answers.vibe && answers.vibe.length > 0) {
-      for (const vibe of answers.vibe) {
-        const vibeToFlavor: Record<string, string[]> = {
-          'Comfort': ['rich', 'hearty', 'savory', 'umami'],
-          'Adventurous': ['spicy', 'smoky', 'earthy', 'briny'],
-          'Fresh and light': ['fresh', 'light', 'citrusy', 'herbal'],
-          'Indulgent': ['rich', 'sweet', 'hearty', 'umami'],
-          'Smoky': ['smoky', 'earthy', 'savory'],
-          'Spicy': ['spicy', 'smoky'],
-        };
-        const matchingFlavors = vibeToFlavor[vibe] || [];
-        for (const flavor of matchingFlavors) {
-          if (dish.flavor_tags.includes(flavor)) score += 2;
-        }
-      }
-    }
-
-    if (answers.hunger && dish.hunger_fit) {
-      const hungerMap: Record<string, string> = {
-        'Light bite': 'light',
-        'Proper meal': 'medium',
-        'Really hungry': 'hungry',
-      };
-      if (dish.hunger_fit === hungerMap[answers.hunger]) score += 1;
-    }
-
-    if (answers.drink_style) {
-      const styleToFlavor: Record<string, string[]> = {
-        'Refreshing': ['fresh', 'citrusy', 'light'],
-        'Indulgent': ['rich', 'sweet', 'hearty'],
-        'Classic': ['savory', 'earthy', 'herbal'],
-        'Adventurous': ['spicy', 'smoky', 'briny'],
-      };
-      const matchingFlavors = styleToFlavor[answers.drink_style] || [];
-      for (const flavor of matchingFlavors) {
-        if (dish.flavor_tags.includes(flavor)) score += 2;
-      }
-    }
-
-    return { dish, score };
-  });
-
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, 5).map((s) => s.dish);
+export interface CandidateResult {
+  candidates: DishWithAllergens[]; // safe, ranked, capped (~8)
+  safeCount: number; // total safe food dishes before the cap
+  totalActive: number; // active confirmed food dishes on the menu
 }
 
-export async function findPairedDrink(
+export async function getSafeCandidates(
   restaurantId: string,
-  dish: Dish
-): Promise<Dish | null> {
-  if (dish.pairing_dish_ids && dish.pairing_dish_ids.length > 0) {
-    const { data } = await getSupabaseAdmin()
-      .from('dishes')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .in('id', dish.pairing_dish_ids)
-      .eq('is_active', true)
-      .limit(1);
+  answers: QuizAnswers
+): Promise<CandidateResult> {
+  const admin = getSupabaseAdmin();
 
-    if (data && data.length > 0) return data[0];
-  }
-
-  const { data: drinks } = await getSupabaseAdmin()
+  // Only active, chef-confirmed food dishes are eligible (drinks are pairings).
+  const { data: dishRows } = await admin
     .from('dishes')
     .select('*')
     .eq('restaurant_id', restaurantId)
     .eq('is_active', true)
-    .in('category', ['drink_wine', 'drink_cocktail', 'drink_beer', 'drink_nonalc'])
-    .limit(5);
+    .eq('allergens_confirmed', true)
+    .neq('category', DRINK_CATEGORY);
 
-  if (!drinks || drinks.length === 0) return null;
+  const dishes = (dishRows ?? []) as Dish[];
+  if (dishes.length === 0) return { candidates: [], safeCount: 0, totalActive: 0 };
 
-  const scored = drinks.map((drink: Dish) => {
-    let score = 0;
-    for (const tag of dish.flavor_tags) {
-      if (drink.flavor_tags.includes(tag)) score += 1;
-    }
-    return { drink, score };
+  // Confirmed-present allergens per dish.
+  const { data: confRows } = await admin
+    .from('allergen_confirmations')
+    .select('dish_id, allergen, present')
+    .in(
+      'dish_id',
+      dishes.map((d) => d.id)
+    )
+    .eq('present', true);
+
+  const presentByDish = new Map<string, Set<Allergen>>();
+  (confRows ?? []).forEach((c) => {
+    const set = presentByDish.get(c.dish_id) ?? new Set<Allergen>();
+    set.add(c.allergen as Allergen);
+    presentByDish.set(c.dish_id, set);
   });
 
-  scored.sort((a, b) => b.score - a.score);
-  return scored[0]?.drink || null;
+  const avoided = new Set<Allergen>(answers.avoid_allergens ?? []);
+  const requiredDiets = answers.diets ?? [];
+
+  // HARD FILTER — allergen intersection then diet flags.
+  const safe: DishWithAllergens[] = [];
+  for (const dish of dishes) {
+    const present = presentByDish.get(dish.id) ?? new Set<Allergen>();
+
+    // Allergen intersection: any overlap disqualifies, absolutely.
+    let blocked = false;
+    for (const a of avoided) {
+      if (present.has(a)) {
+        blocked = true;
+        break;
+      }
+    }
+    if (blocked) continue;
+
+    // Diet flags: the dish must positively satisfy every requested diet.
+    const diet = dish.diet_flags ?? {};
+    const passesDiets = requiredDiets.every((d) => diet[d as keyof typeof diet] === true);
+    if (!passesDiets) continue;
+
+    safe.push({ ...dish, present_allergens: Array.from(present) });
+  }
+
+  const scored = safe
+    .map((dish) => ({ dish, score: scoreDish(dish, answers) }))
+    .sort((a, b) => b.score - a.score || (a.dish.price ?? 0) - (b.dish.price ?? 0));
+
+  return {
+    candidates: scored.slice(0, 8).map((s) => s.dish),
+    safeCount: safe.length,
+    totalActive: dishes.length,
+  };
+}
+
+function scoreDish(dish: Dish, answers: QuizAnswers): number {
+  let score = 0;
+  const f = dish.flavour_tags ?? {};
+
+  if (answers.mood && f.mood_fit === answers.mood) score += 3;
+
+  if (answers.spice != null && f.spice != null) {
+    const diff = Math.abs(f.spice - answers.spice);
+    if (diff === 0) score += 2;
+    else if (diff === 1) score += 1;
+  }
+
+  if (answers.hunger && f.portion) {
+    if (f.portion === HUNGER_TO_PORTION[answers.hunger]) score += 1;
+  }
+
+  // Groups tend to want shareable plates.
+  if (answers.occasion === 'friends' && f.shareable) score += 1;
+
+  return score;
+}
+
+// Active drinks for pairing (spec §10). Public read via service role.
+export async function getActiveDrinks(restaurantId: string): Promise<Dish[]> {
+  const { data } = await getSupabaseAdmin()
+    .from('dishes')
+    .select('*')
+    .eq('restaurant_id', restaurantId)
+    .eq('is_active', true)
+    .eq('category', DRINK_CATEGORY);
+  return (data ?? []) as Dish[];
+}
+
+// Explicit chef-set pairings for a set of dishes.
+export async function getPairingsFor(dishIds: string[]): Promise<Map<string, Pairing[]>> {
+  const map = new Map<string, Pairing[]>();
+  if (dishIds.length === 0) return map;
+  const { data } = await getSupabaseAdmin()
+    .from('pairings')
+    .select('*')
+    .in('dish_id', dishIds);
+  (data ?? []).forEach((p) => {
+    const list = map.get(p.dish_id) ?? [];
+    list.push(p as Pairing);
+    map.set(p.dish_id, list);
+  });
+  return map;
 }

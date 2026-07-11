@@ -45,6 +45,19 @@ In the Supabase dashboard → Authentication → URL Configuration, add the app 
 `https://mesa.numinalabs.app`). The magic-link email lands on `/auth/callback`, which
 exchanges the code/token for a session.
 
+### Branded magic-link email (Resend SMTP)
+
+Send auth emails from the MESA domain via Resend:
+
+1. Supabase → Authentication → **SMTP Settings** → enable custom SMTP:
+   - Host `smtp.resend.com`, Port `465`
+   - Username `resend`, Password = your **Resend API key**
+   - Sender email `justus@numinalabs.app`, sender name `MESA`
+2. Supabase → Authentication → **Email Templates → Magic Link**:
+   - Subject: `Your sign-in link`
+   - Body: paste the contents of [`emails/magic-link.html`](emails/magic-link.html)
+     (it uses the `{{ .ConfirmationURL }}` variable).
+
 ## Deploy
 
 Pushing to `main` deploys to production (`mesa.numinalabs.app`) via Vercel. Vercel

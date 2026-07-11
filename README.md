@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MESA
 
-## Getting Started
+Two-sided restaurant product. **MESA** (diner-facing): tap an NFC tag, answer three
+steps, get three ranked dishes with drink pairings. **MESAi** (restaurant-facing):
+onboard a menu via AI, confirm allergens (chef sign-off = NVWA audit trail), read reports.
 
-First, run the development server:
+Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind v4 · Supabase · Anthropic · Resend · Vercel.
+
+> This is **Next.js 16**, not 14. `middleware` is renamed to `proxy` (`src/proxy.ts`);
+> `params`, `searchParams`, `cookies()`, `headers()` are async. See `AGENTS.md`.
+
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` holds the five keys (gitignored). Secret keys
+(`SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY`) are server-only;
+never prefix them with `NEXT_PUBLIC_`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Migrations live in `supabase/migrations/`:
 
-## Learn More
+- `0001_init.sql` — full schema (spec §5) + RLS + the private `menus/` storage bucket.
+- `0002_seed_demo.sql` — a live **Demo Bistro** at `/r/demo-bistro`.
 
-To learn more about Next.js, take a look at the following resources:
+Apply them with the Supabase CLI (or paste into the SQL editor). Against a **local**
+stack:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+supabase start          # needs Docker
+supabase db reset       # applies 0001 then 0002
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Against the remote project, `supabase db push` (⚠️ `0001` begins with
+`drop table if exists … cascade` — only run on the intended empty/rebuildable DB).
 
-## Deploy on Vercel
+### Supabase auth config (magic link)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+In the Supabase dashboard → Authentication → URL Configuration, add the app origin as
+**Site URL** and add `<origin>/auth/callback` to **Redirect URLs** (both localhost and
+`https://mesa.numinalabs.app`). The magic-link email lands on `/auth/callback`, which
+exchanges the code/token for a session.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+Pushing to `main` deploys to production (`mesa.numinalabs.app`) via Vercel. Vercel
+detects pnpm from `pnpm-lock.yaml`. Current work is on the **`mesa-v1-rebuild`** branch,
+unpushed — review, then merge/push when ready.
+
+## Manual QA checklist (spec §13.8)
+
+Once the migrations are applied:
+
+1. `/r/demo-bistro` renders; the quiz returns three recommendations.
+2. **Honest fallback**: on the demo menu, avoid enough allergens (e.g. gluten + milk +
+   fish + molluscs + nuts) that fewer than three safe dishes remain — the UI must say so
+   plainly and show only safe dishes, never pad with unsafe ones.
+3. **RLS probe**: sign in as a second account and confirm you cannot read the first
+   restaurant's dishes.
+4. 360px width, keyboard-only navigation (2px terracotta focus), reduced motion.
+5. No secret is exposed to the client; `.env.local` stays gitignored.
+
+## Architecture notes
+
+See `DECISIONS.md` for the resolved ambiguities and `AGENTS.md` for the Next 16 caveats.

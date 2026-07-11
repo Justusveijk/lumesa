@@ -6,15 +6,16 @@
 
 -- A demo owner in auth.users to satisfy restaurants.owner_id (magic-link chefs use
 -- their own accounts; this only backs the demo restaurant).
+-- encrypted_password left null: this demo user signs in by magic link (no
+-- password), so we avoid any pgcrypto dependency in the seed.
 insert into auth.users (
-  instance_id, id, aud, role, email, encrypted_password,
+  instance_id, id, aud, role, email,
   email_confirmed_at, created_at, updated_at,
   raw_app_meta_data, raw_user_meta_data, is_super_admin
 ) values (
   '00000000-0000-0000-0000-000000000000',
   'a0000000-0000-0000-0000-000000000001',
   'authenticated', 'authenticated', 'demo@mesa.local',
-  crypt('demo-password', gen_salt('bf')),
   now(), now(), now(),
   '{"provider":"email","providers":["email"]}', '{}', false
 ) on conflict (id) do nothing;

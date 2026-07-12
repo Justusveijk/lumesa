@@ -72,7 +72,7 @@ export function DishCard({
       <div className="flex items-center justify-between py-4">
         <span className="flex items-center gap-3 font-body text-bone">
           <span className="text-terracotta">✓</span>
-          {name}
+          {name || 'Untitled dish'}
         </span>
         <button
           type="button"
@@ -93,7 +93,8 @@ export function DishCard({
             value={name}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => patch({ name })}
-            className="w-full bg-transparent font-display text-2xl tracking-display text-bone focus:outline-none"
+            placeholder="Dish name"
+            className="w-full bg-transparent font-display text-2xl tracking-display text-bone placeholder:text-bone-mid/50 focus:outline-none"
             aria-label="Dish name"
           />
           <textarea

@@ -6,10 +6,12 @@ import { DISH_CATEGORIES } from '@/lib/constants';
 
 const schema = z.object({
   restaurant_id: z.string().uuid(),
-  name: z.string().min(1).max(160),
+  // A newly-added blank dish starts with an empty name; the chef types it in
+  // (the field shows placeholder ghost text, not a literal "New dish").
+  name: z.string().max(160).optional().default(''),
   description: z.string().max(600).optional().nullable(),
   price: z.number().nonnegative().optional().nullable(),
-  category: z.enum(DISH_CATEGORIES),
+  category: z.enum(DISH_CATEGORIES).optional().default('main'),
 });
 
 // Create a dish manually (onboarding review + dashboard "Add dish"). New dishes

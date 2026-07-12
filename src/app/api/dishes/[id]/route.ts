@@ -5,7 +5,8 @@ import { jsonError } from '@/lib/api';
 import { DISH_CATEGORIES } from '@/lib/constants';
 
 const schema = z.object({
-  name: z.string().min(1).max(160).optional(),
+  // Allow empty while the chef is still filling in a freshly-added dish.
+  name: z.string().max(160).optional(),
   description: z.string().max(600).nullable().optional(),
   price: z.number().nonnegative().nullable().optional(),
   category: z.enum(DISH_CATEGORIES).optional(),

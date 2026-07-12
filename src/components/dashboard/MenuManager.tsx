@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { DishCard } from '@/components/menu/DishCard';
 import type { DrinkOption } from '@/components/menu/PairingEditor';
 import type { ReviewDish } from '@/components/onboarding/OnboardingFlow';
-import { DISH_CATEGORIES, type Allergen } from '@/lib/constants';
+import { type Allergen } from '@/lib/constants';
 import type { Dish } from '@/types/db';
 
 // Menu tab manager (spec §11): inline edit (reused DishCard), 86 toggle, add
@@ -28,11 +28,7 @@ export function MenuManager({
       const res = await fetch('/api/dishes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          restaurant_id: restaurantId,
-          name: 'New dish',
-          category: DISH_CATEGORIES[1],
-        }),
+        body: JSON.stringify({ restaurant_id: restaurantId }),
       });
       const { dish, error } = await res.json();
       if (!res.ok) throw new Error(error);

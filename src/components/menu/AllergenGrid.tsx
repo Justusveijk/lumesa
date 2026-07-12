@@ -55,14 +55,14 @@ export function AllergenGrid({
 
   async function toggle(allergen: Allergen) {
     setPresent((p) => ({ ...p, [allergen]: !p[allergen] }));
-    // Editing after confirmation voids the sign-off (spec §9).
+    // Editing after confirmation voids the sign-off (spec §9). We delete the
+    // confirmation rows so "confirmed" (derived from row existence) becomes
+    // false consistently everywhere — recommend, go-live and the UI.
     if (confirmed) {
       await setConfirmedState(false);
-      await fetch(`/api/dishes/${dishId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ allergens_confirmed: false }),
-      }).catch(() => undefined);
+      await fetch(`/api/dishes/${dishId}/confirm`, { method: 'DELETE' }).catch(
+        () => undefined
+      );
     }
   }
 

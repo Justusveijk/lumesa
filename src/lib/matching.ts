@@ -28,56 +28,55 @@ export async function getSafeCandidates(
 ): Promise<CandidateResult> {
   const admin = getSupabaseAdmin();
 
-  // Only active, chef-confirmed food dishes are eligible (drinks are pairings).
+  // Active food dishes (drinks are pairings). We deliberately do NOT filter on
+  // the denormalised `allergens_confirmed` flag here: "confirmed" is derived
+  // below from the presence of allergen_confirmations rows — the single source
+  // of truth — so the recommender can never be broken by a drifted boolean.
   const { data: dishRows, error: dishErr } = await admin
     .from('dishes')
     .select('*')
     .eq('restaurant_id', restaurantId)
     .eq('is_active', true)
-    .eq('allergens_confirmed', true)
     .neq('category', DRINK_CATEGORY);
-
-  // Diagnostic breakdown so an empty candidate set is traceable to its cause
-  // (Fix Pack: recommend investigation). Cheap head-count queries.
   if (dishErr) console.error('[recommend] dish query error:', dishErr);
-  const [{ count: activeCount }, { count: activeConfirmedCount }] = await Promise.all([
-    admin
-      .from('dishes')
-      .select('id', { count: 'exact', head: true })
-      .eq('restaurant_id', restaurantId)
-      .eq('is_active', true),
-    admin
-      .from('dishes')
-      .select('id', { count: 'exact', head: true })
-      .eq('restaurant_id', restaurantId)
-      .eq('is_active', true)
-      .eq('allergens_confirmed', true),
-  ]);
 
-  const dishes = (dishRows ?? []) as Dish[];
-  console.log(
-    `[recommend] restaurant=${restaurantId} active=${activeCount ?? 0} active+confirmed=${
-      activeConfirmedCount ?? 0
-    } active+confirmed+food=${dishes.length}`
-  );
-  if (dishes.length === 0) return { candidates: [], safeCount: 0, totalActive: activeCount ?? 0 };
+  const activeFood = (dishRows ?? []) as Dish[];
+  if (activeFood.length === 0) {
+    console.log(`[recommend] restaurant=${restaurantId} active-food=0`);
+    return { candidates: [], safeCount: 0, totalActive: 0 };
+  }
 
-  // Confirmed-present allergens per dish.
-  const { data: confRows } = await admin
+  // One pass over the confirmations for these dishes:
+  //  - existence of any row  => the dish is chef-confirmed (eligible)
+  //  - rows with present=true => the allergens to hard-filter on
+  const { data: confRows, error: confErr } = await admin
     .from('allergen_confirmations')
     .select('dish_id, allergen, present')
     .in(
       'dish_id',
-      dishes.map((d) => d.id)
-    )
-    .eq('present', true);
+      activeFood.map((d) => d.id)
+    );
+  if (confErr) console.error('[recommend] confirmation query error:', confErr);
 
+  const confirmedIds = new Set<string>();
   const presentByDish = new Map<string, Set<Allergen>>();
   (confRows ?? []).forEach((c) => {
-    const set = presentByDish.get(c.dish_id) ?? new Set<Allergen>();
-    set.add(c.allergen as Allergen);
-    presentByDish.set(c.dish_id, set);
+    confirmedIds.add(c.dish_id);
+    if (c.present) {
+      const set = presentByDish.get(c.dish_id) ?? new Set<Allergen>();
+      set.add(c.allergen as Allergen);
+      presentByDish.set(c.dish_id, set);
+    }
   });
+
+  const dishes = activeFood.filter((d) => confirmedIds.has(d.id));
+  console.log(
+    `[recommend] restaurant=${restaurantId} active-food=${activeFood.length} ` +
+      `confirmed(rows)=${dishes.length}`
+  );
+  if (dishes.length === 0) {
+    return { candidates: [], safeCount: 0, totalActive: activeFood.length };
+  }
 
   const avoided = new Set<Allergen>(answers.avoid_allergens ?? []);
   const requiredDiets = answers.diets ?? [];

@@ -64,3 +64,27 @@ export async function POST(
 
   return NextResponse.json({ ok: true });
 }
+
+// Void a dish's sign-off by DELETING its confirmation rows. Because "confirmed"
+// is derived from the presence of these rows (and a DB trigger keeps
+// dishes.allergens_confirmed in step), deleting them is the single, consistent
+// way to make a dish unconfirmed again after the chef edits an allergen.
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const auth = await requireUser();
+  if (!auth) return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+
+  const { id: dishId } = await params;
+  const { error } = await auth.supabase
+    .from('allergen_confirmations')
+    .delete()
+    .eq('dish_id', dishId);
+  if (error) {
+    return jsonError('Could not void the sign-off.', 500, error, 'dishes/confirm/void');
+  }
+  // Belt-and-suspenders in case the trigger migration is not applied.
+  await auth.supabase.from('dishes').update({ allergens_confirmed: false }).eq('id', dishId);
+  return NextResponse.json({ ok: true });
+}

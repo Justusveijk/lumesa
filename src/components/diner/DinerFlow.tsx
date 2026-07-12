@@ -149,6 +149,7 @@ export function DinerFlow({
     recommendations: Recommendation[];
     safeCount: number;
     totalActive: number;
+    explanations: Record<string, string>;
   } | null>(null);
   // A technical failure must NEVER look like a safety result ("nothing safe").
   // We track it separately and show a clear error asking the guest to try again.
@@ -222,6 +223,7 @@ export function DinerFlow({
         recommendations: data.recommendations ?? [],
         safeCount: data.safeCount ?? 0,
         totalActive: data.totalActive ?? 0,
+        explanations: data.explanations ?? {},
       });
       setStage('results');
     } catch {
@@ -521,7 +523,7 @@ export function DinerFlow({
                         key={rec.dish.id}
                         recommendation={rec}
                         index={i}
-                        restaurantId={restaurantId}
+                        explanations={results.explanations}
                       />
                     ))}
                   </div>

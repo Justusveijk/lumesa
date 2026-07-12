@@ -14,11 +14,11 @@ const RANK_LABELS: Record<1 | 2 | 3, string> = {
 export function RecommendationCard({
   recommendation,
   index,
-  restaurantId,
+  explanations,
 }: {
   recommendation: Recommendation;
   index: number;
-  restaurantId: string;
+  explanations: Record<string, string>;
 }) {
   const { rank, dish, reasoning, pairing } = recommendation;
 
@@ -47,7 +47,7 @@ export function RecommendationCard({
       <IngredientText
         description={dish.description ?? ''}
         ingredients={dish.ingredients ?? []}
-        restaurantId={restaurantId}
+        explanations={explanations}
       />
 
       {reasoning && (

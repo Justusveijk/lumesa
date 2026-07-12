@@ -1,122 +1,119 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 interface IngredientTextProps {
   description: string;
   ingredients: string[];
-  restaurantId: string;
+  // Pre-loaded from /api/recommend: { lowercased ingredient: explanation }.
+  explanations: Record<string, string>;
 }
 
-function IngredientTooltip({
-  ingredient,
-  restaurantId,
-  onClose,
-  anchorRef,
-}: {
-  ingredient: string;
-  restaurantId: string;
-  onClose: () => void;
-  anchorRef: React.RefObject<HTMLButtonElement | null>;
-}) {
-  const [definition, setDefinition] = useState<string | null>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
+const TOOLTIP_WIDTH = 288;
 
+interface ActiveTip {
+  label: string;
+  text: string;
+  left: number;
+  top?: number;
+  bottom?: number;
+}
+
+// Floating-chip tooltip rendered via a portal to <body>, so it is never nested
+// inside the description <p> (that div-in-p was the hydration error) and never
+// clipped by the card. Position flips above/below based on viewport space.
+function Tooltip({ tip, onClose }: { tip: ActiveTip; onClose: () => void }) {
   useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch('/api/ingredient/define', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ingredient, restaurantId }),
-        });
-        const data = await res.json();
-        if (active) setDefinition(data.definition || 'No description available.');
-      } catch {
-        if (active) setDefinition('Description unavailable.');
-      }
-    })();
+    const close = () => onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Any scroll/resize invalidates the anchored position, so just dismiss.
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    window.addEventListener('keydown', onKey);
     return () => {
-      active = false;
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('keydown', onKey);
     };
-  }, [ingredient, restaurantId]);
+  }, [onClose]);
 
-  useEffect(() => {
-    function handleOutside(e: MouseEvent) {
-      if (
-        tooltipRef.current &&
-        !tooltipRef.current.contains(e.target as Node) &&
-        anchorRef.current &&
-        !anchorRef.current.contains(e.target as Node)
-      ) {
-        onClose();
-      }
-    }
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, [onClose, anchorRef]);
-
-  return (
-    <div
-      ref={tooltipRef}
-      role="tooltip"
-      className="absolute left-0 top-full z-30 mt-1.5 max-w-[280px] rounded-lg border border-line bg-cream-light p-3 shadow-sm"
-    >
-      <div className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 border-l border-t border-line bg-cream-light" />
-      <p className="font-body text-sm leading-relaxed text-bone">
-        {definition ?? <span className="animate-pulse text-bone-mid">Reading…</span>}
-      </p>
-    </div>
+  return createPortal(
+    <>
+      {/* click-catcher to dismiss on outside tap */}
+      <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden />
+      <div
+        role="tooltip"
+        className="fixed z-50 rounded-lg border border-line bg-cream-light p-3.5"
+        style={{
+          width: TOOLTIP_WIDTH,
+          left: tip.left,
+          top: tip.top,
+          bottom: tip.bottom,
+          boxShadow: 'var(--shadow-lift)',
+        }}
+      >
+        <p className="mb-1 font-mono text-[10px] uppercase tracking-eyebrow text-terracotta">
+          {tip.label}
+        </p>
+        <p className="font-body text-sm leading-relaxed text-bone">{tip.text}</p>
+      </div>
+    </>,
+    document.body
   );
 }
 
-// Highlights known ingredients in a description; tapping one explains it (spec
-// §10). Keyboard accessible. Falls back to plain text when nothing to highlight.
-export function IngredientText({ description, ingredients, restaurantId }: IngredientTextProps) {
-  const [active, setActive] = useState<string | null>(null);
-  // The currently-open button element, captured on click (not read during render).
-  const anchorRef = useRef<HTMLButtonElement | null>(null);
+export function IngredientText({ description, ingredients, explanations }: IngredientTextProps) {
+  const [tip, setTip] = useState<ActiveTip | null>(null);
 
-  if (!description || ingredients.length === 0) {
+  // Only ingredients we actually have an explanation for are tappable.
+  const known = ingredients.filter((i) => explanations[i.trim().toLowerCase()]);
+
+  if (!description || known.length === 0) {
     return <p className="font-body text-base leading-relaxed text-bone-soft">{description}</p>;
   }
 
   const pattern = new RegExp(
-    `(${ingredients.map((i) => i.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
+    `(${known.map((i) => i.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`,
     'gi'
   );
   const parts = description.split(pattern);
 
+  function open(e: React.MouseEvent<HTMLButtonElement>, ingredient: string) {
+    const text = explanations[ingredient.trim().toLowerCase()];
+    if (!text) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const left = Math.min(Math.max(8, rect.left), vw - TOOLTIP_WIDTH - 8);
+    // Flip above when there isn't comfortable room below.
+    const placeAbove = vh - rect.bottom < 170 && rect.top > vh - rect.bottom;
+    const pos = placeAbove
+      ? { bottom: vh - rect.top + 8 }
+      : { top: rect.bottom + 8 };
+    setTip({ label: ingredient, text, left, ...pos });
+  }
+
   return (
-    <p className="relative font-body text-base leading-relaxed text-bone-soft">
-      {parts.map((part, i) => {
-        const matched = ingredients.find((ing) => ing.toLowerCase() === part.toLowerCase());
-        if (!matched) return <span key={i}>{part}</span>;
-        return (
-          <span key={i} className="relative inline-block">
+    <>
+      <p className="font-body text-base leading-relaxed text-bone-soft">
+        {parts.map((part, i) => {
+          const matched = known.find((ing) => ing.toLowerCase() === part.toLowerCase());
+          if (!matched) return <span key={i}>{part}</span>;
+          return (
             <button
+              key={i}
               type="button"
-              onClick={(e) => {
-                anchorRef.current = e.currentTarget;
-                setActive(active === matched ? null : matched);
-              }}
-              aria-expanded={active === matched}
+              onClick={(e) => open(e, matched)}
+              aria-label={`What is ${matched}?`}
               className="cursor-pointer underline decoration-terracotta/40 decoration-1 underline-offset-2 transition-colors hover:decoration-terracotta"
             >
               {part}
             </button>
-            {active === matched && (
-              <IngredientTooltip
-                ingredient={matched}
-                restaurantId={restaurantId}
-                onClose={() => setActive(null)}
-                anchorRef={anchorRef}
-              />
-            )}
-          </span>
-        );
-      })}
-    </p>
+          );
+        })}
+      </p>
+      {tip && <Tooltip tip={tip} onClose={() => setTip(null)} />}
+    </>
   );
 }

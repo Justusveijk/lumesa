@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { getSafeCandidates, getActiveDrinks, getPairingsFor } from '@/lib/matching';
 import { rankAndReason } from '@/lib/reasoning';
+import { explainIngredients } from '@/lib/ingredients';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
 import { recommendRequestSchema } from '@/lib/recommend-schema';
 import type { Recommendation, Dish, Pairing } from '@/types/db';
@@ -95,7 +96,12 @@ export async function POST(request: Request) {
       }))
     );
 
-    return NextResponse.json({ recommendations, safeCount, totalActive });
+    // Pre-load ingredient explanations for the three dishes so tooltips open
+    // instantly (Fix Pack §2). Cache-first + one Haiku call; failure -> {}.
+    const ingredients = picks.flatMap((p) => p.dish.ingredients ?? []);
+    const explanations = await explainIngredients(restaurantId, ingredients).catch(() => ({}));
+
+    return NextResponse.json({ recommendations, safeCount, totalActive, explanations });
   } catch (err) {
     // Degrade, do NOT error: return the safe candidates ranked deterministically.
     console.error('[recommend] ranking/persist failed, using deterministic safe fallback:', err);

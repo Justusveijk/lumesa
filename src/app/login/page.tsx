@@ -50,7 +50,7 @@ function LoginForm() {
     setLoading(false);
   }
 
-  // OTP path: the 6-digit code sidesteps Microsoft SafeLinks, which prefetches
+  // OTP path: the emailed code sidesteps Microsoft SafeLinks, which prefetches
   // the magic link and consumes the one-time token before the user clicks.
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
@@ -106,12 +106,12 @@ function LoginForm() {
               <input
                 id="otp"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                placeholder="000000"
-                aria-label="Six digit code"
-                className="w-full rounded-full border border-line bg-cream px-5 py-3 text-center font-mono text-xl tracking-[0.3em] text-bone placeholder:text-bone-mid/50 focus:border-terracotta"
+                placeholder="Enter your code"
+                aria-label="Sign-in code"
+                className="w-full rounded-full border border-line bg-cream px-5 py-3 text-center font-mono text-xl tracking-[0.2em] text-bone placeholder:text-sm placeholder:tracking-normal placeholder:text-bone-mid/50 focus:border-terracotta"
               />
               <Button
                 type="submit"

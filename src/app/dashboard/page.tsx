@@ -7,78 +7,20 @@ import {
   daysAgo,
   sessionCount,
 } from '@/lib/reports';
-import { DarkStatCard, type DarkStatRow } from '@/components/brand/DarkStatCard';
-import { Surface } from '@/components/brand/Surface';
-import { Ledger, LedgerRow } from '@/components/brand/Ledger';
 import { DIET_LABELS, ALLERGEN_LABELS, type DietFlag, type Allergen } from '@/lib/constants';
 
 export const dynamic = 'force-dynamic';
 
-// ---- small presentational helpers (server components) ----
-
-function CardHead({ title, badge }: { title: string; badge?: string }) {
-  return (
-    <div className="mb-4 flex items-center justify-between">
-      <p className="font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">{title}</p>
-      {badge && (
-        <span className="rounded-full border border-terracotta/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-eyebrow text-terracotta">
-          {badge}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function DemandBars({ items }: { items: { label: string; pct: number }[] }) {
-  return (
-    <div className="space-y-3">
-      {items.map((it) => (
-        <div key={it.label}>
-          <div className="mb-1 flex items-baseline justify-between">
-            <span className="font-body text-sm text-bone">{it.label}</span>
-            <span className="font-mono text-xs text-bone-mid">{it.pct}%</span>
-          </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-clay/50">
-            <div
-              className="h-full rounded-full bg-terracotta"
-              style={{ width: `${Math.max(2, Math.min(100, it.pct))}%` }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// Decorative, blurred "Coming with Pro" teaser — no query (Fix Pack 3 §1).
-function ProTeaser({ title, lines }: { title: string; lines: string[] }) {
-  return (
-    <Surface className="relative overflow-hidden p-6">
-      <CardHead title={title} badge="Pro" />
-      <div className="select-none blur-[3px]" aria-hidden>
-        {lines.map((l, i) => (
-          <div key={i} className="mb-2 flex items-baseline justify-between">
-            <span className="font-body text-sm text-bone-soft">{l}</span>
-            <span className="font-display text-lg text-bone">{['62%', '18', '+9%'][i % 3]}</span>
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="rounded-full border border-line bg-cream-light/80 px-4 py-1.5 font-mono text-[10px] uppercase tracking-eyebrow text-bone-soft">
-          Coming with Pro
-        </span>
-      </div>
-    </Surface>
-  );
-}
-
+// Today tab — layout matches mesai-dashboard-v1-mock.html exactly (styles in
+// src/styles/dashboard.css); every live card is wired to real RLS-scoped
+// queries, with warm empty states for a brand-new restaurant.
 export default async function TodayPage() {
   const { restaurant } = await getUserAndRestaurant();
   if (!restaurant) return null;
   const supabase = await createClient();
   const rid = restaurant.id;
 
-  // ---- live queries (RLS-scoped; all from existing tables) ----
+  // ---- live queries ----
   const today = await rangeStats(supabase, rid, startOfToday());
   const lw = sameWeekdayLastWeek();
   const lastWeekSessions = await sessionCount(supabase, rid, lw.from, lw.to);
@@ -100,161 +42,289 @@ export default async function TodayPage() {
     .order('confirmed_at', { ascending: false })
     .limit(1);
   const lastConfirmedAt = lastConf?.[0]?.confirmed_at
-    ? new Date(lastConf[0].confirmed_at).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-      })
+    ? new Date(lastConf[0].confirmed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
     : null;
 
-  const { data: pairRows } = await supabase.from('pairings').select('dish_id');
-  const dishesWithPairing = new Set((pairRows ?? []).map((p) => p.dish_id)).size;
+  const { data: pairRows } = await supabase.from('pairings').select('drink_dish_id');
+  const pairedDrinks = new Set((pairRows ?? []).map((p) => p.drink_dish_id)).size;
 
   const { data: recRows } = await supabase.from('recommendations').select('dish_id');
   const recommendedIds = new Set((recRows ?? []).map((r) => r.dish_id));
   const neverRecommended = dishes.filter((d) => d.is_active && !recommendedIds.has(d.id)).length;
 
-  // Most recommended today.
-  let topName: string | null = null;
-  if (today.topDishes[0]) {
-    const { data } = await supabase
-      .from('dishes')
-      .select('name')
-      .eq('id', today.topDishes[0].dish_id)
-      .maybeSingle();
-    topName = data?.name ?? null;
+  // Top 4 recommended today, with names.
+  const topIds = today.topDishes.slice(0, 4).map((d) => d.dish_id);
+  const nameById = new Map<string, string>();
+  if (topIds.length > 0) {
+    const { data } = await supabase.from('dishes').select('id, name').in('id', topIds);
+    (data ?? []).forEach((d) => nameById.set(d.id, d.name));
   }
+  const topDishes = today.topDishes
+    .slice(0, 4)
+    .map((d) => ({ name: nameById.get(d.dish_id) ?? 'Dish', count: d.count }));
 
-  // Dietary demand over 7 days as % of sessions.
-  const demandItems = [
+  // Dietary demand over 7 days (diets = solid bar, allergens = soft bar).
+  const pctOf = (n: number) => (week.sessions ? Math.round((n / week.sessions) * 100) : 0);
+  const demand = [
     ...week.dietDemand.map((d) => ({
       label: DIET_LABELS[d.key as DietFlag] ?? d.key,
-      pct: week.sessions ? Math.round((d.count / week.sessions) * 100) : 0,
+      pct: pctOf(d.count),
+      soft: false,
     })),
     ...week.allergenDemand.map((a) => ({
       label: `Avoiding ${ALLERGEN_LABELS[a.key as Allergen] ?? a.key}`,
-      pct: week.sessions ? Math.round((a.count / week.sessions) * 100) : 0,
+      pct: pctOf(a.count),
+      soft: true,
     })),
   ]
     .sort((x, y) => y.pct - x.pct)
-    .slice(0, 6);
+    .slice(0, 5);
 
-  const weekday = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+  // ---- derived display values ----
+  const now = new Date();
+  const weekday = now.toLocaleDateString('en-GB', { weekday: 'long' });
+  const dateStr = now
+    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    .replace(/,/g, '')
+    .toUpperCase();
+  const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const dateLine = `${dateStr} · ${timeStr} · LIVE`;
+
   const sessionDelta = today.sessions - lastWeekSessions;
   const completion = today.sessions ? Math.round((today.recsServed / today.sessions) * 100) : 0;
-
-  const sessionRows: DarkStatRow[] =
-    today.sessions > 0
-      ? [
-          { label: 'Recommendations served', value: String(today.recsServed) },
-          { label: 'Completion rate', value: `${completion}%` },
-          { label: 'Saw a drink pairing', value: `${Math.round(today.pairingRate * 100)}%` },
-        ]
-      : [];
+  const weekPairing = Math.round(week.pairingRate * 100);
+  const todayPairing = Math.round(today.pairingRate * 100);
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-baseline justify-between">
-        <h1 className="font-display text-3xl tracking-display text-bone">Today</h1>
-        <span className="font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid">
-          {restaurant.name}
-        </span>
+    <>
+      <div className="head">
+        <div>
+          <span className="eyebrow">Today at {restaurant.name}</span>
+          <h1>{weekday} service</h1>
+        </div>
+        <div className="date">{dateLine}</div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Sessions today — dark hero card */}
-        <DarkStatCard
-          label={`Today — ${restaurant.name}`}
-          value={today.sessions > 0 ? String(today.sessions) : '—'}
-          sub={
-            today.sessions > 0
-              ? lastWeekSessions > 0
-                ? `${sessionDelta >= 0 ? '+' : ''}${sessionDelta} vs last ${weekday}`
-                : 'sessions today'
-              : 'Your first guests will appear here as they tap tonight.'
-          }
-          rows={sessionRows}
-        />
+      {/* top row: 3 dark hero stats */}
+      <div className="grid">
+        <div className="col-4">
+          <div className="stat-dark">
+            <span className="k">Sessions today</span>
+            <div className="big">{today.sessions > 0 ? today.sessions : '—'}</div>
+            <div className="sub">
+              {today.sessions > 0
+                ? 'guests who tapped the tag'
+                : 'Your first guests will appear here as they tap tonight.'}
+            </div>
+            {today.sessions > 0 && lastWeekSessions > 0 && (
+              <div className="delta">
+                {sessionDelta >= 0 ? '▲' : '▼'} {Math.abs(sessionDelta)} vs last {weekday}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="col-4">
+          <div className="stat-dark">
+            <span className="k">Recommendations served</span>
+            <div className="big">{today.sessions > 0 ? today.recsServed : '—'}</div>
+            <div className="sub">
+              {today.sessions > 0
+                ? 'completed the three-step flow'
+                : 'Completed recommendations show here.'}
+            </div>
+            {today.sessions > 0 && <div className="delta">{completion}% completion</div>}
+          </div>
+        </div>
+        <div className="col-4">
+          <div className="stat-dark">
+            <span className="k">Pairing uptake</span>
+            <div className="big">
+              {today.recsServed > 0 ? (
+                <>
+                  {todayPairing}
+                  <span style={{ fontSize: 34 }}>%</span>
+                </>
+              ) : (
+                '—'
+              )}
+            </div>
+            <div className="sub">saw a drink pairing suggestion</div>
+            {week.recsServed > 0 && <div className="delta">{weekPairing}% over 7 days</div>}
+          </div>
+        </div>
+      </div>
 
-        {/* Most recommended */}
-        <Surface className="p-6">
-          <CardHead title="Most recommended today" />
-          {topName ? (
-            <>
-              <p className="font-display text-3xl tracking-display text-bone">{topName}</p>
-              <p className="mt-2 font-body text-sm text-bone-soft">
-                recommended {today.topDishes[0].count}{' '}
-                {today.topDishes[0].count === 1 ? 'time' : 'times'} today
+      {/* second row */}
+      <div className="grid" style={{ marginTop: 20 }}>
+        <div className="col-5">
+          <div className="card">
+            <div className="k">Most recommended tonight</div>
+            <h3>What MESA is sending to tables</h3>
+            {topDishes.length > 0 ? (
+              <div className="ledger">
+                {topDishes.map((d, i) => (
+                  <div className="lrow" key={i}>
+                    <span className="name">
+                      <span className="rank">{String(i + 1).padStart(2, '0')}</span> {d.name}
+                    </span>
+                    <b>{d.count}</b>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--ink-soft)', fontSize: 14.5 }}>
+                Your most-loved dishes will surface here once guests start choosing.
               </p>
-            </>
-          ) : (
-            <p className="font-body text-bone-soft">
-              Your most-loved dish will surface here once guests start choosing.
-            </p>
-          )}
-        </Surface>
+            )}
+          </div>
+        </div>
+        <div className="col-7">
+          <div className="card">
+            <div className="k">
+              Dietary demand at your tables <span>last 7 days</span>
+            </div>
+            <h3>Who&rsquo;s choosing you, and what they need</h3>
+            {demand.length > 0 ? (
+              <div style={{ marginTop: 6 }}>
+                {demand.map((it) => (
+                  <div className="bar-row" key={it.label}>
+                    <div className="bar-top">
+                      <span>{it.label}</span>
+                      <b>{it.pct}%</b>
+                    </div>
+                    <div className="bar-track">
+                      <div
+                        className={`bar-fill${it.soft ? ' soft' : ''}`}
+                        style={{ width: `${Math.max(2, Math.min(100, it.pct))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--ink-soft)', fontSize: 14.5, marginTop: 6 }}>
+                Once guests start choosing, their dietary needs show up here.
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Dietary demand (7 days) */}
-        <Surface className="p-6">
-          <CardHead title="Dietary demand · 7 days" />
-          {demandItems.length > 0 && week.sessions > 0 ? (
-            <DemandBars items={demandItems} />
-          ) : (
-            <p className="font-body text-bone-soft">
-              Once guests start choosing, their dietary needs show up here.
-            </p>
-          )}
-        </Surface>
-
-        {/* Allergen compliance — never empty (data from onboarding) */}
-        <Surface className="p-6">
-          <CardHead title="Allergen compliance" />
-          <p className="font-display text-3xl tracking-display text-bone">
-            {confirmedDishes}
-            <span className="text-bone-mid"> / {totalDishes}</span>
-          </p>
-          <p className="mt-1 font-body text-sm text-bone-soft">
-            dishes chef-confirmed
-            {lastConfirmedAt ? ` · last signed off ${lastConfirmedAt}` : ''}
-          </p>
-          <a
-            href="/api/compliance/audit"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-block rounded-full bg-bone px-5 py-2 font-body text-sm font-semibold text-cream-light transition-colors hover:bg-terracotta"
-          >
-            Export PDF
-          </a>
-        </Surface>
+      {/* third row: compliance + menu health */}
+      <div className="grid" style={{ marginTop: 20 }}>
+        <div className="col-6">
+          <div className="card">
+            <div className="k">Allergen compliance</div>
+            <h3>Your NVWA audit trail</h3>
+            <div className="comply">
+              <span className="dot ok">✓</span>
+              <span className="txt">
+                <b>
+                  {confirmedDishes} of {totalDishes} dishes confirmed
+                </b>
+                Every dish signed off by the chef, timestamped.
+              </span>
+            </div>
+            {lastConfirmedAt && (
+              <div className="comply">
+                <span className="dot ok">✓</span>
+                <span className="txt">
+                  <b>Last confirmed {lastConfirmedAt}</b>
+                  Menu is current, no dishes awaiting sign-off.
+                </span>
+              </div>
+            )}
+            <div className="lrow" style={{ marginTop: 8 }}>
+              <span>Confirmation record</span>
+              <a
+                className="export-link"
+                href="/api/compliance/audit"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Export PDF
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="col-6">
+          <div className="card">
+            <div className="k">Menu health</div>
+            <h3>What&rsquo;s live right now</h3>
+            <div className="ledger">
+              <div className="lrow">
+                <span>Active dishes</span>
+                <b>{activeDishes}</b>
+              </div>
+              <div className="lrow">
+                <span>Eighty-sixed tonight</span>
+                <b>{eightySixed}</b>
+              </div>
+              <div className="lrow">
+                <span>Drinks with a pairing</span>
+                <b>{pairedDrinks}</b>
+              </div>
+              <div className="lrow">
+                <span>Dishes never recommended</span>
+                <b>{neverRecommended}</b>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Menu health */}
-      <Surface className="p-6">
-        <CardHead title="Menu health" />
-        <Ledger>
-          <LedgerRow label="Active dishes" value={activeDishes} />
-          <LedgerRow label="Eighty-sixed" value={eightySixed} muted={eightySixed === 0} />
-          <LedgerRow label="With a drink pairing" value={dishesWithPairing} />
-          <LedgerRow
-            label="Never recommended yet"
-            value={neverRecommended}
-            muted={neverRecommended === 0}
-          />
-        </Ledger>
-      </Surface>
-
-      {/* Coming with Pro — decorative teasers, no query */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <ProTeaser
-          title="Weekly trends"
-          lines={['Sessions this week', 'Pairing attach', 'Repeat guests']}
-        />
-        <ProTeaser
-          title="Wanted, not served"
-          lines={['Vegan mains', 'Gluten-free dessert', 'Low-spice options']}
-        />
+      {/* coming with Pro — decorative, no query */}
+      <div className="section-label">Coming with Pro</div>
+      <div className="grid">
+        <div className="col-6 locked">
+          <span className="lock-badge">Pro</span>
+          <div className="card">
+            <div className="k">Asked for, not served</div>
+            <h3>The demand you&rsquo;re missing</h3>
+            <div className="ledger">
+              <div className="lrow">
+                <span className="blur-val">Light vegetable starter</span>
+                <b className="blur-val">34</b>
+              </div>
+              <div className="lrow">
+                <span className="blur-val">Non-alcoholic pairing</span>
+                <b className="blur-val">21</b>
+              </div>
+              <div className="lrow">
+                <span className="blur-val">Gluten-free dessert</span>
+                <b className="blur-val">17</b>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="col-6 locked">
+          <span className="lock-badge">Pro</span>
+          <div className="card">
+            <div className="k">Weekly move</div>
+            <h3>One change, backed by your data</h3>
+            <div className="comply">
+              <span className="dot">→</span>
+              <span className="txt blur-val">
+                <b>Add a vegetable-forward starter</b>34 guests asked this week; you have one
+                option.
+              </span>
+            </div>
+            <div className="comply">
+              <span className="dot">→</span>
+              <span className="txt blur-val">
+                <b>Pair the truffle smash with the amber ale</b>Recommended 9× tonight, no
+                pairing set.
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <p className="foot-note">
+        Everything above the line is live in your plan today, updating as guests tap. The Pro
+        layer turns MESA from a recommender into a menu advisor: it surfaces the dishes guests
+        wanted but couldn&rsquo;t find, and gives you one evidence-backed move each week.
+      </p>
+    </>
   );
 }

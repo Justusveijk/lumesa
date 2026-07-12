@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MESAi — Dashboard V1 mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --cream:#F4EEE0;--cream-light:#FAF6EC;--ink:#1A1612;--ink-soft:#4A4138;
+  --terracotta:#C0492A;--terracotta-soft:#D98C72;--bone-dark:#221C16;--surface-dark:#2B241D;
+  --hairline:rgba(26,22,18,.14);--hairline-light:rgba(250,246,236,.16);
+  --shadow-lift:0 24px 60px -30px rgba(26,22,18,.35);
+  --shadow-dark:0 30px 70px -34px rgba(0,0,0,.6);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font-family:'Geist',system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:2000;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.serif{font-family:'Fraunces',serif}
+.mono{font-family:'Geist Mono',monospace}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:500;letter-spacing:-.01em;line-height:1.1}
+
+/* shell */
+.shell{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--hairline)}
+.brand{font-family:'Fraunces',serif;font-weight:600;font-size:22px;display:inline-flex;align-items:baseline;gap:1px}
+.brand .i{font-style:italic;color:var(--terracotta)}
+.top-right{display:flex;align-items:center;gap:22px;font-size:14px;color:var(--ink-soft)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--surface-dark);color:var(--cream-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-family:'Geist Mono',monospace}
+.tabs{display:flex;gap:30px;border-bottom:1px solid var(--hairline);padding-top:8px}
+.tab{padding:16px 2px;font-size:15px;color:var(--ink-soft);text-decoration:none;position:relative;cursor:pointer}
+.tab.active{color:var(--ink)}
+.tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--terracotta)}
+
+.head{display:flex;align-items:flex-end;justify-content:space-between;margin:clamp(28px,4vw,44px) 0 24px;flex-wrap:wrap;gap:16px}
+.head .eyebrow{font-family:'Geist Mono',monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta);display:block;margin-bottom:10px}
+.head h1{font-size:clamp(30px,4vw,42px)}
+.head .date{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(14px,1.8vw,20px)}
+.col-4{grid-column:span 4}.col-5{grid-column:span 5}.col-6{grid-column:span 6}.col-7{grid-column:span 7}.col-8{grid-column:span 8}.col-12{grid-column:span 12}
+@media(max-width:860px){.col-4,.col-5,.col-6,.col-7,.col-8{grid-column:span 12}}
+
+/* dark stat card */
+.stat-dark{background:var(--surface-dark);color:var(--cream-light);border-radius:14px;padding:26px;border:1px solid var(--hairline-light);box-shadow:var(--shadow-dark);min-height:100%}
+.stat-dark .k{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta-soft)}
+.stat-dark .big{font-family:'Fraunces',serif;font-size:clamp(48px,6vw,64px);font-weight:500;line-height:1;margin:14px 0 4px}
+.stat-dark .sub{font-size:13.5px;color:rgba(250,246,236,.6)}
+.stat-dark .delta{font-family:'Geist Mono',monospace;font-size:12px;color:var(--terracotta-soft);margin-top:14px}
+
+/* light surface card */
+.card{background:var(--cream-light);border:1px solid var(--hairline);border-radius:14px;padding:24px;box-shadow:var(--shadow-lift);min-height:100%}
+.card .k{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;justify-content:space-between}
+.card h3{font-size:19px;margin:6px 0 16px}
+
+/* ledger rows */
+.ledger{margin-top:4px}
+.lrow{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hairline);font-size:14.5px;color:var(--ink-soft)}
+.lrow:first-child{border-top:none}
+.lrow b{font-family:'Fraunces',serif;font-weight:500;font-size:18px;color:var(--ink)}
+.lrow .name{display:flex;align-items:center;gap:10px}
+.rank{font-family:'Geist Mono',monospace;font-size:11px;color:var(--terracotta)}
+
+/* demand bars */
+.bar-row{padding:11px 0;border-top:1px solid var(--hairline)}
+.bar-row:first-child{border-top:none}
+.bar-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:7px}
+.bar-top b{color:var(--ink);font-weight:500}
+.bar-track{height:7px;border-radius:100px;background:rgba(26,22,18,.08);overflow:hidden}
+.bar-fill{height:100%;border-radius:100px;background:var(--terracotta)}
+.bar-fill.soft{background:var(--terracotta-soft)}
+
+/* compliance */
+.comply{display:flex;align-items:center;gap:14px;padding:16px 0}
+.comply .dot{width:36px;height:36px;border-radius:50%;background:rgba(192,73,42,.12);color:var(--terracotta);display:flex;align-items:center;justify-content:center;flex:none;font-family:'Fraunces',serif;font-size:15px}
+.comply .ok{background:rgba(60,120,70,.14);color:#3c7846}
+.comply .txt{font-size:14px;color:var(--ink-soft)}
+.comply .txt b{color:var(--ink);font-weight:500;display:block;font-family:'Fraunces',serif;font-size:16px}
+
+/* coming soon layer */
+.locked{position:relative;overflow:hidden}
+.locked .card{filter:saturate(.6)}
+.locked::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(244,238,224,.1),rgba(244,238,224,.55));border-radius:14px;pointer-events:none}
+.lock-badge{position:absolute;top:18px;right:18px;z-index:3;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);background:var(--cream);border:1px solid var(--hairline);padding:6px 12px;border-radius:100px}
+.blur-val{filter:blur(5px);user-select:none}
+
+.section-label{font-family:'Geist Mono',monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:clamp(30px,4vw,44px) 0 16px;display:flex;align-items:center;gap:12px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--hairline)}
+
+.foot-note{margin:36px 0 60px;font-size:13.5px;color:var(--ink-soft);max-width:60ch}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">MESA<span class="i">i</span></div>
+    <div class="top-right">
+      <span>Le Smash</span>
+      <span class="mono" style="font-size:12px">Pilot · 168 days left</span>
+      <div class="avatar">JV</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <span class="tab active">Today</span>
+    <span class="tab">Menu</span>
+    <span class="tab">Reports</span>
+    <span class="tab">Settings</span>
+  </div>
+
+  <div class="head">
+    <div>
+      <span class="eyebrow">Today at Le Smash</span>
+      <h1>Saturday service</h1>
+    </div>
+    <div class="date">12 JUL 2026 · 20:14 · LIVE</div>
+  </div>
+
+  <!-- top row: 3 dark hero stats -->
+  <div class="grid">
+    <div class="col-4">
+      <div class="stat-dark">
+        <span class="k">Sessions today</span>
+        <div class="big">47</div>
+        <div class="sub">guests who tapped the tag</div>
+        <div class="delta">▲ 12 vs last Saturday</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="stat-dark">
+        <span class="k">Recommendations served</span>
+        <div class="big">41</div>
+        <div class="sub">completed the three-step flow</div>
+        <div class="delta">87% completion</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="stat-dark">
+        <span class="k">Pairing uptake</span>
+        <div class="big">38<span style="font-size:34px">%</span></div>
+        <div class="sub">saw a drink pairing suggestion</div>
+        <div class="delta">▲ 6% this week</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- second row -->
+  <div class="grid" style="margin-top:20px">
+    <div class="col-5">
+      <div class="card">
+        <div class="k">Most recommended tonight</div>
+        <h3>What MESA is sending to tables</h3>
+        <div class="ledger">
+          <div class="lrow"><span class="name"><span class="rank">01</span> Smash classic double</span><b>14</b></div>
+          <div class="lrow"><span class="name"><span class="rank">02</span> Truffle smash</span><b>9</b></div>
+          <div class="lrow"><span class="name"><span class="rank">03</span> Buttermilk chicken</span><b>7</b></div>
+          <div class="lrow"><span class="name"><span class="rank">04</span> Beetroot smash (v)</span><b>6</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-7">
+      <div class="card">
+        <div class="k">Dietary demand at your tables <span>last 7 days</span></div>
+        <h3>Who's choosing you, and what they need</h3>
+        <div style="margin-top:6px">
+          <div class="bar-row"><div class="bar-top"><span>Vegetarian</span><b>31%</b></div><div class="bar-track"><div class="bar-fill" style="width:31%"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Gluten-free</span><b>22%</b></div><div class="bar-track"><div class="bar-fill" style="width:22%"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Vegan</span><b>14%</b></div><div class="bar-track"><div class="bar-fill soft" style="width:14%"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Dairy-free</span><b>11%</b></div><div class="bar-track"><div class="bar-fill soft" style="width:11%"></div></div></div>
+          <div class="bar-row"><div class="bar-top"><span>Nut allergy</span><b>8%</b></div><div class="bar-track"><div class="bar-fill soft" style="width:8%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- third row: compliance + menu health -->
+  <div class="grid" style="margin-top:20px">
+    <div class="col-6">
+      <div class="card">
+        <div class="k">Allergen compliance</div>
+        <h3>Your NVWA audit trail</h3>
+        <div class="comply"><span class="dot ok">✓</span><span class="txt"><b>41 of 41 dishes confirmed</b>Every dish signed off by the chef, timestamped.</span></div>
+        <div class="comply"><span class="dot ok">✓</span><span class="txt"><b>Last confirmed 2 days ago</b>Menu is current, no dishes awaiting sign-off.</span></div>
+        <div class="lrow" style="margin-top:8px"><span>Confirmation record</span><b class="mono" style="font-size:13px;color:var(--terracotta)">Export PDF</b></div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="card">
+        <div class="k">Menu health</div>
+        <h3>What's live right now</h3>
+        <div class="ledger">
+          <div class="lrow"><span>Active dishes</span><b>41</b></div>
+          <div class="lrow"><span>Eighty-sixed tonight</span><b>2</b></div>
+          <div class="lrow"><span>Drinks with a pairing</span><b>18</b></div>
+          <div class="lrow"><span>Dishes never recommended</span><b>3</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- coming in Pro -->
+  <div class="section-label">Coming with Pro</div>
+  <div class="grid">
+    <div class="col-6 locked">
+      <span class="lock-badge">Pro</span>
+      <div class="card">
+        <div class="k">Asked for, not served</div>
+        <h3>The demand you're missing</h3>
+        <div class="ledger">
+          <div class="lrow"><span class="blur-val">Light vegetable starter</span><b class="blur-val">34</b></div>
+          <div class="lrow"><span class="blur-val">Non-alcoholic pairing</span><b class="blur-val">21</b></div>
+          <div class="lrow"><span class="blur-val">Gluten-free dessert</span><b class="blur-val">17</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 locked">
+      <span class="lock-badge">Pro</span>
+      <div class="card">
+        <div class="k">Weekly move</div>
+        <h3>One change, backed by your data</h3>
+        <div class="comply"><span class="dot">→</span><span class="txt blur-val"><b>Add a vegetable-forward starter</b>34 guests asked this week; you have one option.</span></div>
+        <div class="comply"><span class="dot">→</span><span class="txt blur-val"><b>Pair the truffle smash with the amber ale</b>Recommended 9× tonight, no pairing set.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot-note">Everything above the line is live in your plan today, updating as guests tap. The Pro layer turns MESA from a recommender into a menu advisor: it surfaces the dishes guests wanted but couldn't find, and gives you one evidence-backed move each week.</p>
+</div>
+
+</body>
+</html>

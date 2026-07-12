@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Wordmark } from '@/components/brand/Wordmark';
 
 const TABS = [
   { href: '/dashboard', label: 'Today' },
@@ -11,24 +10,35 @@ const TABS = [
   { href: '/dashboard/settings', label: 'Settings' },
 ];
 
-// MESAi shell: wordmark + four text tabs, hairline underline on active (spec §11).
-export function DashboardNav() {
+// MESAi shell topbar + tabs, matching mesai-dashboard-v1-mock.html.
+export function DashboardNav({
+  restaurantName,
+  pilotLabel,
+  initials,
+}: {
+  restaurantName: string;
+  pilotLabel: string;
+  initials: string;
+}) {
   const pathname = usePathname();
 
   return (
-    <header className="border-b border-line">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-6 pt-6">
-        <Wordmark variant="mesai" size="sm" />
-        <form action="/api/auth/signout" method="post">
-          <button
-            type="submit"
-            className="font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid hover:text-bone"
-          >
-            Sign out
-          </button>
-        </form>
+    <>
+      <div className="dash-topbar">
+        <Link href="/dashboard" className="dash-brand" aria-label="MESAi home">
+          MESA<span className="i">i</span>
+        </Link>
+        <div className="dash-top-right">
+          <span>{restaurantName}</span>
+          <span className="font-mono" style={{ fontSize: 12 }}>
+            {pilotLabel}
+          </span>
+          <Link href="/dashboard/settings" className="dash-avatar" aria-label="Account and settings">
+            {initials}
+          </Link>
+        </div>
       </div>
-      <nav className="mx-auto flex max-w-4xl gap-6 px-6">
+      <div className="dash-tabs">
         {TABS.map((tab) => {
           const active =
             tab.href === '/dashboard'
@@ -38,17 +48,13 @@ export function DashboardNav() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`-mb-px border-b-2 py-4 font-body text-sm transition-colors ${
-                active
-                  ? 'border-terracotta text-bone'
-                  : 'border-transparent text-bone-mid hover:text-bone'
-              }`}
+              className={`dash-tab${active ? ' active' : ''}`}
             >
               {tab.label}
             </Link>
           );
         })}
-      </nav>
-    </header>
+      </div>
+    </>
   );
 }

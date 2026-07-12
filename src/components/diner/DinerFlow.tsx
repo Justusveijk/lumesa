@@ -457,7 +457,7 @@ export function DinerFlow({
                 hiccup, not a result. Please try again, or ask your waiter.
               </p>
               <div className="mt-8 flex flex-col gap-3">
-                <Button size="lg" onClick={submit}>
+                <Button size="lg" onClick={() => void submit()}>
                   Try again
                 </Button>
                 <button

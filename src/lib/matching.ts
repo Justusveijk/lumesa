@@ -38,7 +38,11 @@ export async function getSafeCandidates(
     .eq('restaurant_id', restaurantId)
     .eq('is_active', true)
     .neq('category', DRINK_CATEGORY);
-  if (dishErr) console.error('[recommend] dish query error:', dishErr);
+  // A real DB error must NOT masquerade as "nothing safe" — throw so the route
+  // can show a genuine error only in that case (Fix Pack: resilience rule).
+  if (dishErr) {
+    throw new Error(`dish query failed: ${dishErr.message} (${dishErr.code})`);
+  }
 
   const activeFood = (dishRows ?? []) as Dish[];
   if (activeFood.length === 0) {
@@ -56,7 +60,9 @@ export async function getSafeCandidates(
       'dish_id',
       activeFood.map((d) => d.id)
     );
-  if (confErr) console.error('[recommend] confirmation query error:', confErr);
+  if (confErr) {
+    throw new Error(`confirmation query failed: ${confErr.message} (${confErr.code})`);
+  }
 
   const confirmedIds = new Set<string>();
   const presentByDish = new Map<string, Set<Allergen>>();

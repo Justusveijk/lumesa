@@ -40,23 +40,38 @@ export async function POST(request: Request) {
   }
   const { restaurantId, answers } = parsed.data;
 
+  // STAGE 1 — determine what is SAFE. This is the only stage that may error the
+  // diner: if we cannot compute the safe set (DB unreachable), we must not show
+  // a false "nothing safe" result.
+  let candidates: Awaited<ReturnType<typeof getSafeCandidates>>['candidates'] = [];
+  let safeCount = 0;
+  let totalActive = 0;
   try {
-    const { candidates, safeCount, totalActive } = await getSafeCandidates(
-      restaurantId,
-      answers
+    ({ candidates, safeCount, totalActive } = await getSafeCandidates(restaurantId, answers));
+  } catch (err) {
+    console.error('[recommend] candidate selection failed:', err);
+    return NextResponse.json(
+      { error: 'Could not load recommendations.' },
+      { status: 503 }
     );
+  }
 
-    console.log(
-      `[recommend] restaurant=${restaurantId} answers=${JSON.stringify(answers)} ` +
-        `candidates(before Haiku)=${candidates.length} safeCount=${safeCount} totalActive=${totalActive}`
-    );
+  console.log(
+    `[recommend] restaurant=${restaurantId} answers=${JSON.stringify(answers)} ` +
+      `candidates(before Haiku)=${candidates.length} safeCount=${safeCount} totalActive=${totalActive}`
+  );
 
-    if (candidates.length === 0) {
-      // Honest fallback: nothing safe to show.
-      await storeSession(restaurantId, answers, []);
-      return NextResponse.json({ recommendations: [], safeCount: 0, totalActive });
-    }
+  if (candidates.length === 0) {
+    // Genuine honest fallback: we know the safe set, and it is empty.
+    await safeStore(restaurantId, answers, []);
+    return NextResponse.json({ recommendations: [], safeCount: 0, totalActive });
+  }
 
+  // STAGE 2 — rank + decorate + persist. Everything here is BEST-EFFORT: the
+  // allergen/diet filter has already guaranteed safety, so any failure below
+  // (LLM, pairing lookup, persistence) must degrade to deterministic safe
+  // dishes, never deny the diner what is safe (Fix Pack: resilience rule).
+  try {
     const candidateIds = candidates.map((c) => c.id);
     const [drinks, pairings] = await Promise.all([
       getActiveDrinks(restaurantId),
@@ -77,17 +92,42 @@ export async function POST(request: Request) {
       };
     });
 
-    await storeSession(restaurantId, answers, picks.map((p) => ({
-      dish_id: p.dish.id,
-      rank: p.rank,
-      reasoning: p.reasoning,
-      pairing_dish_id: p.pairingDishId,
-    })));
+    await safeStore(
+      restaurantId,
+      answers,
+      picks.map((p) => ({
+        dish_id: p.dish.id,
+        rank: p.rank,
+        reasoning: p.reasoning,
+        pairing_dish_id: p.pairingDishId,
+      }))
+    );
 
     return NextResponse.json({ recommendations, safeCount, totalActive });
   } catch (err) {
-    console.error('Recommend error:', err);
-    return NextResponse.json({ error: 'Could not find recommendations.' }, { status: 500 });
+    // Degrade, do NOT error: return the safe candidates ranked deterministically.
+    console.error('[recommend] ranking/persist failed, using deterministic safe fallback:', err);
+    const n = Math.min(3, candidates.length);
+    const recommendations: Recommendation[] = candidates.slice(0, n).map((dish, i) => ({
+      rank: (i + 1) as 1 | 2 | 3,
+      dish: dish as Dish,
+      reasoning: '',
+      pairing: undefined,
+    }));
+    return NextResponse.json({ recommendations, safeCount, totalActive });
+  }
+}
+
+// Persistence is never allowed to break the response.
+async function safeStore(
+  restaurantId: string,
+  answers: unknown,
+  recs: { dish_id: string; rank: number; reasoning: string; pairing_dish_id: string | null }[]
+) {
+  try {
+    await storeSession(restaurantId, answers, recs);
+  } catch (err) {
+    console.error('[recommend] storeSession failed (non-fatal):', err);
   }
 }
 

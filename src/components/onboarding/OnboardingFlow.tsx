@@ -134,6 +134,10 @@ export function OnboardingFlow({
 
         {step === 3 && restaurant && (
           <StepReview
+            // Re-mount when the server data arrives after a parse (router.refresh
+            // updates the prop, but StepReview seeds its state once) so freshly
+            // parsed dishes always appear instead of a stale "0 of 0".
+            key={`review-${reviewDishes.length}`}
             restaurantId={restaurant.id}
             reviewDishes={reviewDishes}
             drinks={drinks}

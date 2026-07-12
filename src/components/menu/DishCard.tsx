@@ -171,6 +171,18 @@ export function DishCard({
         <PairingEditor dishId={dish.id} initialPairings={pairings} drinks={drinks} />
       </div>
 
+      {mode === 'review' && (
+        <div className="mt-6 flex justify-end border-t border-line pt-4">
+          <button
+            type="button"
+            onClick={remove}
+            className="font-mono text-xs uppercase tracking-eyebrow text-bone-mid hover:text-terracotta"
+          >
+            Delete dish
+          </button>
+        </div>
+      )}
+
       {mode === 'menu' && (
         <div className="mt-6 flex items-center gap-4 border-t border-line pt-4">
           <button

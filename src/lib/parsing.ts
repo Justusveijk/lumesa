@@ -21,7 +21,9 @@ const MODEL = 'claude-haiku-4-5-20251001';
 // dish) so large multi-page menus don't blow the output-token budget and get
 // truncated into invalid JSON (Fix Pack 3 §6). The 14-allergen review grid is
 // rebuilt from these arrays; anything absent defaults to not-present.
-const SYSTEM = `You extract structured data from restaurant menus for an allergen-aware recommender. Return STRICT JSON ONLY: a single array, no prose, no markdown fences. Read EVERY item you can see, even if a dish is only partly legible — include it and mark it uncertain rather than dropping it.
+const SYSTEM = `You extract structured data from restaurant menus for an allergen-aware recommender. Return STRICT JSON ONLY: a single array, no prose, no markdown fences.
+
+CRITICAL — only extract text ACTUALLY LEGIBLE in this image. Never invent, guess, or complete dish names from imagination. If the image is blurry, dark, angled beyond reading, or is not a menu, return an EMPTY array [] rather than fabricating dishes. A wrong empty result is fine; invented dishes are not. For any dish whose allergen information is not CLEARLY stated in legible text, put every uncertain allergen in "allergens_uncertain" and leave "allergens_present" empty — never confidently guess allergens.
 
 Each element:
 {
@@ -351,7 +353,11 @@ export async function parseOneSource(source: ParseSource, label: string): Promis
     arr = recoverObjects(rawText);
   }
   const dishes = mapItems(arr);
-  console.log(`[parse:${label}] json-items=${arr.length} mapped=${dishes.length}`);
+  console.log(
+    `[parse:${label}] json-items=${arr.length} mapped=${dishes.length} names=[${dishes
+      .map((d) => d.name)
+      .join(' | ')}]`
+  );
   if (dishes.length > 0) return { dishes, readable: true };
 
   // Structured parse produced nothing — fall back to a plain name list.

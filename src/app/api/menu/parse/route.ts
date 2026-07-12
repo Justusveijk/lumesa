@@ -153,11 +153,18 @@ export async function POST(request: Request) {
           .insert(rows)
           .select('id, name, category');
         if (error) {
-          console.error('Dish insert error:', error);
-          send({ stage: 'error', error: 'Could not save the dishes.' });
+          console.error(`[parse] insert FAILED for restaurant ${restaurantId}:`, error);
+          send({
+            stage: 'error',
+            error:
+              process.env.NODE_ENV !== 'production'
+                ? `Could not save the dishes — ${error.message} (${error.code})`
+                : 'Could not save the dishes.',
+          });
           controller.close();
           return;
         }
+        console.log(`[parse] inserted ${inserted?.length ?? 0} dishes for restaurant ${restaurantId}`);
 
         // Resolve AI pairing suggestions (drink names) to drink dish ids.
         const nameToId = new Map<string, string>();

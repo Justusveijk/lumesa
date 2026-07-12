@@ -77,7 +77,7 @@ export function AllergenGrid({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Save failed');
       await setConfirmedState(true);
-      toast.success('Allergens confirmed.');
+      toast.success('Dish confirmed.');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Could not save the sign-off.');
     } finally {
@@ -144,7 +144,7 @@ export function AllergenGrid({
             disabled={saving}
             className="rounded-full bg-terracotta px-5 py-2 font-body text-sm font-medium text-cream transition-colors hover:bg-terracotta-deep disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Confirm allergens'}
+            {saving ? 'Saving…' : 'Confirm'}
           </button>
         )}
       </div>

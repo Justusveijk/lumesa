@@ -12,11 +12,15 @@ interface StepMenuProps {
 
 const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic';
 
+type Stage = 'reading' | 'found' | 'checking' | 'saving';
+
 export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState('');
   const [reading, setReading] = useState(false);
+  const [stage, setStage] = useState<Stage>('reading');
+  const [count, setCount] = useState(0);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -29,6 +33,8 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
       return;
     }
     setReading(true);
+    setStage('reading');
+    setCount(0);
     try {
       const form = new FormData();
       form.set('restaurantId', restaurantId);
@@ -36,31 +42,81 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
       if (text.trim()) form.set('text', text.trim());
 
       const res = await fetch('/api/menu/parse', { method: 'POST', body: form });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      if (data.skipped?.length) {
-        toast.message(`Skipped ${data.skipped.length} file we could not read.`);
+      // Pre-stream errors (rate limit / auth / bad input) come back as JSON.
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Could not read the menu.');
       }
-      onParsed();
+
+      // Consume the ND-JSON progress stream (Fix Pack 3 §4).
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          let evt: { stage?: string; count?: number; error?: string; skipped?: string[] };
+          try {
+            evt = JSON.parse(trimmed);
+          } catch {
+            continue;
+          }
+          if (evt.stage === 'error') throw new Error(evt.error || 'Could not read the menu.');
+          if (evt.stage === 'found') setCount(evt.count ?? 0);
+          if (evt.stage === 'done') {
+            if (evt.skipped?.length) {
+              toast.message(`Skipped ${evt.skipped.length} file we could not read.`);
+            }
+            onParsed();
+            return;
+          }
+          if (
+            evt.stage === 'reading' ||
+            evt.stage === 'found' ||
+            evt.stage === 'checking' ||
+            evt.stage === 'saving'
+          ) {
+            setStage(evt.stage);
+          }
+        }
+      }
+      onParsed(); // stream ended cleanly without an explicit done event
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not read the menu.');
       setReading(false);
+      setStage('reading');
     }
   }
 
   if (reading) {
+    const message =
+      stage === 'found'
+        ? `Found ${count} ${count === 1 ? 'dish' : 'dishes'}…`
+        : stage === 'checking'
+          ? 'Checking allergens…'
+          : stage === 'saving'
+            ? 'Almost there…'
+            : 'Reading the menu…';
     return (
       <div className="py-16 text-center">
-        <span className="mx-auto mb-6 flex h-3 w-3 items-center justify-center">
+        <span className="relative mx-auto mb-6 flex h-3 w-3 items-center justify-center">
           <span className="absolute h-3 w-3 animate-ping rounded-full bg-terracotta/60" />
           <span className="h-3 w-3 rounded-full bg-terracotta" />
         </span>
-        <p className="font-display text-2xl tracking-display text-bone">
-          Reading your <span className="italic text-terracotta">menu</span>…
+        <p className="font-display text-2xl tracking-display text-bone" aria-live="polite">
+          {message}
         </p>
-        <p className="mt-2 font-body text-bone-soft">
-          Finding dishes, flavours and allergens. This takes a moment.
-        </p>
+        {files.length > 1 && (
+          <p className="mx-auto mt-3 max-w-xs font-body text-sm text-bone-soft">
+            Larger menus take a little longer. This runs once.
+          </p>
+        )}
       </div>
     );
   }

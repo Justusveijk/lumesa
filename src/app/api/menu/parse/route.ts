@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { parseMenu, type ParseSource } from '@/lib/parsing';
+import { parseOneSource, type ParseSource } from '@/lib/parsing';
 import { requireUser } from '@/lib/auth';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
@@ -44,10 +44,10 @@ export async function POST(request: Request) {
   }
 
   const admin = getSupabaseAdmin();
-  const sources: ParseSource[] = [];
+  const labeled: { src: ParseSource; label: string }[] = [];
   const skipped: string[] = [];
 
-  if (pastedText) sources.push({ kind: 'text', text: pastedText });
+  if (pastedText) labeled.push({ src: { kind: 'text', text: pastedText }, label: 'pasted text' });
 
   for (const file of files) {
     const bytes = Buffer.from(await file.arrayBuffer());
@@ -62,15 +62,15 @@ export async function POST(request: Request) {
 
     const base64 = bytes.toString('base64');
     if (file.type === 'application/pdf') {
-      sources.push({ kind: 'pdf', base64 });
+      labeled.push({ src: { kind: 'pdf', base64 }, label: file.name });
     } else if (VISION_IMAGE_TYPES.includes(file.type)) {
-      sources.push({ kind: 'image', base64, mediaType: file.type });
+      labeled.push({ src: { kind: 'image', base64, mediaType: file.type }, label: file.name });
     } else {
       skipped.push(file.name);
     }
   }
 
-  if (sources.length === 0) {
+  if (labeled.length === 0) {
     return NextResponse.json(
       {
         error:
@@ -89,19 +89,46 @@ export async function POST(request: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
 
       try {
-        send({ stage: 'reading' });
-        const parsed = await parseMenu(sources);
+        // Parse each source in parallel; emit progress as each completes so a
+        // slow parse never looks dead (A5). Never-zero: a source that fails
+        // structured parse falls back to draft dishes inside parseOneSource.
+        send({ stage: 'start', total: labeled.length });
+        let done = 0;
+        const results = await Promise.all(
+          labeled.map(async ({ src, label }) => {
+            const r = await parseOneSource(src, label);
+            done += 1;
+            send({ stage: 'image', index: done, total: labeled.length, found: r.dishes.length, label });
+            return { ...r, label };
+          })
+        );
+
+        // Merge + dedupe by dish name (a website carousel repeats a dish across
+        // pages; a board and a text page may overlap).
+        const seen = new Set<string>();
+        const parsed = results
+          .flatMap((r) => r.dishes)
+          .filter((d) => {
+            const key = d.name.trim().toLowerCase();
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        const unreadable = results.filter((r) => !r.readable).map((r) => r.label);
 
         if (parsed.length === 0) {
+          // Even text extraction failed for everything — honest, named error.
           send({
             stage: 'error',
-            error: 'We could not read any dishes. Try a clearer photo or a PDF.',
+            error:
+              unreadable.length > 0
+                ? `We could not read: ${unreadable.join(', ')}. Try clearer photos, a PDF, or paste the text.`
+                : 'We could not read any dishes. Try a clearer photo or a PDF.',
           });
           controller.close();
           return;
         }
 
-        send({ stage: 'found', count: parsed.length });
         send({ stage: 'checking' });
 
         const rows = parsed.map((d, i) => ({
@@ -150,7 +177,7 @@ export async function POST(request: Request) {
           await auth.supabase.from('pairings').insert(pairingRows);
         }
 
-        send({ stage: 'done', inserted: inserted?.length ?? 0, skipped });
+        send({ stage: 'done', inserted: inserted?.length ?? 0, skipped, unreadable });
         controller.close();
       } catch (err) {
         console.error('Menu parse error:', err);

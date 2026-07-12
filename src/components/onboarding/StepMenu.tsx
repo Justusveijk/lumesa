@@ -21,6 +21,8 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
   const [reading, setReading] = useState(false);
   const [stage, setStage] = useState<Stage>('reading');
   const [count, setCount] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [doneImages, setDoneImages] = useState(0);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -35,6 +37,8 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
     setReading(true);
     setStage('reading');
     setCount(0);
+    setTotal(0);
+    setDoneImages(0);
     try {
       const form = new FormData();
       form.set('restaurantId', restaurantId);
@@ -61,27 +65,42 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
         for (const line of lines) {
           const trimmed = line.trim();
           if (!trimmed) continue;
-          let evt: { stage?: string; count?: number; error?: string; skipped?: string[] };
+          let evt: {
+            stage?: string;
+            count?: number;
+            index?: number;
+            total?: number;
+            found?: number;
+            error?: string;
+            skipped?: string[];
+            unreadable?: string[];
+          };
           try {
             evt = JSON.parse(trimmed);
           } catch {
             continue;
           }
           if (evt.stage === 'error') throw new Error(evt.error || 'Could not read the menu.');
-          if (evt.stage === 'found') setCount(evt.count ?? 0);
+          if (evt.stage === 'start') {
+            setTotal(evt.total ?? 0);
+            setStage('reading');
+          }
+          if (evt.stage === 'image') {
+            // A source finished: bump the running dish count and the progress.
+            setCount((c) => c + (evt.found ?? 0));
+            setDoneImages((d) => d + 1);
+            setStage('found');
+          }
           if (evt.stage === 'done') {
-            if (evt.skipped?.length) {
+            if (evt.unreadable?.length) {
+              toast.message(`Couldn't read ${evt.unreadable.join(', ')} — add those by hand.`);
+            } else if (evt.skipped?.length) {
               toast.message(`Skipped ${evt.skipped.length} file we could not read.`);
             }
             onParsed();
             return;
           }
-          if (
-            evt.stage === 'reading' ||
-            evt.stage === 'found' ||
-            evt.stage === 'checking' ||
-            evt.stage === 'saving'
-          ) {
+          if (evt.stage === 'checking' || evt.stage === 'saving') {
             setStage(evt.stage);
           }
         }
@@ -95,14 +114,15 @@ export function StepMenu({ restaurantId, onParsed }: StepMenuProps) {
   }
 
   if (reading) {
+    const soFar = count > 0 ? ` · ${count} ${count === 1 ? 'dish' : 'dishes'} so far` : '';
     const message =
-      stage === 'found'
-        ? `Found ${count} ${count === 1 ? 'dish' : 'dishes'}…`
-        : stage === 'checking'
-          ? 'Checking allergens…'
-          : stage === 'saving'
-            ? 'Almost there…'
-            : 'Reading the menu…';
+      stage === 'checking'
+        ? 'Checking allergens…'
+        : stage === 'saving'
+          ? 'Almost there…'
+          : total > 1
+            ? `Reading image ${Math.min(doneImages + 1, total)} of ${total}${soFar}`
+            : `Reading the menu…${soFar}`;
     return (
       <div className="py-16 text-center">
         <span className="relative mx-auto mb-6 flex h-3 w-3 items-center justify-center">

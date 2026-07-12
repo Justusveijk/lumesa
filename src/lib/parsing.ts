@@ -44,7 +44,16 @@ Each element:
   "pairings": string[]                     // names of drinks ON THIS MENU that pair well
 }
 
-Rules: include drinks as their own items with category "drink". Only list an allergen under allergens_present when the menu text makes it clear; if unsure, put it in allergens_uncertain so a chef reviews it. Keep each element compact. Output the JSON array and nothing else.`;
+This input may be: a WEBSITE SCREENSHOT (often one dish per page: a name and an ingredient list, frequently NO price — that is fine, use null); a PHOTOGRAPHED MENU BOARD (angled, stylised fonts, ALL-CAPS category headers like BURGERS / SIDES / SAUCES / DRINKS, prices like "€10,95"); or PLAIN TEXT. Handle all of them.
+
+Rules:
+- Price is OPTIONAL. Many items (website dishes, sauces, drinks lists) have no price — use null, never invent one.
+- Prices may use a COMMA decimal: "€10,95" means 10.95, "€8,-" means 8. Output a plain number (10.95), no currency symbol.
+- Items listed under a category header (e.g. a list of sauces or drinks with no individual price) each become their OWN item, in the matching category, price null.
+- Map headers to the closest category: BURGERS/mains->main, STARTERS->starter, SIDES->side, SAUCES->side, DRINKS/soft drinks->drink, DESSERTS->dessert; snacks->snack.
+- Include drinks as their own items with category "drink".
+- Only list an allergen under allergens_present when the text makes it clear; if unsure, use allergens_uncertain.
+- Read EVERY item, even partly legible ones. Keep each element compact. Output the JSON array and nothing else.`;
 
 const flavourSchema = z
   .object({
@@ -251,38 +260,13 @@ async function extractDishNames(sources: ParseSource[]): Promise<string[]> {
   }
 }
 
-export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
-  const content = buildContent(sources);
-  content.push({ type: 'text', text: 'Extract every item now. JSON array only.' });
-
-  const resp = await getAnthropic().messages.create({
-    model: MODEL,
-    max_tokens: 16000,
-    system: SYSTEM,
-    messages: [{ role: 'user', content }],
-  });
-
-  const rawText = resp.content[0]?.type === 'text' ? resp.content[0].text : '[]';
-
-  let arr: unknown[];
-  try {
-    const parsedJson = JSON.parse(extractJson(rawText));
-    arr = Array.isArray(parsedJson) ? parsedJson : [];
-  } catch {
-    // Truncated or malformed: salvage whatever complete dishes we can.
-    arr = recoverObjects(rawText);
-    if (arr.length > 0) {
-      console.warn(`Menu parse: recovered ${arr.length} dishes from a truncated response`);
-    }
-  }
-
-  const dishes = arr.map((item): ParsedDish => {
+function mapItems(arr: unknown[]): ParsedDish[] {
+  return arr.map((item): ParsedDish => {
     const parsed = dishSchema.safeParse(item);
     const raw = (item ?? {}) as Record<string, unknown>;
     const { allergens, anyLow } = normaliseAllergens(raw);
 
     if (!parsed.success) {
-      // Malformed dish → keep it but mark low so the chef gives it a hard look.
       const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name : 'Untitled item';
       const category = (DISH_CATEGORIES as readonly string[]).includes(raw.category as string)
         ? (raw.category as DishCategory)
@@ -312,17 +296,13 @@ export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
       ingredients: normaliseIngredients(d.ingredients),
       ai_allergens: allergens,
       pairings: d.pairings ?? [],
-      // Low if any allergen was uncertain, so it sorts up for review.
       parse_confidence: anyLow ? 'low' : 'high',
     };
   });
+}
 
-  if (dishes.length > 0) return dishes;
-
-  // Structured parse found nothing. If the menu was legible at all, fall back to
-  // a plain name list the chef can flesh out — never hand back an empty screen.
-  const names = await extractDishNames(sources);
-  const { allergens: emptyAllergens } = normaliseAllergens({});
+function draftsFromNames(names: string[]): ParsedDish[] {
+  const { allergens } = normaliseAllergens({});
   return names.map((name) => ({
     name,
     description: null,
@@ -331,8 +311,52 @@ export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
     flavour_tags: {},
     diet_flags: {},
     ingredients: [],
-    ai_allergens: emptyAllergens,
+    ai_allergens: allergens,
     pairings: [],
     parse_confidence: 'low' as const,
   }));
+}
+
+export interface SourceResult {
+  dishes: ParsedDish[];
+  readable: boolean; // false only if even text extraction found nothing
+}
+
+// Parse ONE source in isolation (Fix Pack A2): a single bad image can't zero the
+// batch. Structured parse first, then per-image text fallback to draft dishes,
+// so a legible image never yields nothing. Logs each stage for diagnosis (A1).
+export async function parseOneSource(source: ParseSource, label: string): Promise<SourceResult> {
+  const content = buildContent([source]);
+  content.push({ type: 'text', text: 'Extract every item now. JSON array only.' });
+
+  let rawText = '[]';
+  try {
+    const resp = await getAnthropic().messages.create({
+      model: MODEL,
+      max_tokens: 8000,
+      system: SYSTEM,
+      messages: [{ role: 'user', content }],
+    });
+    rawText = resp.content[0]?.type === 'text' ? resp.content[0].text : '[]';
+  } catch (err) {
+    console.error(`[parse:${label}] vision call failed:`, err);
+  }
+  console.log(`[parse:${label}] raw(${rawText.length}): ${rawText.slice(0, 300).replace(/\s+/g, ' ')}`);
+
+  let arr: unknown[] = [];
+  try {
+    const j = JSON.parse(extractJson(rawText));
+    arr = Array.isArray(j) ? j : [];
+  } catch {
+    arr = recoverObjects(rawText);
+  }
+  const dishes = mapItems(arr);
+  console.log(`[parse:${label}] json-items=${arr.length} mapped=${dishes.length}`);
+  if (dishes.length > 0) return { dishes, readable: true };
+
+  // Structured parse produced nothing — fall back to a plain name list.
+  const names = await extractDishNames([source]);
+  console.log(`[parse:${label}] text-fallback names=${names.length}`);
+  const drafts = draftsFromNames(names);
+  return { dishes: drafts, readable: drafts.length > 0 };
 }

@@ -41,8 +41,19 @@ export function OnboardingFlow({
   const restaurant = initialRestaurant;
   const [step, setStep] = useState(Math.min(Math.max(initialStep, 1), 4));
 
-  const dishCount = reviewDishes.length;
-  const confirmedCount = reviewDishes.filter((r) => r.dish.allergens_confirmed).length;
+  // Server snapshot counts (from the last load / router.refresh()).
+  const serverDishCount = reviewDishes.length;
+  const serverConfirmedCount = reviewDishes.filter((r) => r.dish.allergens_confirmed).length;
+
+  // Live counts reported by the review screen, so the step indicator and the
+  // Go-Live summary reflect the same confirmations the chef just made rather
+  // than a stale server snapshot (Fix Pack 3 §5, Bug B).
+  const [liveCounts, setLiveCounts] = useState<{
+    dishCount: number;
+    confirmedCount: number;
+  } | null>(null);
+  const dishCount = liveCounts?.dishCount ?? serverDishCount;
+  const confirmedCount = liveCounts?.confirmedCount ?? serverConfirmedCount;
 
   async function persistStep(n: number) {
     if (!restaurant) return;
@@ -126,6 +137,7 @@ export function OnboardingFlow({
             restaurantId={restaurant.id}
             reviewDishes={reviewDishes}
             drinks={drinks}
+            onCounts={setLiveCounts}
             onContinue={async () => {
               await persistStep(4);
               setStep(4);

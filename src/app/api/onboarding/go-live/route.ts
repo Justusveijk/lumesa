@@ -40,8 +40,30 @@ export async function POST(request: Request) {
     );
   }
 
-  // Activate the reviewed menu and go live.
-  await auth.supabase.from('dishes').update({ is_active: true }).eq('restaurant_id', restaurantId);
+  // Activate the reviewed menu and go live. This is the write that makes dishes
+  // recommendable, so its failure must NOT be silent (Fix Pack 3 §5): if it
+  // errors or leaves any dish inactive, we stop and report rather than flipping
+  // status to live with an unrecommendable menu.
+  const { error: activateErr } = await auth.supabase
+    .from('dishes')
+    .update({ is_active: true })
+    .eq('restaurant_id', restaurantId);
+  if (activateErr) {
+    return jsonError('Could not activate your menu.', 500, activateErr, 'go-live/activate');
+  }
+  const { data: stillInactive } = await auth.supabase
+    .from('dishes')
+    .select('id')
+    .eq('restaurant_id', restaurantId)
+    .eq('is_active', false);
+  if ((stillInactive?.length ?? 0) > 0) {
+    return jsonError(
+      'Some dishes did not activate. Please try going live again.',
+      500,
+      { code: 'ACTIVATE_INCOMPLETE', message: `${stillInactive?.length} dish(es) still inactive` },
+      'go-live/activate'
+    );
+  }
 
   const wentLiveAt = new Date().toISOString();
   const { error: liveErr } = await auth.supabase

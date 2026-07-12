@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { DishCard } from '@/components/menu/DishCard';
@@ -14,9 +14,17 @@ interface StepReviewProps {
   reviewDishes: ReviewDish[];
   drinks: DrinkOption[];
   onContinue: () => void;
+  // Reports live counts up so the step indicator + Go-Live stay in sync (§5).
+  onCounts?: (counts: { dishCount: number; confirmedCount: number }) => void;
 }
 
-export function StepReview({ restaurantId, reviewDishes, drinks, onContinue }: StepReviewProps) {
+export function StepReview({
+  restaurantId,
+  reviewDishes,
+  drinks,
+  onContinue,
+  onCounts,
+}: StepReviewProps) {
   const [items, setItems] = useState<ReviewDish[]>(reviewDishes);
   const [confirmed, setConfirmed] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(reviewDishes.map((r) => [r.dish.id, r.dish.allergens_confirmed]))
@@ -29,6 +37,11 @@ export function StepReview({ restaurantId, reviewDishes, drinks, onContinue }: S
   );
   const total = items.length;
   const allConfirmed = total > 0 && confirmedCount === total;
+
+  // Keep the parent's live counts in step with what the chef sees here.
+  useEffect(() => {
+    onCounts?.({ dishCount: total, confirmedCount });
+  }, [total, confirmedCount, onCounts]);
 
   // Unconfirmed first so attention lands where it is needed (spec §9).
   const ordered = useMemo(() => {

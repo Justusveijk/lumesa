@@ -149,6 +149,9 @@ export function DinerFlow({
     safeCount: number;
     totalActive: number;
   } | null>(null);
+  // A technical failure must NEVER look like a safety result ("nothing safe").
+  // We track it separately and show a clear error asking the guest to try again.
+  const [errored, setErrored] = useState(false);
 
   // Welcome-back: recall saved diets/allergens (spec §10 — never ask twice).
   useEffect(() => {
@@ -179,6 +182,7 @@ export function DinerFlow({
 
   async function submit() {
     setStage('loading');
+    setErrored(false);
     const answers: QuizAnswers = {
       mood: mood ?? undefined,
       hunger: hunger ?? undefined,
@@ -201,6 +205,12 @@ export function DinerFlow({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ restaurantId, answers }),
       });
+      // A non-2xx response is a technical failure, not an empty-safe result.
+      if (!res.ok) {
+        setErrored(true);
+        setStage('results');
+        return;
+      }
       const data = await res.json();
       setResults({
         recommendations: data.recommendations ?? [],
@@ -209,7 +219,8 @@ export function DinerFlow({
       });
       setStage('results');
     } catch {
-      setResults({ recommendations: [], safeCount: 0, totalActive: 0 });
+      // Network drop / parse failure — again, an error, not "nothing safe".
+      setErrored(true);
       setStage('results');
     }
   }
@@ -220,6 +231,7 @@ export function DinerFlow({
     setOccasion(null);
     setSpice(null);
     setResults(null);
+    setErrored(false);
     setStage('welcome');
   }
 
@@ -435,7 +447,31 @@ export function DinerFlow({
             </div>
           )}
 
-          {stage === 'results' && results && (
+          {stage === 'results' && errored && (
+            <div className="mx-auto max-w-md py-10 text-center">
+              <h2 className="font-display text-3xl tracking-display text-bone">
+                Something went <span className="italic text-terracotta">wrong</span>.
+              </h2>
+              <p className="mx-auto mt-3 max-w-sm font-body text-bone-soft">
+                We could not load your recommendations just now. This is a technical
+                hiccup, not a result. Please try again, or ask your waiter.
+              </p>
+              <div className="mt-8 flex flex-col gap-3">
+                <Button size="lg" onClick={submit}>
+                  Try again
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setShowMenu(true)}
+                  className="font-mono text-xs uppercase tracking-eyebrow text-bone-mid hover:text-bone"
+                >
+                  See the full menu
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === 'results' && !errored && results && (
             <div className="mx-auto max-w-md">
               {results.recommendations.length === 0 ? (
                 <div className="py-10 text-center">

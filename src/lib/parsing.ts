@@ -17,7 +17,11 @@ import type { AiAllergens } from '@/types/db';
 // Vision-capable parsing (spec §2, §9). Haiku 4.5 reads text, images and PDFs.
 const MODEL = 'claude-haiku-4-5-20251001';
 
-const SYSTEM = `You extract structured data from restaurant menus for an allergen-aware recommender. Return STRICT JSON ONLY: a single array, no prose, no markdown fences.
+// The allergen output is kept compact (two short arrays, not 14 objects per
+// dish) so large multi-page menus don't blow the output-token budget and get
+// truncated into invalid JSON (Fix Pack 3 §6). The 14-allergen review grid is
+// rebuilt from these arrays; anything absent defaults to not-present.
+const SYSTEM = `You extract structured data from restaurant menus for an allergen-aware recommender. Return STRICT JSON ONLY: a single array, no prose, no markdown fences. Read EVERY item you can see, even if a dish is only partly legible — include it and mark it uncertain rather than dropping it.
 
 Each element:
 {
@@ -33,18 +37,14 @@ Each element:
     "shareable": boolean,
     "texture": ${TEXTURES.map((t) => `"${t}"`).join(' | ')}
   },
-  "diet_flags": { ${DIET_FLAGS.map((d) => `"${d}": boolean`).join(', ')} },
-  "ingredients": string[],                 // up to 6 key recognisable ingredients, natural form e.g. "burrata", "samphire"
-  "allergens": {
-    // ALL 14 EU allergens. present = does the dish contain it.
-    // confidence = "high" only when you are sure from the menu text,
-    // otherwise "low". Be conservative: if unsure, use "low".
-    ${EU_ALLERGENS.map((a) => `"${a}": { "present": boolean, "confidence": "high" | "low" }`).join(',\n    ')}
-  },
+  "diet_flags": { ${DIET_FLAGS.map((d) => `"${d}"`).join(', ')} },  // include ONLY the ones that clearly apply
+  "ingredients": string[],                 // up to 6 key recognisable ingredients, e.g. "burrata", "samphire"
+  "allergens_present": string[],           // EU allergens the dish clearly contains, from: ${EU_ALLERGENS.join(', ')}
+  "allergens_uncertain": string[],         // EU allergens it MIGHT contain but you are not sure about
   "pairings": string[]                     // names of drinks ON THIS MENU that pair well
 }
 
-Rules: include drinks as their own items with category "drink". Never invent allergens you cannot justify, but flag anything uncertain as "low" confidence so a chef reviews it. Output the JSON array and nothing else.`;
+Rules: include drinks as their own items with category "drink". Only list an allergen under allergens_present when the menu text makes it clear; if unsure, put it in allergens_uncertain so a chef reviews it. Keep each element compact. Output the JSON array and nothing else.`;
 
 const flavourSchema = z
   .object({
@@ -68,8 +68,11 @@ const dishSchema = z.object({
   price: z.number().nullish(),
   category: z.enum(DISH_CATEGORIES),
   flavour_tags: flavourSchema.optional(),
-  diet_flags: z.record(z.string(), z.boolean()).optional(),
+  diet_flags: z.union([z.record(z.string(), z.boolean()), z.array(z.string())]).optional(),
   ingredients: z.array(z.string()).optional(),
+  allergens_present: z.array(z.string()).optional(),
+  allergens_uncertain: z.array(z.string()).optional(),
+  // Backward compatible with the older per-allergen object shape.
   allergens: z.record(z.string(), allergenEntry).optional(),
   pairings: z.array(z.string()).optional(),
 });
@@ -100,28 +103,51 @@ export type ParseSource =
   | { kind: 'image'; base64: string; mediaType: string }
   | { kind: 'pdf'; base64: string };
 
-// Normalise the model's allergen object into all 14, defaulting anything the
-// model omitted to absent + high (the chef still confirms every allergen, so a
-// missing entry is not a safety gap — only genuine "low" flags demand attention).
-function normaliseAllergens(raw: unknown): {
+// Rebuild the full 14-allergen suggestion from the compact arrays (or the legacy
+// per-allergen object). Present → high; uncertain → flagged low so it sorts to
+// the top for chef review; everything else defaults to absent + high. The chef
+// still signs off every allergen, so a missing entry is never a safety gap.
+function normaliseAllergens(raw: Record<string, unknown>): {
   allergens: AiAllergens;
   anyLow: boolean;
 } {
+  const norm = (v: unknown) => String(v).trim().toLowerCase();
+  const presentSet = new Set(
+    (Array.isArray(raw.allergens_present) ? raw.allergens_present : []).map(norm)
+  );
+  const uncertainSet = new Set(
+    (Array.isArray(raw.allergens_uncertain) ? raw.allergens_uncertain : []).map(norm)
+  );
+
+  // Legacy object shape support.
+  const legacy = (typeof raw.allergens === 'object' && raw.allergens
+    ? raw.allergens
+    : {}) as Record<string, { present?: boolean; confidence?: string }>;
+
   const out: AiAllergens = {};
   let anyLow = false;
-  const rec = (raw ?? {}) as Record<string, { present?: boolean; confidence?: string }>;
   for (const a of EU_ALLERGENS) {
-    const entry = rec[a];
-    const present = entry?.present === true;
-    const confidence = entry?.confidence === 'low' ? 'low' : entry ? 'high' : 'high';
+    let present = presentSet.has(a);
+    let confidence: 'high' | 'low' = 'high';
+    if (uncertainSet.has(a)) confidence = 'low';
+    if (legacy[a]) {
+      present = present || legacy[a].present === true;
+      if (legacy[a].confidence === 'low') confidence = 'low';
+    }
     if (confidence === 'low') anyLow = true;
-    out[a] = { present, confidence: confidence as 'high' | 'low' };
+    out[a] = { present, confidence };
   }
   return { allergens: out, anyLow };
 }
 
 function normaliseDietFlags(raw: unknown): DietFlags {
   const out: DietFlags = {};
+  // Accept either a { flag: true } object or a ["vegan", ...] array.
+  if (Array.isArray(raw)) {
+    const set = new Set(raw.map((x) => String(x).trim().toLowerCase()));
+    for (const d of DIET_FLAGS) if (set.has(d)) out[d] = true;
+    return out;
+  }
   const rec = (raw ?? {}) as Record<string, unknown>;
   for (const d of DIET_FLAGS) {
     if (rec[d] === true) out[d] = true;
@@ -139,7 +165,7 @@ function extractJson(text: string): string {
   return t;
 }
 
-export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
+function buildContent(sources: ParseSource[]): Anthropic.ContentBlockParam[] {
   const content: Anthropic.ContentBlockParam[] = [];
   for (const s of sources) {
     if (s.kind === 'text') {
@@ -160,31 +186,100 @@ export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
       });
     }
   }
+  return content;
+}
+
+// Recover every complete top-level {...} object from a (possibly truncated)
+// array, so a response cut off mid-dish still yields the dishes that came
+// through instead of throwing the whole menu away (Fix Pack 3 §6).
+function recoverObjects(text: string): unknown[] {
+  const s = extractJson(text);
+  const objs: unknown[] = [];
+  let depth = 0;
+  let start = -1;
+  let inStr = false;
+  let esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      if (depth === 0 && start !== -1) {
+        try {
+          objs.push(JSON.parse(s.slice(start, i + 1)));
+        } catch {
+          /* skip unrecoverable chunk */
+        }
+        start = -1;
+      }
+    }
+  }
+  return objs;
+}
+
+// Last-resort fallback: extract a plain list of item names so the chef never
+// faces an empty screen when text was clearly present (Fix Pack 3 §6).
+async function extractDishNames(sources: ParseSource[]): Promise<string[]> {
+  try {
+    const content = buildContent(sources);
+    content.push({
+      type: 'text',
+      text: 'List every dish and drink name you can read on this menu, one per line. Names only, no prices, no descriptions, no numbering.',
+    });
+    const resp = await getAnthropic().messages.create({
+      model: MODEL,
+      max_tokens: 2000,
+      messages: [{ role: 'user', content }],
+    });
+    const text = resp.content[0]?.type === 'text' ? resp.content[0].text : '';
+    return text
+      .split('\n')
+      .map((l) => l.replace(/^[-*\d.)\s]+/, '').trim())
+      .filter((l) => l.length > 1 && l.length < 120)
+      .slice(0, 80);
+  } catch {
+    return [];
+  }
+}
+
+export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
+  const content = buildContent(sources);
   content.push({ type: 'text', text: 'Extract every item now. JSON array only.' });
 
   const resp = await getAnthropic().messages.create({
     model: MODEL,
-    max_tokens: 8000,
+    max_tokens: 16000,
     system: SYSTEM,
     messages: [{ role: 'user', content }],
   });
 
   const rawText = resp.content[0]?.type === 'text' ? resp.content[0].text : '[]';
 
-  let arr: unknown;
+  let arr: unknown[];
   try {
-    arr = JSON.parse(extractJson(rawText));
+    const parsedJson = JSON.parse(extractJson(rawText));
+    arr = Array.isArray(parsedJson) ? parsedJson : [];
   } catch {
-    // Whole response unparseable: don't crash, return nothing to salvage.
-    console.error('Menu parse: unparseable model output');
-    return [];
+    // Truncated or malformed: salvage whatever complete dishes we can.
+    arr = recoverObjects(rawText);
+    if (arr.length > 0) {
+      console.warn(`Menu parse: recovered ${arr.length} dishes from a truncated response`);
+    }
   }
-  if (!Array.isArray(arr)) return [];
 
-  return arr.map((item): ParsedDish => {
+  const dishes = arr.map((item): ParsedDish => {
     const parsed = dishSchema.safeParse(item);
     const raw = (item ?? {}) as Record<string, unknown>;
-    const { allergens, anyLow } = normaliseAllergens(raw.allergens);
+    const { allergens, anyLow } = normaliseAllergens(raw);
 
     if (!parsed.success) {
       // Malformed dish → keep it but mark low so the chef gives it a hard look.
@@ -221,4 +316,23 @@ export async function parseMenu(sources: ParseSource[]): Promise<ParsedDish[]> {
       parse_confidence: anyLow ? 'low' : 'high',
     };
   });
+
+  if (dishes.length > 0) return dishes;
+
+  // Structured parse found nothing. If the menu was legible at all, fall back to
+  // a plain name list the chef can flesh out — never hand back an empty screen.
+  const names = await extractDishNames(sources);
+  const { allergens: emptyAllergens } = normaliseAllergens({});
+  return names.map((name) => ({
+    name,
+    description: null,
+    price: null,
+    category: 'main' as DishCategory,
+    flavour_tags: {},
+    diet_flags: {},
+    ingredients: [],
+    ai_allergens: emptyAllergens,
+    pairings: [],
+    parse_confidence: 'low' as const,
+  }));
 }

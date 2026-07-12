@@ -91,3 +91,38 @@ export function monthRange(offset = 0): { from: string; to: string } {
   const to = new Date(now.getFullYear(), now.getMonth() + offset + 1, 1);
   return { from: from.toISOString(), to: to.toISOString() };
 }
+
+// The same weekday one week ago, as a [start, end) day window — for the
+// "vs same weekday last week" delta on the Today dashboard.
+export function sameWeekdayLastWeek(): { from: string; to: string } {
+  const start = new Date();
+  start.setDate(start.getDate() - 7);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 1);
+  return { from: start.toISOString(), to: end.toISOString() };
+}
+
+// N days ago at midnight (for the rolling 7-day demand window).
+export function daysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+export async function sessionCount(
+  supabase: SupabaseClient,
+  restaurantId: string,
+  fromISO: string,
+  toISO?: string
+): Promise<number> {
+  let q = supabase
+    .from('quiz_sessions')
+    .select('id', { count: 'exact', head: true })
+    .eq('restaurant_id', restaurantId)
+    .gte('created_at', fromISO);
+  if (toISO) q = q.lt('created_at', toISO);
+  const { count } = await q;
+  return count ?? 0;
+}

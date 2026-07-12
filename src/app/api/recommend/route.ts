@@ -1,27 +1,12 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { getSafeCandidates, getActiveDrinks, getPairingsFor } from '@/lib/matching';
 import { rankAndReason } from '@/lib/reasoning';
 import { rateLimit, clientIp } from '@/lib/ratelimit';
-import { EU_ALLERGENS } from '@/lib/constants';
+import { recommendRequestSchema } from '@/lib/recommend-schema';
 import type { Recommendation, Dish, Pairing } from '@/types/db';
 
 export const maxDuration = 30;
-
-const answersSchema = z.object({
-  mood: z.string().optional(),
-  hunger: z.enum(['light', 'regular', 'hungry']).optional(),
-  occasion: z.string().optional(),
-  spice: z.number().int().min(0).max(3).optional(),
-  diets: z.array(z.string()).optional(),
-  avoid_allergens: z.array(z.enum(EU_ALLERGENS)).optional(),
-});
-
-const bodySchema = z.object({
-  restaurantId: z.string().uuid(),
-  answers: answersSchema,
-});
 
 // Public. Hard allergen/diet filter first, then Haiku ranks the safe set. Honest
 // fallback: fewer than 3 safe dishes returns only what is safe, never padded.
@@ -34,9 +19,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+  const parsed = recommendRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    // Surface exactly which field mismatched (server log always; response body
+    // in development) so a client/route schema drift is never silent again.
+    console.error('[recommend] invalid request:', JSON.stringify(parsed.error.issues));
+    const isDev = process.env.NODE_ENV !== 'production';
+    return NextResponse.json(
+      { error: 'Invalid request', ...(isDev ? { detail: parsed.error.issues } : {}) },
+      { status: 400 }
+    );
   }
   const { restaurantId, answers } = parsed.data;
 

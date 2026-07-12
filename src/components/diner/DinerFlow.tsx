@@ -15,7 +15,8 @@ import {
   type DietFlag,
   type DishCategory,
 } from '@/lib/constants';
-import type { Recommendation, QuizAnswers } from '@/types/db';
+import type { Recommendation } from '@/types/db';
+import type { RecommendRequest } from '@/lib/recommend-schema';
 
 export interface MenuItem {
   id: string;
@@ -183,13 +184,18 @@ export function DinerFlow({
   async function submit() {
     setStage('loading');
     setErrored(false);
-    const answers: QuizAnswers = {
-      mood: mood ?? undefined,
-      hunger: hunger ?? undefined,
-      occasion: occasion ?? undefined,
-      spice: spice ?? undefined,
-      diets,
-      avoid_allergens: avoid,
+    // Typed against the route's own schema (shared source of truth) so any
+    // client/route drift is a compile error, not a silent 400 at runtime.
+    const payload: RecommendRequest = {
+      restaurantId,
+      answers: {
+        mood: mood ?? undefined,
+        hunger: hunger ?? undefined,
+        occasion: occasion ?? undefined,
+        spice: spice ?? undefined,
+        diets,
+        avoid_allergens: avoid,
+      },
     };
     try {
       localStorage.setItem(
@@ -203,7 +209,7 @@ export function DinerFlow({
       const res = await fetch('/api/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ restaurantId, answers }),
+        body: JSON.stringify(payload),
       });
       // A non-2xx response is a technical failure, not an empty-safe result.
       if (!res.ok) {

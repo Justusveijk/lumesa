@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Wordmark } from '@/components/brand/Wordmark';
@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
 function LoginForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '/dashboard';
   const linkError = searchParams.get('error') === 'link';
@@ -19,6 +20,8 @@ function LoginForm() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,11 +37,36 @@ function LoginForm() {
     });
 
     if (error) {
-      toast.error('Could not send the link. Please try again.');
+      // Supabase enforces a ~60s resend cooldown — say so honestly.
+      const rateLimited = error.status === 429 || /\d+\s*seconds?/i.test(error.message);
+      toast.error(
+        rateLimited
+          ? 'You can request a new link in a moment. Please wait a few seconds.'
+          : 'Could not send the link. Please try again.'
+      );
     } else {
       setSent(true);
     }
     setLoading(false);
+  }
+
+  // OTP path: the 6-digit code sidesteps Microsoft SafeLinks, which prefetches
+  // the magic link and consumes the one-time token before the user clicks.
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setVerifying(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token: code.trim(),
+      type: 'email',
+    });
+    if (error) {
+      toast.error('That code did not work. Check it and try again.');
+      setVerifying(false);
+    } else {
+      router.push(next);
+    }
   }
 
   return (
@@ -61,13 +89,50 @@ function LoginForm() {
               Check your <span className="italic text-terracotta">inbox</span>.
             </h1>
             <div className="flex justify-center">
-              <Chip>
-                Link sent · check your inbox
-              </Chip>
+              <Chip>Link sent · check your inbox</Chip>
             </div>
             <p className="mt-5 font-body text-sm text-bone-soft">
-              We sent it to {email}. Open it on this device to sign in.
+              We sent a link and a code to {email}. Open the link on this device, or enter
+              the code below.
             </p>
+
+            <form onSubmit={handleVerify} className="mt-6 space-y-3 text-left">
+              <label
+                htmlFor="otp"
+                className="block font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid"
+              >
+                Got a code? Enter it here
+              </label>
+              <input
+                id="otp"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="000000"
+                aria-label="Six digit code"
+                className="w-full rounded-full border border-line bg-cream px-5 py-3 text-center font-mono text-xl tracking-[0.3em] text-bone placeholder:text-bone-mid/50 focus:border-terracotta"
+              />
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={verifying || code.length < 6}
+              >
+                {verifying ? 'Verifying…' : 'Sign in with code'}
+              </Button>
+            </form>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSent(false);
+                setCode('');
+              }}
+              className="mt-5 font-mono text-[10px] uppercase tracking-eyebrow text-bone-mid hover:text-bone"
+            >
+              Use a different email
+            </button>
           </div>
         ) : (
           <>
@@ -75,12 +140,13 @@ function LoginForm() {
               Sign in to <span className="italic text-terracotta">MESAi</span>.
             </h1>
             <p className="mb-7 mt-2 font-mono text-[11px] uppercase tracking-eyebrow text-bone-mid">
-              No password. We send you a link.
+              No password. We send you a link and a code.
             </p>
 
             {linkError && (
               <p className="mb-4 font-body text-sm text-terracotta-deep">
-                That link expired or was already used. Request a fresh one.
+                That link expired or was already used. Request a fresh one, or use the code
+                from the email.
               </p>
             )}
 

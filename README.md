@@ -55,8 +55,12 @@ Send auth emails from the MESA domain via Resend:
    - Sender email `justus@numinalabs.app`, sender name `MESA`
 2. Supabase → Authentication → **Email Templates → Magic Link**:
    - Subject: `Your sign-in link`
-   - Body: paste the contents of [`emails/magic-link.html`](emails/magic-link.html)
-     (it uses the `{{ .ConfirmationURL }}` variable).
+   - Body: paste the contents of [`emails/magic-link.html`](emails/magic-link.html).
+     It uses both `{{ .ConfirmationURL }}` (the link) and `{{ .Token }}` (the
+     6-digit code). **Re-paste this template whenever `emails/magic-link.html`
+     changes** — the code path exists so Microsoft Exchange/Outlook users, whose
+     SafeLinks prefetch and consume the one-time link, can still sign in by
+     entering the code on `/login`.
 
 ## Deploy
 

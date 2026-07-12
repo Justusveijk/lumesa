@@ -29,7 +29,7 @@ export async function getSafeCandidates(
   const admin = getSupabaseAdmin();
 
   // Only active, chef-confirmed food dishes are eligible (drinks are pairings).
-  const { data: dishRows } = await admin
+  const { data: dishRows, error: dishErr } = await admin
     .from('dishes')
     .select('*')
     .eq('restaurant_id', restaurantId)
@@ -37,8 +37,30 @@ export async function getSafeCandidates(
     .eq('allergens_confirmed', true)
     .neq('category', DRINK_CATEGORY);
 
+  // Diagnostic breakdown so an empty candidate set is traceable to its cause
+  // (Fix Pack: recommend investigation). Cheap head-count queries.
+  if (dishErr) console.error('[recommend] dish query error:', dishErr);
+  const [{ count: activeCount }, { count: activeConfirmedCount }] = await Promise.all([
+    admin
+      .from('dishes')
+      .select('id', { count: 'exact', head: true })
+      .eq('restaurant_id', restaurantId)
+      .eq('is_active', true),
+    admin
+      .from('dishes')
+      .select('id', { count: 'exact', head: true })
+      .eq('restaurant_id', restaurantId)
+      .eq('is_active', true)
+      .eq('allergens_confirmed', true),
+  ]);
+
   const dishes = (dishRows ?? []) as Dish[];
-  if (dishes.length === 0) return { candidates: [], safeCount: 0, totalActive: 0 };
+  console.log(
+    `[recommend] restaurant=${restaurantId} active=${activeCount ?? 0} active+confirmed=${
+      activeConfirmedCount ?? 0
+    } active+confirmed+food=${dishes.length}`
+  );
+  if (dishes.length === 0) return { candidates: [], safeCount: 0, totalActive: activeCount ?? 0 };
 
   // Confirmed-present allergens per dish.
   const { data: confRows } = await admin

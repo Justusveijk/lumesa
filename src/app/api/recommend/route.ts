@@ -46,6 +46,11 @@ export async function POST(request: Request) {
       answers
     );
 
+    console.log(
+      `[recommend] restaurant=${restaurantId} answers=${JSON.stringify(answers)} ` +
+        `candidates(before Haiku)=${candidates.length} safeCount=${safeCount} totalActive=${totalActive}`
+    );
+
     if (candidates.length === 0) {
       // Honest fallback: nothing safe to show.
       await storeSession(restaurantId, answers, []);

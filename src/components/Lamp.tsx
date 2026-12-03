@@ -1,0 +1,169 @@
+import { useEffect, useRef } from 'react';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { fonts, useTheme } from '../theme';
+import { WHITE, WINE } from '../theme/colors';
+
+export type LampMood =
+  | 'idle' // breathes, and blinks now and then
+  | 'still' // lit, not moving
+  | 'think' // flickers while it reads
+  | 'flare' // found it
+  | 'happy' // a quick proud bounce
+  | 'sad' // dims and shrinks
+  | 'lean-yes'
+  | 'lean-no'
+  | 'pop'; // arrives with a small overshoot
+
+type Props = {
+  size: number;
+  /** 'wine' on calm screens, 'white' on the reveal, 'off' (a dashed ring) when it has gone dark, 'unlit' (a soft disc) when it is resting. */
+  tone?: 'wine' | 'white' | 'off' | 'unlit';
+  mood?: LampMood;
+  /** 1 to 5: how well MESA knows the person. Brighter and steadier as it grows. */
+  level?: 1 | 2 | 3 | 4 | 5;
+  label?: string;
+  /** Font size for the label. Defaults to a third of the lamp. */
+  labelSize?: number;
+  sublabel?: string;
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * The lamp is MESA. It has no face: it shows feeling through light and movement only.
+ */
+export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, labelSize, sublabel, onPress, accessibilityLabel, style }: Props) {
+  const theme = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+  const glow = useRef(new Animated.Value(1)).current;
+  const dim = useRef(new Animated.Value(1)).current;
+  const shiftX = useRef(new Animated.Value(0)).current;
+  const shiftY = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useRef(false);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((v) => (reduceMotion.current = v)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const running: Animated.CompositeAnimation[] = [];
+    const run = (a: Animated.CompositeAnimation) => {
+      running.push(a);
+      a.start();
+    };
+    const to = (v: Animated.Value, toValue: number, duration: number, easing = Easing.inOut(Easing.ease)) =>
+      Animated.timing(v, { toValue, duration, easing, useNativeDriver: true });
+    const settle = () => {
+      run(Animated.parallel([to(scale, 1, 200), to(glow, 1, 200), to(dim, 1, 200), to(shiftX, 0, 200), to(shiftY, 0, 200)]));
+    };
+
+    if (tone === 'off' || tone === 'unlit' || reduceMotion.current || mood === 'still') {
+      settle();
+      return () => running.forEach((a) => a.stop());
+    }
+
+    if (mood === 'idle') {
+      settle();
+      run(
+        Animated.loop(
+          Animated.parallel([
+            Animated.sequence([to(scale, 1.05, 1200), to(scale, 1, 1200)]),
+            Animated.sequence([to(glow, 1.25, 1200), to(glow, 1, 1200)]),
+          ]),
+        ),
+      );
+      // The blink: a soft dip in brightness every few seconds.
+      run(Animated.loop(Animated.sequence([Animated.delay(5200), to(dim, 0.55, 110), to(dim, 1, 160), Animated.delay(1500)])));
+    } else if (mood === 'think') {
+      const steps = [0.7, 1, 0.8, 1, 0.62, 1, 0.9, 1];
+      run(Animated.loop(Animated.sequence(steps.map((v, i) => to(dim, v, 110 + (i % 3) * 70)))));
+      run(Animated.loop(Animated.sequence([to(glow, 1.3, 700), to(glow, 0.95, 700)])));
+    } else if (mood === 'flare') {
+      run(
+        Animated.parallel([
+          to(dim, 1, 80),
+          Animated.sequence([to(scale, 1.35, 320, Easing.out(Easing.cubic)), to(scale, 1.18, 420)]),
+          Animated.sequence([to(glow, 1.8, 320, Easing.out(Easing.cubic)), to(glow, 1.5, 420)]),
+        ]),
+      );
+    } else if (mood === 'happy') {
+      run(
+        Animated.sequence([
+          Animated.parallel([to(shiftY, -16, 220, Easing.out(Easing.cubic)), to(scale, 1.14, 220)]),
+          Animated.parallel([
+            Animated.spring(shiftY, { toValue: 0, friction: 4, tension: 120, useNativeDriver: true }),
+            to(scale, 1, 260),
+          ]),
+        ]),
+      );
+    } else if (mood === 'sad') {
+      run(Animated.parallel([to(scale, 0.7, 700), to(dim, 0.5, 700), to(glow, 0.5, 700)]));
+    } else if (mood === 'lean-yes') {
+      run(Animated.parallel([to(shiftX, 12, 220), to(scale, 1.12, 220)]));
+    } else if (mood === 'lean-no') {
+      run(Animated.parallel([to(shiftX, -12, 220), to(scale, 0.9, 220), to(dim, 0.75, 220)]));
+    } else if (mood === 'pop') {
+      scale.setValue(0.2);
+      run(Animated.spring(scale, { toValue: 1, friction: 5, tension: 140, useNativeDriver: true }));
+    }
+    return () => running.forEach((a) => a.stop());
+  }, [mood, tone, scale, glow, dim, shiftX, shiftY]);
+
+  const fill = tone === 'white' ? WHITE : WINE;
+  const ink = tone === 'white' ? WINE : WHITE;
+  const glowColor = tone === 'white' ? 'rgba(255,255,255,0.6)' : theme.glow;
+  const strength = 0.45 + level * 0.11; // level 1 is faint, level 5 is full
+
+  const body =
+    tone === 'unlit' ? (
+      <View style={[styles.core, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.line }]} />
+    ) : tone === 'off' ? (
+      <View style={[styles.core, { width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: theme.text }]}>
+        {label ? <Animated.Text style={[styles.label, { color: theme.text, fontSize: labelSize ?? size * 0.36 }]}>{label}</Animated.Text> : null}
+        {sublabel ? <Animated.Text style={[styles.sub, { color: theme.text }]}>{sublabel}</Animated.Text> : null}
+      </View>
+    ) : (
+      <>
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.halo, { width: size * 2.1, height: size * 2.1, borderRadius: size * 1.05, backgroundColor: glowColor, opacity: 0.1 * strength, transform: [{ scale: glow }] }]}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.halo, { width: size * 1.5, height: size * 1.5, borderRadius: size * 0.75, backgroundColor: glowColor, opacity: 0.22 * strength, transform: [{ scale: glow }] }]}
+        />
+        <Animated.View
+          style={[
+            styles.core,
+            { width: size, height: size, borderRadius: size / 2, backgroundColor: fill, opacity: dim, transform: [{ translateX: shiftX }, { translateY: shiftY }, { scale }] },
+          ]}
+        >
+          {label ? <Animated.Text style={[styles.label, { color: ink, fontSize: labelSize ?? size * 0.32 }]}>{label}</Animated.Text> : null}
+          {sublabel ? <Animated.Text style={[styles.sub, { color: ink }]}>{sublabel}</Animated.Text> : null}
+        </Animated.View>
+      </>
+    );
+
+  const box = [{ width: size, height: size }, styles.box, style];
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} hitSlop={8} style={box}>
+        {body}
+      </Pressable>
+    );
+  }
+  return (
+    <View style={box} accessible={!!(accessibilityLabel ?? label)} accessibilityLabel={accessibilityLabel ?? label} accessibilityRole={accessibilityLabel || label ? 'image' : undefined}>
+      {body}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { alignItems: 'center', justifyContent: 'center' },
+  halo: { position: 'absolute' },
+  core: { alignItems: 'center', justifyContent: 'center' },
+  label: { fontFamily: fonts.display, letterSpacing: -1 },
+  sub: { fontFamily: fonts.semi, fontSize: 11, marginTop: -2 },
+});

@@ -1,0 +1,123 @@
+// MESA menu reader. A Supabase Edge Function (Deno).
+//
+// Takes a photo of a menu and returns every dish described in MESA's fixed vocabulary.
+// The app does the choosing on the phone; this function only reads.
+//
+// Not yet run against a live key: test it with `supabase functions serve` before relying on it.
+//
+// Secrets to set (supabase secrets set NAME=value):
+//   ANTHROPIC_API_KEY   your Anthropic key
+//   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
+//   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
+
+const FEATURES = [
+  "beef", "pork", "lamb", "poultry", "fish", "shellfish", "egg", "cheese", "plant", "pasta", "bread",
+  "raw", "grilled", "fried", "slow", "baked", "fresh",
+  "rich", "light", "spicy", "sweet", "salty", "sour", "smoky", "creamy", "crispy", "umami", "herby",
+  "classic", "adventurous",
+];
+const CONTAINS = ["meat", "beef", "pork", "fish", "shellfish", "dairy", "egg", "gluten", "alcohol", "nuts", "sesame", "soy"];
+const SECTIONS = ["starter", "main", "side", "dessert", "drink"];
+const DRINK_KINDS = ["red", "white", "rose", "sparkling", "beer", "cocktail", "soft"];
+
+const PROMPT = `You are reading a photo of a restaurant menu for an app that helps people choose a dish.
+
+Return ONLY a JSON object, no other text, in exactly this shape:
+{"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string",
+ "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "..."}]}
+
+Rules:
+- If the photo is not a menu, return {"isMenu": false, "place": "", "dishes": []}.
+- Include every dish and drink you can read. Keep names as printed, in the menu's language. Do not invent dishes.
+- "section" is one of: ${SECTIONS.join(", ")}.
+- "price" is the price as printed, with its currency symbol, or an empty string.
+- "features" uses ONLY these words: ${FEATURES.join(", ")}. Give 3 to 6 that best describe the dish. Drinks get an empty list.
+- "contains" uses ONLY these words: ${CONTAINS.join(", ")}. List what the dish clearly contains from its name and description.
+  Any beef, pork, lamb or poultry also gets "meat". Be careful: only list what the menu states or plainly implies.
+- "mayContain" uses the same words. List what a dish like this often contains but the menu does not state
+  (for example sesame in an Asian glaze, dairy in a sauce, gluten in a fried coating).
+- "drinkKind" is only for drinks, one of: ${DRINK_KINDS.join(", ")}. Leave it out for food.`;
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+const only = (value: unknown, allowed: string[]) => (Array.isArray(value) ? value.filter((x) => allowed.includes(x)) : []);
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+
+  const appKey = Deno.env.get("MESA_APP_KEY");
+  if (appKey && req.headers.get("authorization") !== `Bearer ${appKey}`) return json({ error: "unauthorised" }, 401);
+
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  const model = Deno.env.get("ANTHROPIC_MODEL");
+  if (!apiKey || !model) return json({ error: "server not configured" }, 500);
+
+  let image: unknown;
+  try {
+    ({ image } = await req.json());
+  } catch {
+    return json({ error: "bad request" }, 400);
+  }
+  // About 6 MB of base64 at most: plenty for a phone photo at the quality the app sends.
+  if (typeof image !== "string" || image.length < 1000 || image.length > 8_000_000) return json({ error: "bad image" }, 400);
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({
+      model,
+      max_tokens: 8000,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
+            { type: "text", text: PROMPT },
+          ],
+        },
+      ],
+    }),
+  });
+  if (!res.ok) return json({ error: "reader failed" }, 502);
+
+  const data = await res.json();
+  const text: string = data?.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
+  let parsed: { isMenu?: boolean; place?: string; dishes?: Record<string, unknown>[] };
+  try {
+    parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  } catch {
+    return json({ error: "unreadable" }, 502);
+  }
+  if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);
+
+  const dishes = parsed.dishes
+    .filter((d) => typeof d.name === "string" && d.name.trim() !== "")
+    .map((d, i) => {
+      const section = SECTIONS.includes(d.section as string) ? d.section : "main";
+      return {
+        id: `d${i}`,
+        name: (d.name as string).trim(),
+        section,
+        price: typeof d.price === "string" && d.price ? d.price : undefined,
+        features: only(d.features, FEATURES),
+        contains: only(d.contains, CONTAINS),
+        mayContain: only(d.mayContain, CONTAINS),
+        drinkKind: section === "drink" && DRINK_KINDS.includes(d.drinkKind as string) ? d.drinkKind : undefined,
+      };
+    });
+
+  // The menu database (so a place only needs scanning once) plugs in here: see migrations/0001_menus.sql.
+  return json({
+    id: crypto.randomUUID(),
+    place: typeof parsed.place === "string" ? parsed.place.trim() : "",
+    firstScan: true,
+    dishes,
+  });
+});

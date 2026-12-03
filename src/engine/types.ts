@@ -1,0 +1,73 @@
+/** The fixed vocabulary every dish is described in. The menu reader must use exactly these. */
+export const FEATURES = [
+  // what it is
+  'beef', 'pork', 'lamb', 'poultry', 'fish', 'shellfish', 'egg', 'cheese', 'plant', 'pasta', 'bread',
+  // how it's made
+  'raw', 'grilled', 'fried', 'slow', 'baked', 'fresh',
+  // how it tastes
+  'rich', 'light', 'spicy', 'sweet', 'salty', 'sour', 'smoky', 'creamy', 'crispy', 'umami', 'herby',
+  // how it feels
+  'classic', 'adventurous',
+] as const;
+export type Feature = (typeof FEATURES)[number];
+
+/** Things a food rule can exclude. `meat` covers beef, pork, lamb and poultry. */
+export const CONTAINS = ['meat', 'beef', 'pork', 'fish', 'shellfish', 'dairy', 'egg', 'gluten', 'alcohol', 'nuts', 'sesame', 'soy'] as const;
+export type Contains = (typeof CONTAINS)[number];
+
+export const RULES = [
+  'Vegetarian', 'Vegan', 'Halal', 'No pork', 'No beef', 'No fish', 'No shellfish', 'No alcohol', 'Gluten-free', 'Dairy-free',
+] as const;
+export type Rule = (typeof RULES)[number];
+
+export type Section = 'starter' | 'main' | 'side' | 'dessert' | 'drink';
+export type DrinkKind = 'red' | 'white' | 'rose' | 'sparkling' | 'beer' | 'cocktail' | 'soft';
+
+export type Dish = {
+  id: string;
+  name: string;
+  section: Section;
+  price?: string;
+  /** Features from the fixed vocabulary that describe this dish. */
+  features: Feature[];
+  /** What the menu says, or clearly implies, the dish contains. */
+  contains: Contains[];
+  /** What it might contain but the menu doesn't say. Used for warnings only. */
+  mayContain?: Contains[];
+  /** Only for drinks. */
+  drinkKind?: DrinkKind;
+};
+
+export type Menu = {
+  id: string;
+  place: string;
+  dishes: Dish[];
+  /** 'scan' menus were read from a photo; 'owner' menus were confirmed by the restaurant. */
+  source: 'scan' | 'web' | 'owner' | 'demo';
+  scannedAt: string;
+  /** True when this user's scan created the menu. */
+  firstScan?: boolean;
+};
+
+export type Weights = Partial<Record<Feature, number>>;
+
+export type TasteProfile = {
+  weights: Weights;
+  bias: number;
+  /** How many signals (swipes and meal verdicts) shaped this profile. */
+  signals: number;
+  rules: Rule[];
+  note: string;
+};
+
+export type PickRole = 'best' | 'different' | 'wildcard';
+
+export type Pick = {
+  dish: Dish;
+  role: PickRole;
+  score: number;
+  /** The features that drove this pick, strongest first. Used to write the line. */
+  why: Feature[];
+  warnings: Contains[];
+  pairing?: Dish;
+};

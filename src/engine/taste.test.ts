@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cafeLinde } from '../data/demoMenus';
+import { lineFor, pairingLine, tasteTitle, warningWords } from './lines';
+import { SWIPE_DISHES } from './seed';
+import { allowed, emptyProfile, lampLevel, learn, pick, score, verdict, warningsFor } from './taste';
+import { FEATURES, type Feature, type TasteProfile } from './types';
+
+const swipe = (answers: Record<string, boolean>): TasteProfile => {
+  let p = emptyProfile();
+  for (const d of SWIPE_DISHES) if (d.name in answers) p = learn(p, d.features, answers[d.name]);
+  return p;
+};
+
+test('a new profile is neutral', () => {
+  assert.equal(score(emptyProfile(), ['slow', 'rich']), 0.5);
+});
+
+test('learning moves the score the right way and keeps moving', () => {
+  let p = emptyProfile();
+  const f: Feature[] = ['slow', 'rich', 'lamb'];
+  const before = score(p, f);
+  p = learn(p, f, true);
+  const once = score(p, f);
+  p = learn(p, f, true);
+  assert.ok(once > before);
+  assert.ok(score(p, f) > once);
+  assert.ok(score(learn(emptyProfile(), f, false), f) < 0.5);
+  assert.equal(p.signals, 2);
+});
+
+test('swipe dishes only use the fixed vocabulary', () => {
+  for (const d of SWIPE_DISHES) for (const f of d.features) assert.ok((FEATURES as readonly string[]).includes(f), `${d.name}: ${f}`);
+  for (const d of cafeLinde.dishes) for (const f of d.features) assert.ok((FEATURES as readonly string[]).includes(f), `${d.name}: ${f}`);
+});
+
+test('a slow-cooked lover gets the lamb, with a red to go with it', () => {
+  const p = swipe({ 'Lamb shoulder': true, 'Sticky ribs': true, Oysters: false, 'Tuna tartare': false, Burrata: false });
+  const picks = pick(p, cafeLinde);
+  assert.equal(picks.length, 3);
+  assert.equal(picks[0].dish.id, 'lamb');
+  assert.equal(picks[0].role, 'best');
+  assert.equal(picks[0].pairing?.id, 'syrah');
+  assert.equal(pairingLine(picks[0]), 'With the Syrah.');
+  assert.match(lineFor(picks[0]), /slow-cooked|lamb|rich/i);
+  assert.deepEqual(picks.map((x) => x.role), ['best', 'different', 'wildcard']);
+  assert.equal(new Set(picks.map((x) => x.dish.id)).size, 3);
+});
+
+test('a light, raw eater gets fish, not steak', () => {
+  const p = swipe({ Oysters: true, 'Tuna tartare': true, 'Grilled sea bass': true, 'Truffle fries': false, 'Smash burger': false, 'Sticky ribs': false });
+  const picks = pick(p, cafeLinde);
+  assert.ok(['seabass', 'tartare', 'oysters'].includes(picks[0].dish.id), picks[0].dish.id);
+  assert.ok(!picks.some((x) => x.dish.id === 'steak'));
+});
+
+test('food rules remove dishes and never leak', () => {
+  const lamb = cafeLinde.dishes.find((d) => d.id === 'lamb')!;
+  assert.equal(allowed(lamb, ['Vegetarian']), false);
+  assert.equal(allowed(lamb, ['No pork']), true);
+
+  const vegan: TasteProfile = { ...emptyProfile(), rules: ['Vegan'] };
+  for (const x of pick(vegan, cafeLinde)) {
+    assert.ok(!x.dish.contains.some((c) => ['meat', 'beef', 'pork', 'fish', 'shellfish', 'dairy', 'egg'].includes(c)), x.dish.name);
+  }
+
+  const veg = swipe({ 'Lamb shoulder': true, 'Smash burger': true, 'Sticky ribs': true });
+  for (const x of pick({ ...veg, rules: ['Vegetarian'] }, cafeLinde)) {
+    assert.ok(!x.dish.contains.some((c) => ['meat', 'beef', 'pork', 'fish', 'shellfish'].includes(c)), x.dish.name);
+  }
+});
+
+test('no alcohol means no wine pairing', () => {
+  const p = { ...swipe({ 'Lamb shoulder': true }), rules: ['No alcohol' as const] };
+  const picks = pick(p, cafeLinde);
+  for (const x of picks) assert.ok(!x.pairing || !x.pairing.contains.includes('alcohol'));
+  assert.ok(!picks.some((x) => x.dish.contains.includes('alcohol')));
+});
+
+test('uncertain ingredients become warnings, not exclusions', () => {
+  const lamb = cafeLinde.dishes.find((d) => d.id === 'lamb')!;
+  assert.equal(allowed(lamb, ['Dairy-free']), true);
+  assert.deepEqual(warningsFor(lamb, ['Dairy-free']), ['dairy']);
+  assert.equal(warningWords(['dairy']), 'dairy');
+  assert.equal(warningWords(['sesame', 'gluten']), 'sesame or gluten');
+  assert.ok(warningsFor(lamb, ['Halal']).includes('meat'));
+});
+
+test('ruling out everything gives no picks instead of a wrong one', () => {
+  const p: TasteProfile = { ...emptyProfile(), rules: ['Vegan', 'Gluten-free', 'No alcohol'] };
+  const strict = { ...cafeLinde, dishes: cafeLinde.dishes.filter((d) => d.contains.includes('dairy') || d.contains.includes('meat')) };
+  assert.deepEqual(pick(p, strict), []);
+});
+
+test('a miss teaches more than a swipe, and the reason matters', () => {
+  const lamb = cafeLinde.dishes.find((d) => d.id === 'lamb')!;
+  const liked = swipe({ 'Lamb shoulder': true, 'Sticky ribs': true });
+  const before = score(liked, lamb.features);
+  const after = verdict(liked, lamb, false, 'Too heavy');
+  assert.ok(score(after, lamb.features) < before);
+  assert.ok((after.weights.rich ?? 0) < (liked.weights.rich ?? 0));
+  const place = verdict(liked, lamb, false, 'The place, not the pick');
+  assert.equal(score(place, lamb.features), before);
+});
+
+test('titles and lamp level follow the profile', () => {
+  assert.equal(tasteTitle(emptyProfile()), 'Still a mystery');
+  assert.equal(tasteTitle(swipe({ 'Lamb shoulder': true, 'Sticky ribs': true })), 'Slow-cooked loyalist');
+  assert.equal(lampLevel(emptyProfile()), 1);
+  assert.equal(lampLevel({ ...emptyProfile(), signals: 12 }), 3);
+});
+
+test('picks are stable for the same inputs', () => {
+  const p = swipe({ Burrata: true, Carbonara: true });
+  assert.deepEqual(pick(p, cafeLinde).map((x) => x.dish.id), pick(p, cafeLinde).map((x) => x.dish.id));
+});

@@ -1,0 +1,68 @@
+# What still needs you
+
+The app runs today in demo mode. These are the things only you can switch on, in the order I'd do them.
+Each one is behind a single file, so the screens don't change.
+
+## 1. Real menu reading (about an hour)
+
+Needs: a free Supabase account and an Anthropic API key.
+
+1. Create a Supabase project. Install the CLI and run `supabase link` inside `server/`.
+2. Set the secrets:
+   - `supabase secrets set ANTHROPIC_API_KEY=...`
+   - `supabase secrets set ANTHROPIC_MODEL=...` (a current model id from Anthropic's docs; start with a small, cheap one)
+   - `supabase secrets set MESA_APP_KEY=...` (any long random string)
+3. `supabase functions deploy read-menu`
+4. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_API_KEY`.
+
+Be aware:
+- `server/supabase/functions/read-menu/index.ts` has **not been run against a live key**. Test it with
+  `supabase functions serve` and a real menu photo before trusting it. The prompt will need tuning on real menus.
+- As soon as `EXPO_PUBLIC_API_URL` is set, demo mode is off, so sign-in and purchases stop pretending and
+  say "not switched on yet" until steps 2 and 3 are done.
+- `MESA_APP_KEY` ships inside the app, so it only keeps casual traffic out. Add rate limiting before launch.
+
+## 2. Accounts (half a day)
+
+Needs: Apple Developer account, a Google Cloud OAuth client, Supabase Auth.
+
+- Replace `notConnected` in `src/services/auth.ts` with a version that calls Supabase Auth.
+  Apple sign-in uses `expo-apple-authentication`; Google uses `@react-native-google-signin/google-signin`.
+- Both need a development build (`eas build --profile development`). They don't work in Expo Go.
+- `deleteAccount` must delete the user and their rows on the server. Apple rejects apps without it.
+- When signed in, copy the taste profile to the `profiles` table so it follows people to a new phone.
+
+## 3. Payments (half a day, plus Apple's review of the products)
+
+Needs: App Store Connect products and a RevenueCat account.
+
+- Create three products: yearly (€24.99), monthly (€3.99) and a consumable pack of 3 picks (€3.99).
+- Replace `notConnected` in `src/services/purchases.ts` with a version that calls `react-native-purchases`.
+  `products()` should return the store's localised prices; the paywall already shows them.
+- Guests can't buy: the paywall sends them to log in first. That's already built.
+- Student pricing (€14.99 a year) is a button that says "opens soon". It needs a verified student email
+  and an introductory or promotional offer in App Store Connect.
+
+## 4. Before submitting to the App Store
+
+- Choose the final name and set `name`, `slug` and `ios.bundleIdentifier` in `app.json`. The bundle identifier is permanent.
+- Publish a privacy policy and terms, and put their links in `.env`. Food rules are sensitive data, so say
+  clearly what is stored (in version one: on the phone only, unless signed in).
+- Replace the placeholder icon in `assets/` if you want something more than the lamp.
+- Free picks are counted on the phone, so deleting the app resets them. Apple's DeviceCheck plus the
+  `device_picks` table closes that gap; it needs the server.
+
+## Built as "coming soon" pages
+
+Map, Friends, To try, the shared table with "go halves", the per-cuisine palate tests, inviting a friend for
+a free pick, MESA Wrapped, and the home-screen widget. The database tables for most of these are already
+sketched in `server/supabase/migrations/0001_menus.sql`.
+
+## Known gaps in version one
+
+- The free-text note ("no raw fish, cooked is fine") is saved but not yet used for picking. Turning it into
+  rules is a job for the server.
+- A re-pick at a place you've been spends a pick, like a scan does.
+- "Was I right?" appears on the You tab the next time you open it. A reminder notification comes later.
+- Nothing here has been run on a real phone yet. It type-checks, the engine tests pass and it bundles for iOS,
+  but animations, camera and layout need your eyes on a device.

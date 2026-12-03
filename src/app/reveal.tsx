@@ -1,0 +1,145 @@
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, ScrollView, Share, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { Lamp } from '../components/Lamp';
+import { Body, Caps, Cta, Fine, H1, Pill, Row, Strong, TopBar } from '../components/ui';
+import { copy } from '../copy/en';
+import { lineFor, pairingLine, warningWords } from '../engine/lines';
+import { chooseDish, endVisit, useStore } from '../state/store';
+import { ThemeProvider, useTheme } from '../theme';
+import { reveal as revealPalette, WINE } from '../theme/colors';
+
+/**
+ * The one full-colour screen. Wine floods out from the lamp, then N°1 arrives.
+ * Scroll down for N°2 and N°3; each fills the screen.
+ */
+export default function Reveal() {
+  const base = useTheme();
+  const session = useStore((s) => s.session);
+  const visits = useStore((s) => s.visits);
+  const flood = useRef(new Animated.Value(0)).current;
+  const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
+  const [pageHeight, setPageHeight] = useState(0);
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    if (!session) {
+      router.replace('/scan');
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    Animated.sequence([
+      Animated.timing(flood, { toValue: 1, duration: 700, easing: Easing.bezier(0.6, 0, 0.2, 1), useNativeDriver: true }),
+      Animated.stagger(
+        180,
+        steps.map((v) => Animated.timing(v, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true })),
+      ),
+    ]).start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!session) return null;
+  const { menu, picks, visitId } = session;
+  const visit = visits.find((v) => v.id === visitId);
+  const chosen = visit?.chosen ?? 0;
+
+  const close = () => {
+    endVisit();
+    if (router.canGoBack()) router.back();
+    else router.replace('/scan');
+  };
+
+  const share = () => {
+    const dish = (picks[chosen] ?? picks[0])?.dish.name;
+    if (!dish) return;
+    Share.share({ message: menu.place ? copy.reveal.shareMessage(dish, menu.place) : copy.reveal.shareMessageNoPlace(dish) }).catch(() => {});
+  };
+
+  const rise = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] });
+  const onLayout = (e: LayoutChangeEvent) => setPageHeight(e.nativeEvent.layout.height);
+
+  return (
+    <ThemeProvider palette={revealPalette}>
+      <View style={{ flex: 1, backgroundColor: base.bg }}>
+        <StatusBar style="light" />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.flood, { transform: [{ scale: flood.interpolate({ inputRange: [0, 1], outputRange: [0.4, 14] }) }] }]}
+        />
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={styles.pad}>
+            <TopBar left={menu.place} right={<Pill label={copy.reveal.close} onPress={close} />} />
+          </View>
+
+          <View style={{ flex: 1 }} onLayout={onLayout}>
+            {pageHeight > 0 ? (
+              <ScrollView
+                pagingEnabled
+                showsVerticalScrollIndicator={false}
+                decelerationRate="fast"
+                onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.y / pageHeight))}
+              >
+                {picks.length === 0 ? (
+                  <View style={[styles.page, { height: pageHeight }]}>
+                    <Lamp size={160} tone="white" mood="sad" />
+                    <H1 style={styles.dish}>{copy.reveal.nothingTitle}</H1>
+                    <Body>{copy.reveal.nothingLine}</Body>
+                  </View>
+                ) : null}
+                {picks.map((p, i) => {
+                  const warn = warningWords(p.warnings);
+                  const pair = pairingLine(p);
+                  const anim = i === 0;
+                  return (
+                    <View key={p.dish.id} style={[styles.page, { height: pageHeight }]}>
+                      <Animated.View style={anim ? { opacity: steps[0], transform: [{ scale: steps[0].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] } : undefined}>
+                        <Lamp size={190} tone="white" mood={anim ? 'idle' : 'still'} label={`N°${i + 1}`} labelSize={62} />
+                      </Animated.View>
+                      <Animated.View style={anim ? rise(steps[1]) : undefined}>
+                        <H1 style={styles.dish}>{p.dish.name}</H1>
+                      </Animated.View>
+                      <Animated.View style={anim ? rise(steps[2]) : undefined}>
+                        <Body>{lineFor(p)}</Body>
+                      </Animated.View>
+                      <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
+                        {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
+                        {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
+                        {i > 0 && visitId ? (
+                          <Row>
+                            {chosen === i ? (
+                              <Caps>{copy.reveal.chosen}</Caps>
+                            ) : (
+                              <Pill label={copy.reveal.chooseThis} onPress={() => chooseDish(visitId, i)} />
+                            )}
+                          </Row>
+                        ) : null}
+                      </Animated.View>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </View>
+
+          <Animated.View style={[styles.pad, { gap: 12, alignItems: 'center', paddingBottom: 8 }, rise(steps[4])]}>
+            {picks.length > 1 && page === 0 ? <Text style={styles.hint}>{`${copy.reveal.scrollHint}  ↓`}</Text> : null}
+            {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={share} /> : null}
+            <Pill label={copy.reveal.menu} onPress={() => router.push('/menu')} />
+            <Fine center>{copy.reveal.allergens}</Fine>
+          </Animated.View>
+        </SafeAreaView>
+      </View>
+    </ThemeProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },
+  pad: { paddingHorizontal: 24, paddingTop: 12 },
+  page: { paddingHorizontal: 24, justifyContent: 'center', gap: 18 },
+  dish: { fontSize: 42, lineHeight: 44 },
+  hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+});

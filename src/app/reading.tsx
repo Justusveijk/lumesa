@@ -6,7 +6,8 @@ import { copy } from '../copy/en';
 import type { Menu } from '../engine/types';
 import { pending } from '../nav';
 import { MenuError, menuService } from '../services/menu';
-import { getState, startVisit } from '../state/store';
+import { currentSpot } from '../services/location';
+import { getState, setSpot, startVisit } from '../state/store';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,6 +50,9 @@ export default function Reading() {
         setFound(true);
         await wait(900);
         if (!alive) return;
+        // Pin the place for the map, if they said yes to that. Never holds up the reveal.
+        const scanned = menu;
+        if (mode !== 'known' && getState().pinPlaces && !getState().spots[scanned.id]) currentSpot().then((spot) => spot && setSpot(scanned.id, spot));
         router.replace(startVisit(menu) ? '/reveal' : '/paywall');
       } catch (e) {
         if (!alive) return;

@@ -45,6 +45,12 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MESA pins the restaurants it picks for you on your map."
+        }
       ]
     ],
     "experiments": {

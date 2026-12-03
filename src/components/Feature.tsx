@@ -62,6 +62,13 @@ export function ComingSoon({ feature }: { feature: FeatureKey }) {
   );
 }
 
+/** True when this phone may use the feature. */
+export function useFeature(name: FeatureKey): boolean {
+  const state = useStore((s) => s.features[name]);
+  const hasBeta = useStore((s) => s.beta);
+  return visible(state, hasBeta);
+}
+
 /**
  * Shows `children` when the feature is on (or in beta, for phones with beta access),
  * and the "working on it" page otherwise. Flip the switch in services/features.ts or on the server.

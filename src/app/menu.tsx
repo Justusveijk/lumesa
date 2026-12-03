@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Caps, Chip, Divider, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { allowed } from '../engine/taste';
 import type { Dish, Section } from '../engine/types';
-import { endVisit, useStore } from '../state/store';
+import { useFeature } from '../components/Feature';
+import { endVisit, isSaved, toggleToTry, useStore } from '../state/store';
 import { fonts } from '../theme';
 
 /** N°1 is the full wine, N°2 and N°3 step lighter. The last is light enough to need dark ink. */
@@ -29,6 +30,8 @@ export default function WholeMenu() {
   const [filter, setFilter] = useState<Filter>('all');
 
   const leaving = useRef(false);
+  const toTry = useStore((s) => s.toTry);
+  const toTryOn = useFeature('toTry');
 
   useEffect(() => {
     if (!session && !leaving.current) router.replace('/scan');
@@ -66,13 +69,22 @@ export default function WholeMenu() {
               const shade = n === undefined ? undefined : SHADES[Math.min(n, SHADES.length - 1)];
               if (!shade || n === undefined) {
                 return (
-                  <View key={d.id}>
+                  <Pressable
+                    key={d.id}
+                    disabled={!toTryOn || d.section === 'drink'}
+                    onPress={() => toggleToTry({ name: d.name, place: session.menu.place || undefined, menuId: session.menu.id })}
+                    accessibilityRole={toTryOn ? 'button' : undefined}
+                    accessibilityHint={toTryOn ? copy.toTry.save : undefined}
+                  >
                     <Divider />
                     <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-                      <Strong style={{ flex: 1 }}>{d.name}</Strong>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Strong>{d.name}</Strong>
+                        {toTryOn && isSaved(toTry, d.name, session.menu.id) ? <Caps>{copy.toTry.saved}</Caps> : null}
+                      </View>
                       {d.price ? <Strong>{d.price}</Strong> : null}
                     </Row>
-                  </View>
+                  </Pressable>
                 );
               }
               return (
@@ -89,6 +101,7 @@ export default function WholeMenu() {
         );
       })}
       <Fine>{copy.menu.note}</Fine>
+      {toTryOn ? <Fine>{copy.toTry.hint}</Fine> : null}
       <Row wrap>
         <Fine>{copy.menu.readOn(readOn)}</Fine>
       </Row>

@@ -16,13 +16,15 @@ export type FeatureState = 'off' | 'beta' | 'on';
 export type FeatureFlags = Record<FeatureKey, FeatureState>;
 
 export const defaultFlags: FeatureFlags = {
-  map: 'off',
+  // Built and working on the phone: in beta until launch, then part of MESA+.
+  map: 'beta',
+  toTry: 'beta',
+  whereWhat: 'beta',
+  palate: 'beta',
+  wrapped: 'beta',
+  // These need accounts on the server.
   friends: 'off',
-  toTry: 'off',
-  whereWhat: 'off',
   table: 'off',
-  palate: 'off',
-  wrapped: 'off',
   invite: 'off',
 };
 

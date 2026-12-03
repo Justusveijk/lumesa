@@ -8,7 +8,8 @@ import { Lamp } from '../components/Lamp';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { lineFor, pairingLine, warningWords } from '../engine/lines';
-import { chooseDish, endVisit, useStore } from '../state/store';
+import { useFeature } from '../components/Feature';
+import { chooseDish, endVisit, isSaved, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { reveal as revealPalette, WINE } from '../theme/colors';
 
@@ -20,6 +21,8 @@ export default function Reveal() {
   const base = useTheme();
   const session = useStore((s) => s.session);
   const visits = useStore((s) => s.visits);
+  const toTry = useStore((s) => s.toTry);
+  const toTryOn = useFeature('toTry');
   const flood = useRef(new Animated.Value(0)).current;
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
@@ -128,12 +131,18 @@ export default function Reveal() {
                         ) : null}
                         {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
                         {i > 0 && visitId ? (
-                          <Row>
+                          <Row wrap>
                             {chosen === i ? (
                               <Caps>{copy.reveal.chosen}</Caps>
                             ) : (
                               <Pill label={copy.reveal.chooseThis} onPress={() => chooseDish(visitId, i)} />
                             )}
+                            {toTryOn && chosen !== i ? (
+                              <Pill
+                                label={isSaved(toTry, p.dish.name, menu.id) ? copy.toTry.saved : copy.toTry.save}
+                                onPress={() => toggleToTry({ name: p.dish.name, place: menu.place || undefined, menuId: menu.id })}
+                              />
+                            ) : null}
                           </Row>
                         ) : null}
                       </Animated.View>

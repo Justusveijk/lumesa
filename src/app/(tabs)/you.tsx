@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp } from '../../components/Lamp';
-import { Body, Box, Caps, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
+import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
@@ -19,6 +20,8 @@ export default function You() {
   const theme = useTheme();
   const profile = useStore((s) => s.profile);
   const visits = useStore((s) => s.visits);
+  const palate = useStore((s) => s.palate);
+  const palateOn = useFeature('palate');
   const account = useStore((s) => s.account);
   const person = useStore((s) => s.person);
   const [help, setHelp] = useState(false);
@@ -102,13 +105,17 @@ export default function You() {
       <Box>
         <Caps>{copy.you.palateLabel}</Caps>
         <H2>{copy.you.palateTitle}</H2>
-        <Body style={{ fontSize: 15, lineHeight: 21 }}>{copy.you.palateSub}</Body>
+        <Body style={{ fontSize: 15, lineHeight: 21 }}>{palateOn ? copy.palate.tap : copy.you.palateSub}</Body>
         <Row wrap gap={8}>
-          {copy.you.cuisines.map((c) => (
-            <View key={c} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: theme.line, justifyContent: 'center' }}>
-              <Fine style={{ color: theme.text }}>{c}</Fine>
-            </View>
-          ))}
+          {copy.you.cuisines.map((c) =>
+            palateOn ? (
+              <Chip key={c} small label={c} on={palate.includes(c)} onPress={() => router.push({ pathname: '/swipes', params: { cuisine: c } })} />
+            ) : (
+              <View key={c} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: theme.line, justifyContent: 'center' }}>
+                <Fine style={{ color: theme.text }}>{c}</Fine>
+              </View>
+            ),
+          )}
         </Row>
       </Box>
 

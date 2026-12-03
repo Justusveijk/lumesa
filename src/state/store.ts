@@ -4,7 +4,7 @@ import { emptyProfile, learn, pick, setAvoid, setDrink as withDrink, toPick, ver
 import { STYLE_NAMES } from '../engine/types';
 import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
-import { config } from '../services/config';
+import { config, demoMode } from '../services/config';
 import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
 import type { Grant } from '../services/purchases';
 
@@ -64,7 +64,18 @@ type Saved = {
   plan: Plan;
   visits: Visit[];
   menus: Record<string, Menu>;
+  /** Cuisines whose deeper taste test is done. */
+  palate: string[];
+  /** Dishes and places saved for next time, newest first. */
+  toTry: ToTry[];
+  /** Where each known menu's restaurant is, when the phone was allowed to say. */
+  spots: Record<string, Spot>;
+  /** True once the person has said yes to pinning places on the map. */
+  pinPlaces: boolean;
 };
+
+export type ToTry = { id: string; name: string; place?: string; menuId?: string; addedAt: string };
+export type Spot = { lat: number; lng: number };
 
 export type State = Saved & {
   hydrated: boolean;
@@ -85,6 +96,10 @@ const fresh = (): Saved => ({
   plan: { sub: false, picksLeft: 0, freeLeft: config.freePicksPerMonth, freeMonth: thisMonth() },
   visits: [],
   menus: {},
+  palate: [],
+  toTry: [],
+  spots: {},
+  pinPlaces: false,
 });
 
 let state: State = { ...fresh(), hydrated: false, session: null };
@@ -121,7 +136,7 @@ export async function hydrate() {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
-      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: { ...defaultFlags, ...saved.features } };
+      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: demoMode ? defaultFlags : { ...defaultFlags, ...saved.features } };
       const known = new Set<string>(STYLE_NAMES);
       state.profile.drinks = Object.fromEntries(Object.entries(state.profile.drinks ?? {}).filter(([k]) => known.has(k)));
       // Before monthly free picks, `picksLeft` held the free ones. Those don't become bought picks.
@@ -273,9 +288,40 @@ export function applyGrant(grant: Grant) {
   });
 }
 
+// ---------- MESA+ features that live on the phone ----------
+
+export function markPalate(cuisine: string) {
+  if (!state.palate.includes(cuisine)) set({ palate: [...state.palate, cuisine] });
+}
+
+const sameToTry = (a: { name: string; menuId?: string }, b: { name: string; menuId?: string }) => a.name === b.name && a.menuId === b.menuId;
+
+/** Saves a dish or a place for next time, or takes it off the list if it is already there. */
+export function toggleToTry(item: { name: string; place?: string; menuId?: string }) {
+  const name = item.name.trim();
+  if (!name) return;
+  const entry = { ...item, name };
+  if (state.toTry.some((t) => sameToTry(t, entry))) set({ toTry: state.toTry.filter((t) => !sameToTry(t, entry)) });
+  else set({ toTry: [{ ...entry, id: `try-${Date.now()}`, addedAt: new Date().toISOString() }, ...state.toTry].slice(0, 200) });
+}
+
+export function removeToTry(id: string) {
+  set({ toTry: state.toTry.filter((t) => t.id !== id) });
+}
+
+export const isSaved = (toTry: ToTry[], name: string, menuId?: string) => toTry.some((t) => sameToTry(t, { name, menuId }));
+
+export function setPinPlaces(on: boolean) {
+  set({ pinPlaces: on });
+}
+
+export function setSpot(menuId: string, spot: Spot) {
+  set({ spots: { ...state.spots, [menuId]: spot } });
+}
+
 /** Forgets taste, rules and history, but keeps the account and anything paid for. */
 export function forgetTaste() {
-  set({ profile: emptyProfile(), visits: [], menus: {}, session: null, onboarded: false });
+  set({ profile: emptyProfile(), visits: [], menus: {}, palate: [], toTry: [], spots: {}, session: null, onboarded: false });
 }
 
 /** After the account is deleted on the server: wipe this phone too. This month's free picks are not handed out again. */
@@ -309,4 +355,56 @@ export function knownPlaces(visits: Visit[], menus: Record<string, Menu>) {
     if (menu && menu.place) out.push({ menu, lastDish: (v.picks[v.chosen] ?? v.picks[0]).dish.name });
   }
   return out.slice(0, 3);
+}
+
+/** Dishes worth swiping for "where and what": the best few from each place this phone knows. */
+export function whereDeck(profile: TasteProfile, menus: Record<string, Menu>, perPlace = 3) {
+  const places = Object.values(menus).filter((m) => m.place);
+  const ranked = places.map((menu) =>
+    pick(profile, menu)
+      .slice(0, perPlace)
+      .map((p) => ({ menu, dish: p.dish, score: p.score })),
+  );
+  // Deal them out one place at a time, so the same restaurant doesn't come three in a row.
+  const out: { menu: Menu; dish: Dish; score: number }[] = [];
+  for (let i = 0; i < perPlace; i++) for (const list of ranked) if (list[i]) out.push(list[i]);
+  return out;
+}
+
+/** The place with the most yeses, and the best-scoring dish they said yes to there. */
+export function whereAnswer(liked: { menu: Menu; dish: Dish; score: number }[]) {
+  if (liked.length === 0) return null;
+  const byPlace = new Map<string, typeof liked>();
+  for (const l of liked) byPlace.set(l.menu.id, [...(byPlace.get(l.menu.id) ?? []), l]);
+  const total = (list: typeof liked) => list.reduce((t, l) => t + l.score, 0);
+  const best = [...byPlace.values()].sort((a, b) => b.length - a.length || total(b) - total(a))[0];
+  const top = [...best].sort((a, b) => b.score - a.score)[0];
+  return { menu: top.menu, dish: top.dish };
+}
+
+/** The year so far, for Wrapped. Counts only this calendar year. */
+export function wrapped(visits: Visit[], year = new Date().getFullYear()) {
+  const mine = visits.filter((v) => new Date(v.date).getFullYear() === year);
+  const chosen = mine.map((v) => v.picks[v.chosen] ?? v.picks[0]).filter(Boolean);
+  const count = <T extends string>(items: T[]) => {
+    const tally = new Map<T, number>();
+    for (const i of items) tally.set(i, (tally.get(i) ?? 0) + 1);
+    return [...tally.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const places = count(mine.map((v) => v.place).filter(Boolean));
+  const features = count(chosen.flatMap((p) => p.dish.features));
+  const judged = mine.filter((v) => v.verdict);
+  return {
+    year,
+    dinners: mine.length,
+    places: places.length,
+    favourite: places[0] && places[0][1] > 1 ? { place: places[0][0], times: places[0][1] } : null,
+    topFeatures: features.slice(0, 3).map(([f]) => f),
+    right: judged.filter((v) => v.verdict === 'right').length,
+    judged: judged.length,
+    wildcards: mine.filter((v) => (v.picks[v.chosen] ?? v.picks[0])?.role === 'wildcard').length,
+    firstScans: mine.filter((v) => v.firstScan).length,
+    drinksTaken: mine.filter((v) => v.tookDrink === true).length,
+    best: judged.find((v) => v.verdict === 'right') ?? null,
+  };
 }

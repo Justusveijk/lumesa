@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
@@ -85,6 +86,8 @@ export default function Scan() {
   };
 
   const beta = useStore((s) => s.beta);
+  const whereOn = useFeature('whereWhat');
+  const wrappedOn = useFeature('wrapped');
   const picksLabel = plan.sub || beta ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
 
   return (
@@ -126,6 +129,13 @@ export default function Scan() {
           <Pill label={copy.home.pickPhoto} onPress={usePhotos} />
         </View>
       )}
+
+      {whereOn || (wrappedOn && visits.length > 0) ? (
+        <Row wrap style={{ justifyContent: 'center' }}>
+          {whereOn ? <Pill label={copy.where.entry} onPress={() => router.push('/where')} /> : null}
+          {wrappedOn && visits.length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
+        </Row>
+      ) : null}
 
       {places.length > 0 ? (
         <View>

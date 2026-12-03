@@ -4,6 +4,7 @@ import { emptyProfile, learn, pick, verdict } from '../engine/taste';
 import type { Dish, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config } from '../services/config';
+import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
 import type { Grant } from '../services/purchases';
 
 export type Visit = {
@@ -28,6 +29,10 @@ type Saved = {
   onboarded: boolean;
   /** 'auto' follows the phone. */
   appearance: Appearance;
+  /** The last feature switches the server sent, kept so the app opens the same way offline. */
+  features: FeatureFlags;
+  /** True once this phone has entered a valid beta code. */
+  beta: boolean;
   profile: TasteProfile;
   account: Account | null;
   person: { name: string; handle: string };
@@ -47,6 +52,8 @@ const KEY = 'mesa.v1';
 const fresh = (): Saved => ({
   onboarded: false,
   appearance: 'auto',
+  features: defaultFlags,
+  beta: false,
   profile: emptyProfile(),
   account: null,
   person: { name: '', handle: '' },
@@ -89,12 +96,23 @@ export async function hydrate() {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
-      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile } };
+      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: { ...defaultFlags, ...saved.features } };
     }
   } catch {
     // A corrupt save shouldn't lock anyone out: start fresh.
   }
   set({ hydrated: true });
+  refreshFeatures();
+}
+
+/** Picks up switches flipped on the server. Safe to call often; does nothing in demo mode. */
+export async function refreshFeatures() {
+  const flags = await fetchFlags();
+  if (flags) set({ features: { ...defaultFlags, ...flags } });
+}
+
+export function setBeta(beta: boolean) {
+  set({ beta });
 }
 
 // ---------- taste ----------
@@ -200,7 +218,7 @@ export function forgetTaste() {
 
 /** After the account is deleted on the server: wipe this phone too. Free picks are not handed out again. */
 export function wipeAfterDelete() {
-  set({ ...fresh(), appearance: state.appearance, plan: { sub: false, picksLeft: Math.min(state.plan.picksLeft, config.freePicks) }, session: null });
+  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { sub: false, picksLeft: Math.min(state.plan.picksLeft, config.freePicks) }, session: null });
 }
 
 // ---------- derived ----------

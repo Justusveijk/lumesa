@@ -1,18 +1,34 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet, TextInput } from 'react-native';
 import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { config } from '../services/config';
+import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, setAccount, setAppearance, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
   const account = useStore((s) => s.account);
   const plan = useStore((s) => s.plan);
+  const theme = useTheme();
   const appearance = useStore((s) => s.appearance);
+  const beta = useStore((s) => s.beta);
+  const [code, setCode] = useState('');
+  const [betaNote, setBetaNote] = useState('');
+
+  const joinBeta = async () => {
+    const ok = await redeemBetaCode(code);
+    setBetaNote(ok ? '' : c.betaWrong);
+    if (ok) {
+      setBeta(true);
+      setCode('');
+      refreshFeatures();
+    }
+  };
   const [confirm, setConfirm] = useState<null | 'reset' | 'delete'>(null);
   const [message, setMessage] = useState('');
   const c = copy.settings;
@@ -96,6 +112,34 @@ export default function Settings() {
       </Stack>
 
       <Stack>
+        <Caps>{c.betaLabel}</Caps>
+        {beta ? (
+          <>
+            <Body>{c.betaOn}</Body>
+            <Row>
+              <Pill label={c.betaLeave} onPress={() => setBeta(false)} />
+            </Row>
+          </>
+        ) : (
+          <Row>
+            <TextInput
+              value={code}
+              onChangeText={setCode}
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel={c.betaPlaceholder}
+              placeholder={c.betaPlaceholder}
+              placeholderTextColor={theme.dim}
+              onSubmitEditing={joinBeta}
+              style={[styles.code, { borderColor: theme.line, color: theme.text }]}
+            />
+            <Pill label={c.betaJoin} onPress={joinBeta} />
+          </Row>
+        )}
+        {betaNote ? <Fine>{betaNote}</Fine> : null}
+      </Stack>
+
+      <Stack>
         <Caps>{c.about}</Caps>
         <Row wrap>
           <Pill label={c.terms} onPress={() => open(config.termsUrl)} />
@@ -127,3 +171,7 @@ export default function Settings() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  code: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15 },
+});

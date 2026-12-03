@@ -1,0 +1,68 @@
+import { config, demoMode } from './config';
+
+/**
+ * Every feature that isn't part of version one sits behind a switch.
+ *
+ *   off  = everyone sees a "working on it" page
+ *   beta = only phones with beta access see it, with a Beta badge
+ *   on   = everyone sees it
+ *
+ * The defaults below are what the app ships with. Once the server is connected, the `features`
+ * table overrides them, so a feature can be turned on or off without releasing a new version.
+ */
+export const FEATURES = ['map', 'friends', 'toTry', 'whereWhat', 'table', 'palate', 'wrapped', 'invite'] as const;
+export type FeatureKey = (typeof FEATURES)[number];
+export type FeatureState = 'off' | 'beta' | 'on';
+export type FeatureFlags = Record<FeatureKey, FeatureState>;
+
+export const defaultFlags: FeatureFlags = {
+  map: 'off',
+  friends: 'off',
+  toTry: 'off',
+  whereWhat: 'off',
+  table: 'off',
+  palate: 'off',
+  wrapped: 'off',
+  invite: 'off',
+};
+
+const clean = (raw: unknown): Partial<FeatureFlags> => {
+  const out: Partial<FeatureFlags> = {};
+  const r = (raw ?? {}) as Record<string, unknown>;
+  for (const key of FEATURES) {
+    const v = r[key];
+    if (v === 'off' || v === 'beta' || v === 'on') out[key] = v;
+  }
+  return out;
+};
+
+const headers = () => ({ 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) });
+
+/** Asks the server which features are switched on. Returns nothing in demo mode or when offline. */
+export async function fetchFlags(): Promise<Partial<FeatureFlags> | null> {
+  if (demoMode) return null;
+  try {
+    const res = await fetch(`${config.apiUrl}/features`, { headers: headers() });
+    return res.ok ? clean(await res.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Checks a beta code. In demo mode the code is whatever EXPO_PUBLIC_BETA_CODE says (default "lamp"),
+ * so you can try the beta view on your own phone.
+ */
+export async function redeemBetaCode(code: string): Promise<boolean> {
+  const tidy = code.trim().toLowerCase();
+  if (!tidy) return false;
+  if (demoMode) return tidy === (process.env.EXPO_PUBLIC_BETA_CODE ?? 'lamp').toLowerCase();
+  try {
+    const res = await fetch(`${config.apiUrl}/features`, { method: 'POST', headers: headers(), body: JSON.stringify({ code: tidy }) });
+    return res.ok && (await res.json())?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+export const visible = (state: FeatureState, hasBeta: boolean) => state === 'on' || (state === 'beta' && hasBeta);

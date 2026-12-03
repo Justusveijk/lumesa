@@ -1,13 +1,11 @@
-import { Body, Caps, H1, Screen } from '../../components/ui';
-import { copy } from '../../copy/en';
+import { Feature } from '../../components/Feature';
+import { Screen } from '../../components/ui';
 import { BAR_SPACE } from '../../nav';
 
 export default function ToTryTab() {
   return (
-    <Screen spread={false} edges={['top']} style={{ justifyContent: 'center', gap: 22, paddingBottom: BAR_SPACE }}>
-      <Caps>{copy.toTry.label}</Caps>
-      <H1>{copy.toTry.title}</H1>
-      <Body>{copy.toTry.sub}</Body>
+    <Screen scroll edges={['top']} style={{ justifyContent: 'center', paddingBottom: BAR_SPACE + 24 }}>
+      <Feature name="toTry" />
     </Screen>
   );
 }

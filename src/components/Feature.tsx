@@ -1,0 +1,89 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { copy } from '../copy/en';
+import { visible, type FeatureKey } from '../services/features';
+import { useStore } from '../state/store';
+import { fonts, useTheme } from '../theme';
+import { WHITE, WINE } from '../theme/colors';
+import { Lamp } from './Lamp';
+import { Body, Caps, H1 } from './ui';
+
+/** Soft grey shapes that hint at what's coming, breathing slowly. */
+function Skeleton() {
+  const theme = useTheme();
+  const pulse = useRef(new Animated.Value(0.45)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.45, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  const block = (style: object) => <View style={[{ backgroundColor: theme.soft, borderRadius: 14 }, style]} />;
+  return (
+    <Animated.View style={{ opacity: pulse, gap: 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {block({ height: 150, borderRadius: 24 })}
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        {block({ flex: 1, height: 64 })}
+        {block({ flex: 1, height: 64 })}
+      </View>
+      {block({ height: 18, width: '70%' })}
+      {block({ height: 18, width: '45%' })}
+    </Animated.View>
+  );
+}
+
+export function BetaBadge() {
+  return (
+    <View style={styles.badge}>
+      <Animated.Text allowFontScaling={false} style={styles.badgeText}>
+        {copy.beta.badge}
+      </Animated.Text>
+    </View>
+  );
+}
+
+/** The page people see while a feature is switched off: a skeleton, the lamp, and a line from MESA. */
+export function ComingSoon({ feature }: { feature: FeatureKey }) {
+  const c = copy.soon[feature];
+  return (
+    <View style={{ gap: 22 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Lamp size={44} mood="think" />
+        <Caps>{copy.soon.label}</Caps>
+      </View>
+      <H1>{c.title}</H1>
+      <Body>{c.sub}</Body>
+      <Skeleton />
+    </View>
+  );
+}
+
+/**
+ * Shows `children` when the feature is on (or in beta, for phones with beta access),
+ * and the "working on it" page otherwise. Flip the switch in services/features.ts or on the server.
+ */
+export function Feature({ name, children }: { name: FeatureKey; children?: ReactNode }) {
+  const state = useStore((s) => s.features[name]);
+  const hasBeta = useStore((s) => s.beta);
+  if (!visible(state, hasBeta)) return <ComingSoon feature={name} />;
+  return (
+    <View style={{ gap: 22 }}>
+      {state === 'beta' ? <BetaBadge /> : null}
+      {children ?? (
+        <>
+          <H1>{copy.beta.title}</H1>
+          <Body>{copy.beta.sub}</Body>
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  badge: { alignSelf: 'flex-start', height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: WINE, justifyContent: 'center' },
+  badgeText: { color: WHITE, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
+});

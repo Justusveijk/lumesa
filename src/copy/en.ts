@@ -194,18 +194,34 @@ export const copy = {
     settings: 'Settings',
   },
 
-  map: {
-    title: 'Your map is dark.',
-    sub: 'Every place I pick for you lights up a lamp here, so you can find it again. Coming soon.',
+  /** What people see while a feature is switched off. */
+  soon: {
+    map: {
+      title: 'Your map is dark.',
+      sub: 'I\u2019m wiring up the lights. Soon every place I pick for you will glow here, so you can find it again.',
+    },
+    friends: {
+      title: 'Dinner\u2019s better together.',
+      sub: 'I\u2019m setting more places at the table. Friends, shared picks and splitting two dishes between you are on their way.',
+    },
+    toTry: {
+      title: '\u201cWe should try this next.\u201d',
+      sub: 'I\u2019m building a list for all the places you keep meaning to go. Stay tuned.',
+    },
+    whereWhat: {
+      title: 'Where, and what?',
+      sub: 'Soon you\u2019ll swipe real dishes from places nearby, and I\u2019ll tell you where to go and what to order.',
+    },
+    table: { title: 'One table, everyone\u2019s picks.', sub: 'Shared tables are being laid. Not long now.' },
+    palate: { title: 'Teach me more.', sub: 'Deeper taste tests, one cuisine at a time, are in the kitchen.' },
+    wrapped: { title: 'Your year at the table.', sub: 'I\u2019m keeping notes. You\u2019ll see them in December.' },
+    invite: { title: 'Bring a friend.', sub: 'Soon you\u2019ll both get a free pick when they join.' },
+    label: 'In the works',
   },
-  friends: {
-    title: 'Dinner’s better together.',
-    sub: 'Find friends by their handle, see how your tastes match, share two dishes between you, and ping the group when you’re hungry. Coming soon.',
-  },
-  toTry: {
-    label: 'The list',
-    title: '“We should try this next.”',
-    sub: 'A place for the restaurants you keep saying you’ll go to, shared with the people you say it to. Coming soon.',
+  beta: {
+    badge: 'Beta',
+    title: 'You\u2019re early.',
+    sub: 'This part of MESA is still being built, and you get to see it first. It will appear right here.',
   },
   tabs: { you: 'You', map: 'Map', friends: 'Friends', toTry: 'To try' },
 
@@ -249,6 +265,12 @@ export const copy = {
     planSub: 'Unlimited',
     manage: 'See plans',
     restore: 'Restore purchases',
+    betaLabel: 'Beta',
+    betaOn: 'Beta features are on for this phone.',
+    betaPlaceholder: 'Beta code',
+    betaJoin: 'Join',
+    betaLeave: 'Leave the beta',
+    betaWrong: 'That code doesn\u2019t open anything.',
     appearance: 'Appearance',
     appearanceOptions: { auto: 'Match my phone', day: 'Light', night: 'Dark' },
     about: 'About',

@@ -52,6 +52,21 @@ Needs: App Store Connect products and a RevenueCat account.
 - Free picks are counted on the phone, so deleting the app resets them. Apple's DeviceCheck plus the
   `device_picks` table closes that gap; it needs the server.
 
+## Switching features on and off
+
+Every feature outside version one sits behind a switch with three positions:
+
+- `off`: everyone sees a "working on it" page with a skeleton and a line from MESA.
+- `beta`: only phones that entered a beta code (Settings > Beta) see it, with a Beta badge.
+- `on`: everyone sees it.
+
+**Today (demo mode):** the defaults are in `src/services/features.ts`. Change a value there and reload.
+The beta code is `lamp`, or whatever you set as `EXPO_PUBLIC_BETA_CODE`.
+
+**Once the server is connected:** run `0002_features.sql`, deploy the `features` function, then edit the
+`features` table in the Supabase dashboard. Phones pick up the change the next time the app opens, with no
+new release. Add rows to `beta_codes` to invite testers, and set `active` to false to close a code.
+
 ## Built as "coming soon" pages
 
 Map, Friends, To try, the shared table with "go halves", the per-cuisine palate tests, inviting a friend for

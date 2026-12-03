@@ -1,13 +1,16 @@
 import React, { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
+import { useStore } from '../state/store';
 import { day, night, type Palette } from './colors';
 
 const ThemeContext = createContext<Palette>(night);
 
-/** Follows the phone's light or dark setting. Pass `palette` to force one (the reveal does). */
+/** Follows the phone's light or dark setting unless the person chose one in Settings. Pass `palette` to force one (the reveal does). */
 export function ThemeProvider({ children, palette }: { children: React.ReactNode; palette?: Palette }) {
   const scheme = useColorScheme();
-  const value = palette ?? (scheme === 'light' ? day : night);
+  const appearance = useStore((s) => s.appearance);
+  const wantsDay = appearance === 'auto' ? scheme === 'light' : appearance === 'day';
+  const value = palette ?? (wantsDay ? day : night);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

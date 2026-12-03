@@ -9,8 +9,8 @@ export class MenuError extends Error {
 }
 
 export interface MenuService {
-  /** Reads a menu from a photo. `base64` is a JPEG without the data-URL prefix. */
-  read(base64: string): Promise<Menu>;
+  /** Reads a menu from one photo per page. Each is a base64 JPEG without the data-URL prefix. */
+  read(images: string[]): Promise<Menu>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -61,13 +61,13 @@ export function cleanMenu(raw: unknown): Menu {
 }
 
 export const remoteMenuService: MenuService = {
-  async read(base64) {
+  async read(images) {
     let res: Response;
     try {
       res = await fetch(`${config.apiUrl}/read-menu`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) },
-        body: JSON.stringify({ image: base64 }),
+        body: JSON.stringify({ images }),
       });
     } catch {
       throw new MenuError('offline');

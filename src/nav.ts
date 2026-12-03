@@ -17,8 +17,11 @@ export const scanBus = {
   },
 };
 
-/** The photo waiting to be read. Kept in memory only; it is never saved. */
-export const pending: { image: string | null } = { image: null };
+/** The menu photos waiting to be read, one per page. Kept in memory only; never saved. */
+export const pending: { images: string[] } = { images: [] };
+
+/** A menu rarely needs more pages than this, and each one costs time and money to read. */
+export const MAX_PAGES = 6;
 
 /** Room to leave at the bottom of a tab screen so the floating bar never covers content. */
 export const BAR_SPACE = 96;

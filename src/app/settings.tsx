@@ -2,16 +2,17 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
-import { Body, Box, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { config } from '../services/config';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, setAccount, useStore, wipeAfterDelete } from '../state/store';
+import { applyGrant, forgetTaste, setAccount, setAppearance, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 
 export default function Settings() {
   const account = useStore((s) => s.account);
   const plan = useStore((s) => s.plan);
+  const appearance = useStore((s) => s.appearance);
   const [confirm, setConfirm] = useState<null | 'reset' | 'delete'>(null);
   const [message, setMessage] = useState('');
   const c = copy.settings;
@@ -82,6 +83,15 @@ export default function Settings() {
         <Row wrap>
           <Pill label={c.manage} onPress={() => router.push('/paywall')} />
           <Pill label={c.restore} onPress={restore} />
+        </Row>
+      </Stack>
+
+      <Stack>
+        <Caps>{c.appearance}</Caps>
+        <Row wrap gap={8}>
+          {(['auto', 'day', 'night'] as Appearance[]).map((a) => (
+            <Chip key={a} small label={c.appearanceOptions[a]} on={appearance === a} onPress={() => setAppearance(a)} />
+          ))}
         </Row>
       </Stack>
 

@@ -34,14 +34,14 @@ export default function Reading() {
           menu = menuId ? getState().menus[menuId] : undefined;
           await wait(1300);
         } else {
-          const image = pending.image;
-          if (!image) throw new MenuError('unreadable');
+          const images = pending.images;
+          if (images.length === 0) throw new MenuError('unreadable');
           // Never shorter than a beat, so the lamp gets to think.
-          [menu] = await Promise.all([menuService.read(image), wait(1800)]);
+          [menu] = await Promise.all([menuService.read(images), wait(1800)]);
         }
         if (!alive) return;
         if (!menu) throw new MenuError('unreadable');
-        pending.image = null;
+        pending.images = [];
         clearInterval(tick);
         setPlace(menu.place);
         setFirst(menu.firstScan === true && !getState().menus[menu.id]);
@@ -72,7 +72,7 @@ export default function Reading() {
           <H1>{failed === 'not-a-menu' ? copy.reading.emptyTitle : copy.reading.failTitle}</H1>
           <Body>{copy.reading.failSub}</Body>
         </Stack>
-        <Cta label={copy.reading.retry} onPress={() => (pending.image && failed !== 'not-a-menu' ? setAttempt((a) => a + 1) : router.back())} />
+        <Cta label={copy.reading.retry} onPress={() => (pending.images.length > 0 && failed !== 'not-a-menu' ? setAttempt((a) => a + 1) : router.back())} />
       </Screen>
     );
   }

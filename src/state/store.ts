@@ -22,8 +22,12 @@ export type Visit = {
 
 export type Plan = { sub: boolean; picksLeft: number };
 
+export type Appearance = 'auto' | 'day' | 'night';
+
 type Saved = {
   onboarded: boolean;
+  /** 'auto' follows the phone. */
+  appearance: Appearance;
   profile: TasteProfile;
   account: Account | null;
   person: { name: string; handle: string };
@@ -42,6 +46,7 @@ const KEY = 'mesa.v1';
 
 const fresh = (): Saved => ({
   onboarded: false,
+  appearance: 'auto',
   profile: emptyProfile(),
   account: null,
   person: { name: '', handle: '' },
@@ -167,6 +172,10 @@ export function giveVerdict(visitId: string, right: boolean, reason?: string) {
   });
 }
 
+export function setAppearance(appearance: Appearance) {
+  set({ appearance });
+}
+
 // ---------- account and plan ----------
 
 export function setAccount(account: Account | null) {
@@ -191,7 +200,7 @@ export function forgetTaste() {
 
 /** After the account is deleted on the server: wipe this phone too. Free picks are not handed out again. */
 export function wipeAfterDelete() {
-  set({ ...fresh(), plan: { sub: false, picksLeft: Math.min(state.plan.picksLeft, config.freePicks) }, session: null });
+  set({ ...fresh(), appearance: state.appearance, plan: { sub: false, picksLeft: Math.min(state.plan.picksLeft, config.freePicks) }, session: null });
 }
 
 // ---------- derived ----------

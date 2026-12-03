@@ -7,29 +7,32 @@ import { WHITE, WINE } from '../theme/colors';
 
 type T = TextProps & { style?: StyleProp<TextStyle>; center?: boolean };
 
+/** Respect the phone's text-size setting, but only so far that the layout still holds. */
+export const FONT_CAP = 1.15;
+
 export function H1({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text accessibilityRole="header" {...p} style={[styles.h1, { color: t.text }, center && styles.center, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} accessibilityRole="header" {...p} style={[styles.h1, { color: t.text }, center && styles.center, style]} />;
 }
 export function H2({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text {...p} style={[styles.h2, { color: t.text }, center && styles.center, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} {...p} style={[styles.h2, { color: t.text }, center && styles.center, style]} />;
 }
 export function Body({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text {...p} style={[styles.body, { color: t.text }, center && styles.center, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} {...p} style={[styles.body, { color: t.text }, center && styles.center, style]} />;
 }
 export function Strong({ style, ...p }: T) {
   const t = useTheme();
-  return <Text {...p} style={[styles.strong, { color: t.text }, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} {...p} style={[styles.strong, { color: t.text }, style]} />;
 }
 export function Caps({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text {...p} style={[styles.caps, { color: t.dim }, center && styles.center, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} {...p} style={[styles.caps, { color: t.dim }, center && styles.center, style]} />;
 }
 export function Fine({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text {...p} style={[styles.fine, { color: t.dim }, center && styles.center, style]} />;
+  return <Text maxFontSizeMultiplier={FONT_CAP} {...p} style={[styles.fine, { color: t.dim }, center && styles.center, style]} />;
 }
 
 /** A full screen with the theme's background and safe areas. */
@@ -101,7 +104,7 @@ export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [styles.cta, { backgroundColor: look.bg, borderColor: look.border, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 }]}
     >
-      <Text style={[styles.ctaText, { color: look.fg }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit style={[styles.ctaText, { color: look.fg }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -118,7 +121,7 @@ export function Pill({ label, onPress, disabled, accessibilityLabel }: Press) {
       hitSlop={6}
       style={({ pressed }) => [styles.pill, { borderColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}
     >
-      <Text style={[styles.pillText, { color: t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.pillText, { color: t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -133,7 +136,7 @@ export function Chip({ label, on, onPress, small }: Press & { on?: boolean; smal
       accessibilityState={{ selected: !!on }}
       style={[styles.chip, small && styles.chipSmall, { borderColor: on ? WINE : t.text, backgroundColor: on ? WINE : 'transparent' }]}
     >
-      <Text style={[styles.chipText, small && { fontSize: 14 }, { color: on ? WHITE : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.chipText, small && { fontSize: 14 }, { color: on ? WHITE : t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -173,7 +176,7 @@ export function Stat({ value, label }: { value: string; label: string }) {
   const t = useTheme();
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
-      <Text style={[styles.statValue, { color: t.text }]}>{value}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit style={[styles.statValue, { color: t.text }]}>{value}</Text>
       <Fine center>{label}</Fine>
     </View>
   );

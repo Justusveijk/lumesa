@@ -20,14 +20,14 @@ const CONTAINS = ["meat", "beef", "pork", "fish", "shellfish", "dairy", "egg", "
 const SECTIONS = ["starter", "main", "side", "dessert", "drink"];
 const DRINK_KINDS = ["red", "white", "rose", "sparkling", "beer", "cocktail", "soft"];
 
-const PROMPT = `You are reading a photo of a restaurant menu for an app that helps people choose a dish.
+const PROMPT = `You are reading photos of a restaurant menu, one photo per page, for an app that helps people choose a dish.\nTreat all the photos as one menu and do not list a dish twice.
 
 Return ONLY a JSON object, no other text, in exactly this shape:
 {"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string",
  "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "..."}]}
 
 Rules:
-- If the photo is not a menu, return {"isMenu": false, "place": "", "dishes": []}.
+- If the photos do not show a menu, return {"isMenu": false, "place": "", "dishes": []}.
 - Include every dish and drink you can read. Keep names as printed, in the menu's language. Do not invent dishes.
 - "section" is one of: ${SECTIONS.join(", ")}.
 - "price" is the price as printed, with its currency symbol, or an empty string.
@@ -59,14 +59,16 @@ Deno.serve(async (req) => {
   const model = Deno.env.get("ANTHROPIC_MODEL");
   if (!apiKey || !model) return json({ error: "server not configured" }, 500);
 
-  let image: unknown;
+  let body: { images?: unknown; image?: unknown };
   try {
-    ({ image } = await req.json());
+    body = await req.json();
   } catch {
     return json({ error: "bad request" }, 400);
   }
-  // About 6 MB of base64 at most: plenty for a phone photo at the quality the app sends.
-  if (typeof image !== "string" || image.length < 1000 || image.length > 8_000_000) return json({ error: "bad image" }, 400);
+  // One photo per page, six at most. About 6 MB of base64 each is plenty for a phone photo.
+  const images = Array.isArray(body.images) ? body.images : body.image ? [body.image] : [];
+  const valid = images.length > 0 && images.length <= 6 && images.every((i) => typeof i === "string" && i.length > 1000 && i.length < 8_000_000);
+  if (!valid) return json({ error: "bad image" }, 400);
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
         {
           role: "user",
           content: [
-            { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
+            ...(images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } })),
             { type: "text", text: PROMPT },
           ],
         },

@@ -3,9 +3,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import { Body, Caps, Fine, H1, Pill, Screen, Stack, Strong, TopBar } from '../../components/ui';
+import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { BAR_SPACE, pending, scanBus } from '../../nav';
+import { BAR_SPACE, MAX_PAGES, pending, scanBus } from '../../nav';
 import { canPick, knownPlaces, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -23,13 +23,20 @@ export default function Scan() {
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
   const busy = useRef(false);
+  // One photo per page of the menu. Nothing is read until the person says so.
+  const [pages, setPages] = useState<string[]>([]);
   const places = knownPlaces(visits, menus);
 
-  const read = useCallback((base64: string | null | undefined) => {
-    if (!base64) return;
-    pending.image = base64;
-    router.push({ pathname: '/reading', params: { mode: 'scan' } });
+  const addPage = useCallback((base64: string | null | undefined) => {
+    if (base64) setPages((p) => (p.length >= MAX_PAGES ? p : [...p, base64]));
   }, []);
+
+  const readPages = () => {
+    if (pages.length === 0) return;
+    pending.images = pages;
+    setPages([]);
+    router.push({ pathname: '/reading', params: { mode: 'scan' } });
+  };
 
   const capture = useCallback(async () => {
     if (busy.current) return;
@@ -42,21 +49,27 @@ export default function Scan() {
     busy.current = true;
     try {
       const photo = await camera.current.takePictureAsync({ base64: true, quality: 0.5, shutterSound: false });
-      read(photo?.base64);
+      addPage(photo?.base64);
     } catch {
       // The camera was interrupted. Nothing to do; the person can tap again.
     } finally {
       busy.current = false;
     }
-  }, [permission, ready, read, requestPermission]);
+  }, [permission, ready, addPage, requestPermission]);
 
   // The lamp in the tab bar is the shutter.
   useEffect(() => scanBus.on(capture), [capture]);
 
-  const usePhoto = async () => {
+  const usePhotos = async () => {
     if (!canPick()) return router.push('/paywall');
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], base64: true, quality: 0.5 });
-    if (!result.canceled) read(result.assets[0]?.base64);
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      base64: true,
+      quality: 0.5,
+      allowsMultipleSelection: true,
+      selectionLimit: MAX_PAGES - pages.length,
+    });
+    if (!result.canceled) result.assets.forEach((a) => addPage(a.base64));
   };
 
   const again = (menuId: string) => {
@@ -89,9 +102,20 @@ export default function Scan() {
         )}
       </View>
 
-      <View style={{ alignItems: 'center' }}>
-        <Pill label={copy.home.pickPhoto} onPress={usePhoto} />
-      </View>
+      {pages.length > 0 ? (
+        <Stack center>
+          <Cta label={`${copy.home.readIt} \u00b7 ${copy.home.pages(pages.length)}`} onPress={readPages} />
+          <Fine center>{pages.length >= MAX_PAGES ? copy.home.pagesFull : copy.home.morePages}</Fine>
+          <Row>
+            {pages.length < MAX_PAGES ? <Pill label={copy.home.pickPhoto} onPress={usePhotos} /> : null}
+            <Pill label={copy.home.startOver} onPress={() => setPages([])} />
+          </Row>
+        </Stack>
+      ) : (
+        <View style={{ alignItems: 'center' }}>
+          <Pill label={copy.home.pickPhoto} onPress={usePhotos} />
+        </View>
+      )}
 
       {places.length > 0 ? (
         <View>

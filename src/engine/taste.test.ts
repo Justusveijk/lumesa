@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { cafeLinde } from '../data/demoMenus';
 import { lineFor, pairingLine, tasteTitle, warningWords } from './lines';
 import { SWIPE_DISHES } from './seed';
-import { allowed, emptyProfile, lampLevel, learn, pick, score, verdict, warningsFor } from './taste';
+import { allowed, emptyProfile, lampLevel, learn, pick, score, setAvoid, verdict, warningsFor } from './taste';
 import { FEATURES, type Feature, type TasteProfile } from './types';
 
 const swipe = (answers: Record<string, boolean>): TasteProfile => {
@@ -113,4 +113,21 @@ test('titles and lamp level follow the profile', () => {
 test('picks are stable for the same inputs', () => {
   const p = swipe({ Burrata: true, Carbonara: true });
   assert.deepEqual(pick(p, cafeLinde).map((x) => x.dish.id), pick(p, cafeLinde).map((x) => x.dish.id));
+});
+
+test('a flat no to oysters keeps oysters out of every pick', () => {
+  // A profile that would be handed oysters on taste alone.
+  let p = swipe({ Oysters: true, 'Tuna tartare': true, 'Grilled sea bass': true, 'Truffle fries': false, 'Smash burger': false, 'Sticky ribs': false });
+  assert.ok(pick(p, cafeLinde).some((x) => x.dish.id === 'oysters'), 'oysters should be a pick before the no');
+  p = setAvoid(p, 'oyster', true);
+  assert.ok(!pick(p, cafeLinde).some((x) => x.dish.id === 'oysters'));
+  // Changing your mind lifts it again.
+  assert.deepEqual(setAvoid(p, 'oyster', false).avoid, []);
+});
+
+test('the wildcard is still something they would probably like', () => {
+  const p = swipe({ 'Lamb shoulder': true, 'Sticky ribs': true, 'Smash burger': true, Carbonara: true, Oysters: false, 'Tuna tartare': false });
+  const picks = pick(p, cafeLinde);
+  const likelyLeft = cafeLinde.dishes.filter((d) => ['starter', 'main'].includes(d.section) && score(p, d.features) >= 0.5).length;
+  if (likelyLeft >= 3) assert.ok(picks[2].score >= 0.5, `${picks[2].dish.name} ${picks[2].score}`);
 });

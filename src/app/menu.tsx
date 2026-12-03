@@ -1,11 +1,19 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Caps, Chip, Divider, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { allowed } from '../engine/taste';
 import type { Dish, Section } from '../engine/types';
 import { useStore } from '../state/store';
+import { fonts } from '../theme';
+
+/** N°1 is the full wine, N°2 and N°3 step lighter. The last is light enough to need dark ink. */
+const SHADES = [
+  { bg: '#9E2B3C', ink: '#FFFFFF' },
+  { bg: '#B8475A', ink: '#FFFFFF' },
+  { bg: '#D98895', ink: '#1C1113' },
+];
 
 type Filter = keyof typeof copy.menu.filters;
 const FILTERS: Filter[] = ['all', 'veggie', 'light', 'spicy'];
@@ -25,7 +33,7 @@ export default function WholeMenu() {
   }, [session]);
   if (!session) return null;
 
-  const rank = new Map(session.picks.map((p, i) => [p.dish.id, `N°${i + 1}`]));
+  const rank = new Map(session.picks.map((p, i) => [p.dish.id, i]));
   const shown = session.menu.dishes.filter((d) => matches(d, filter));
 
   return (
@@ -44,15 +52,30 @@ export default function WholeMenu() {
         return (
           <Stack key={section} gap={0}>
             <Caps style={{ paddingBottom: 8 }}>{SECTION_NAME[section]}</Caps>
-            {dishes.map((d) => (
-              <View key={d.id}>
-                <Divider />
-                <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-                  <Strong style={{ flex: 1 }}>{rank.has(d.id) ? `${rank.get(d.id)} · ${d.name}` : d.name}</Strong>
-                  {d.price ? <Strong>{d.price}</Strong> : null}
-                </Row>
-              </View>
-            ))}
+            {dishes.map((d) => {
+              const n = rank.get(d.id);
+              const shade = n === undefined ? undefined : SHADES[Math.min(n, SHADES.length - 1)];
+              if (!shade || n === undefined) {
+                return (
+                  <View key={d.id}>
+                    <Divider />
+                    <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
+                      <Strong style={{ flex: 1 }}>{d.name}</Strong>
+                      {d.price ? <Strong>{d.price}</Strong> : null}
+                    </Row>
+                  </View>
+                );
+              }
+              return (
+                <View key={d.id} style={[styles.pick, { backgroundColor: shade.bg }]} accessible accessibilityLabel={`${copy.menu.pickLabel(n + 1)}: ${d.name}${d.price ? `, ${d.price}` : ''}`}>
+                  <View style={[styles.badge, { backgroundColor: shade.ink }]}>
+                    <Text allowFontScaling={false} style={[styles.badgeText, { color: shade.bg }]}>{n + 1}</Text>
+                  </View>
+                  <Strong style={{ flex: 1, color: shade.ink }}>{d.name}</Strong>
+                  {d.price ? <Strong style={{ color: shade.ink }}>{d.price}</Strong> : null}
+                </View>
+              );
+            })}
           </Stack>
         );
       })}
@@ -60,3 +83,9 @@ export default function WholeMenu() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 12, borderRadius: 16, marginVertical: 4 },
+  badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 16 },
+});

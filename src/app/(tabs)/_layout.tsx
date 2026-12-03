@@ -124,5 +124,5 @@ const styles = StyleSheet.create({
   },
   light: { position: 'absolute', top: 12, height: 44, borderRadius: 22, backgroundColor: WINE },
   tab: { height: 44, minWidth: 54, paddingHorizontal: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
+  label: { fontFamily: fonts.label, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
 });

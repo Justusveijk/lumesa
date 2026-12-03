@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { emptyProfile, learn, pick, verdict } from '../engine/taste';
+import { emptyProfile, learn, pick, setAvoid, verdict } from '../engine/taste';
 import type { Dish, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config } from '../services/config';
@@ -117,8 +117,9 @@ export function setBeta(beta: boolean) {
 
 // ---------- taste ----------
 
-export function recordSwipe(features: Feature[], liked: boolean) {
-  set({ profile: learn(state.profile, features, liked) });
+export function recordSwipe(features: Feature[], liked: boolean, key?: string) {
+  const profile = learn(state.profile, features, liked);
+  set({ profile: key ? setAvoid(profile, key, !liked) : profile });
 }
 
 export function resetTaste() {

@@ -24,6 +24,7 @@ export default function Reveal() {
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
   const [page, setPage] = useState(0);
+  const nudge = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!session) {
@@ -38,6 +39,14 @@ export default function Reveal() {
         steps.map((v) => Animated.timing(v, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: true })),
       ),
     ]).start();
+    const bob = Animated.loop(
+      Animated.sequence([
+        Animated.timing(nudge, { toValue: 1, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(nudge, { toValue: 0, duration: 800, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    bob.start();
+    return () => bob.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -117,15 +126,30 @@ export default function Reveal() {
                           </Row>
                         ) : null}
                       </Animated.View>
+                      {i === 0 && picks.length > 1 ? (
+                        <Animated.View
+                          pointerEvents="none"
+                          style={[styles.nudge, { opacity: steps[4], transform: [{ translateY: nudge.interpolate({ inputRange: [0, 1], outputRange: [0, 8] }) }] }]}
+                        >
+                          <Text allowFontScaling={false} style={styles.hint}>{copy.reveal.scrollHint}</Text>
+                          <Text allowFontScaling={false} style={styles.arrow}>↓</Text>
+                        </Animated.View>
+                      ) : null}
                     </View>
                   );
                 })}
               </ScrollView>
             ) : null}
+            {picks.length > 1 ? (
+              <View pointerEvents="none" style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                {picks.map((p, i) => (
+                  <View key={p.dish.id} style={[styles.dot, i === page && styles.dotOn]} />
+                ))}
+              </View>
+            ) : null}
           </View>
 
           <Animated.View style={[styles.pad, { gap: 12, alignItems: 'center', paddingBottom: 8 }, rise(steps[4])]}>
-            {picks.length > 1 && page === 0 ? <Text style={styles.hint}>{`${copy.reveal.scrollHint}  ↓`}</Text> : null}
             {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={share} /> : null}
             <Pill label={copy.reveal.menu} onPress={() => router.push('/menu')} />
             <Fine center>{copy.reveal.allergens}</Fine>
@@ -140,6 +164,11 @@ const styles = StyleSheet.create({
   flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },
   pad: { paddingHorizontal: 24, paddingTop: 12 },
   page: { paddingHorizontal: 24, justifyContent: 'center', gap: 18 },
-  dish: { fontSize: 42, lineHeight: 44 },
+  dish: { fontSize: 44, lineHeight: 46 },
   hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  arrow: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 22 },
+  nudge: { position: 'absolute', left: 0, right: 0, bottom: 6, alignItems: 'center', gap: 2 },
+  dots: { position: 'absolute', right: 10, top: 0, bottom: 0, justifyContent: 'center', gap: 8 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.4)' },
+  dotOn: { height: 22, backgroundColor: '#FFFFFF' },
 });

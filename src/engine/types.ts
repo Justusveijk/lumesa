@@ -58,6 +58,8 @@ export type TasteProfile = {
   signals: number;
   rules: Rule[];
   note: string;
+  /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
+  avoid?: string[];
 };
 
 export type PickRole = 'best' | 'different' | 'wildcard';

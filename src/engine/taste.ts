@@ -91,6 +91,20 @@ export function reasons(profile: TasteProfile, dish: Dish): Feature[] {
 
 const FOOD: Dish['section'][] = ['starter', 'main'];
 
+/** Remember, or forget, a flat no to a named dish. */
+export function setAvoid(profile: TasteProfile, key: string, avoid: boolean): TasteProfile {
+  const word = key.trim().toLowerCase();
+  if (!word) return profile;
+  const rest = (profile.avoid ?? []).filter((k) => k !== word);
+  return { ...profile, avoid: avoid ? [...rest, word] : rest };
+}
+
+/** True when the person said a flat no to this kind of dish. */
+export function avoided(dish: Dish, profile: TasteProfile): boolean {
+  const name = dish.name.toLowerCase();
+  return (profile.avoid ?? []).some((k) => name.includes(k));
+}
+
 /**
  * Three picks with roles:
  *   best      = the highest score
@@ -98,8 +112,9 @@ const FOOD: Dish['section'][] = ['starter', 'main'];
  *   wildcard  = a dish the person would probably like that sits outside their usual pattern
  */
 export function pick(profile: TasteProfile, menu: Menu): Pick[] {
-  let pool = menu.dishes.filter((d) => FOOD.includes(d.section) && allowed(d, profile.rules));
-  if (pool.length === 0) pool = menu.dishes.filter((d) => d.section !== 'drink' && allowed(d, profile.rules));
+  const fits = (d: Dish) => allowed(d, profile.rules) && !avoided(d, profile);
+  let pool = menu.dishes.filter((d) => FOOD.includes(d.section) && fits(d));
+  if (pool.length === 0) pool = menu.dishes.filter((d) => d.section !== 'drink' && fits(d));
   if (pool.length === 0) return [];
 
   // Mains first when scores are close: people ask "what should I get", not "which starter".
@@ -126,9 +141,10 @@ export function pick(profile: TasteProfile, menu: Menu): Pick[] {
   rest = rest.filter((e) => e !== different);
   if (rest.length === 0) return out;
 
+  // A wildcard is a stretch, not a dare: it still has to be something they'd probably like.
+  const likely = rest.filter((e) => e.score >= 0.5);
   const floor = Math.min(0.35, rest[0].score);
-  const wildcard = rest
-    .filter((e) => e.score >= floor)
+  const wildcard = (likely.length > 0 ? likely : rest.filter((e) => e.score >= floor))
     .map((e) => {
       const novelty =
         1 - (similarity(e.dish.features, best.dish.features) + similarity(e.dish.features, different.dish.features)) / 2;

@@ -120,7 +120,7 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
       <View style={[styles.core, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.line }]} />
     ) : tone === 'off' ? (
       <View style={[styles.core, { width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: theme.text }]}>
-        {label ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4} style={[styles.label, { maxWidth: size * 0.8 }, { color: theme.text, fontSize: labelSize ?? size * 0.36 }]}>{label}</Animated.Text> : null}
+        {label ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4} style={[styles.label, labelFont(label), { maxWidth: size * 0.8 }, { color: theme.text, fontSize: labelSize ?? size * 0.36 }]}>{label}</Animated.Text> : null}
         {sublabel ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.sub, { maxWidth: size * 0.8 }, { color: theme.text }]}>{sublabel}</Animated.Text> : null}
       </View>
     ) : (
@@ -139,7 +139,7 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
             { width: size, height: size, borderRadius: size / 2, backgroundColor: fill, opacity: dim, transform: [{ translateX: shiftX }, { translateY: shiftY }, { scale }] },
           ]}
         >
-          {label ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4} style={[styles.label, { maxWidth: size * 0.8 }, { color: ink, fontSize: labelSize ?? size * 0.32 }]}>{label}</Animated.Text> : null}
+          {label ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.4} style={[styles.label, labelFont(label), { maxWidth: size * 0.8 }, { color: ink, fontSize: labelSize ?? size * 0.32 }]}>{label}</Animated.Text> : null}
           {sublabel ? <Animated.Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={[styles.sub, { maxWidth: size * 0.8 }, { color: ink }]}>{sublabel}</Animated.Text> : null}
         </Animated.View>
       </>
@@ -159,6 +159,9 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
     </View>
   );
 }
+
+/** Words (MESA, Yes, No) are set in the label face; numbers and N°1 in the display face. */
+const labelFont = (label: string) => ({ fontFamily: /^[A-Za-z]{2,}/.test(label) ? fonts.label : fonts.display });
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },

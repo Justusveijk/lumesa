@@ -124,7 +124,7 @@ export const copy = {
 
   reveal: {
     close: 'Close',
-    scrollHint: 'Scroll down for N°2 and N°3',
+    scrollHint: 'Swipe up for N°2 and N°3',
     share: 'Show the table',
     menu: 'Whole menu',
     chooseThis: 'I’m having this one',
@@ -141,7 +141,8 @@ export const copy = {
   menu: {
     back: 'Back to my picks',
     title: 'The whole menu.',
-    note: 'Lines marked N° are my picks for you. Filters go by what the menu says, so check with your waiter.',
+    note: 'The red lines are my picks for you, darkest first. Filters go by what the menu says, so check with your waiter.',
+    pickLabel: (n: number) => `My number ${n} pick`,
     filters: { all: 'All', veggie: 'Veggie', light: 'Light', spicy: 'Spicy' },
     empty: 'Nothing on this menu matches that filter.',
   },

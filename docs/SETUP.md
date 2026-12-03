@@ -36,7 +36,9 @@ Needs: Apple Developer account, a Google Cloud OAuth client, Supabase Auth.
 
 Needs: App Store Connect products and a RevenueCat account.
 
-- Create three products: yearly (€24.99), monthly (€3.99) and a consumable pack of 3 picks (€3.99).
+- Create three products: MESA+ yearly (€34.99), MESA+ monthly (€4.99) and a consumable pack of 3 picks (€3.99).
+- Give both subscriptions a 7-day free introductory offer. The app says "First 7 days free", so the store must match (`trialDays` in `src/services/config.ts`).
+- Everyone gets 2 free picks each calendar month (`freePicksPerMonth`).
 - Replace `notConnected` in `src/services/purchases.ts` with a version that calls `react-native-purchases`.
   `products()` should return the store's localised prices; the paywall already shows them.
 - Guests can't buy: the paywall sends them to log in first. That's already built.

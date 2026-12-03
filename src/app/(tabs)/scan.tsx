@@ -7,7 +7,7 @@ import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, pending, scanBus } from '../../nav';
-import { canPick, knownPlaces, useStore } from '../../state/store';
+import { canPick, knownPlaces, picksAvailable, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
 const ASK_AFTER = 20 * 60 * 1000;
@@ -84,7 +84,7 @@ export default function Scan() {
     router.push({ pathname: '/reading', params: { mode: 'known', menuId } });
   };
 
-  const picksLabel = plan.sub ? copy.home.unlimited : copy.home.freePicks(plan.picksLeft);
+  const picksLabel = plan.sub ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>

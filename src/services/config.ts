@@ -12,10 +12,13 @@ export const config = {
   termsUrl: env.EXPO_PUBLIC_TERMS_URL ?? '',
   privacyUrl: env.EXPO_PUBLIC_PRIVACY_URL ?? '',
   contactEmail: env.EXPO_PUBLIC_CONTACT_EMAIL ?? '',
-  freePicks: 3,
+  /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
+  freePicksPerMonth: 2,
   packPicks: 3,
+  /** Days of MESA+ before the first charge. Must match the introductory offer set in the store. */
+  trialDays: 7,
   /** Shown until the store returns real, localised prices. */
-  prices: { year: '€24.99', yearPerMonth: '€2.08', month: '€3.99', pack: '€3.99', student: '€14.99' },
+  prices: { year: '€34.99', yearPerMonth: '€2.92', month: '€4.99', pack: '€3.99', student: '€14.99' },
   /** Most people a table can hold once Friends ships. */
   maxTableSize: 12,
 } as const;

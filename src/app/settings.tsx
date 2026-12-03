@@ -8,7 +8,7 @@ import { auth, providerName } from '../services/auth';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -95,7 +95,7 @@ export default function Settings() {
 
       <Stack>
         <Caps>{c.plan}</Caps>
-        <Body>{plan.sub ? c.planSub : plan.picksLeft > 0 ? c.planPack(plan.picksLeft) : c.planNone}</Body>
+        <Body>{plan.sub ? c.planSub : picksAvailable(plan) > 0 ? c.planPack(picksAvailable(plan)) : c.planNone}</Body>
         <Row wrap>
           <Pill label={c.manage} onPress={() => router.push('/paywall')} />
           <Pill label={c.restore} onPress={restore} />

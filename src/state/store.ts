@@ -13,15 +13,39 @@ export type Visit = {
   place: string;
   date: string;
   /** The three dishes MESA picked, in order. */
-  picks: { dish: Dish; role: Pick['role'] }[];
+  picks: { dish: Dish; role: Pick['role']; pairing?: { name: string; kind: DrinkKind } }[];
   /** Which pick the person says they ordered. Defaults to N°1. */
   chosen: number;
   verdict?: 'right' | 'wrong';
   reason?: string;
+  /** Whether they ordered the drink MESA suggested. Only asked when there was one. */
+  tookDrink?: boolean;
   firstScan: boolean;
 };
 
-export type Plan = { sub: boolean; picksLeft: number };
+export type Plan = {
+  sub: boolean;
+  /** Picks that were bought. They never expire. */
+  picksLeft: number;
+  /** Free picks left in `freeMonth`. */
+  freeLeft: number;
+  /** The month the free picks belong to, as '2026-12'. */
+  freeMonth: string;
+};
+
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+
+/** The plan as it stands today: a new month brings the free picks back. */
+export function currentPlan(plan: Plan): Plan {
+  if (plan.freeMonth === thisMonth() && typeof plan.freeLeft === 'number') return plan;
+  return { ...plan, freeLeft: config.freePicksPerMonth, freeMonth: thisMonth() };
+}
+
+/** Free and bought picks together. */
+export const picksAvailable = (plan: Plan) => {
+  const p = currentPlan(plan);
+  return p.freeLeft + p.picksLeft;
+};
 
 export type Appearance = 'auto' | 'day' | 'night';
 
@@ -57,7 +81,7 @@ const fresh = (): Saved => ({
   profile: emptyProfile(),
   account: null,
   person: { name: '', handle: '' },
-  plan: { sub: false, picksLeft: config.freePicks },
+  plan: { sub: false, picksLeft: 0, freeLeft: config.freePicksPerMonth, freeMonth: thisMonth() },
   visits: [],
   menus: {},
 });
@@ -97,6 +121,9 @@ export async function hydrate() {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
       state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: { ...defaultFlags, ...saved.features } };
+      // Before monthly free picks, `picksLeft` held the free ones. Those don't become bought picks.
+      const old = saved.plan as Partial<Plan> | undefined;
+      state.plan = currentPlan({ sub: !!old?.sub, picksLeft: old?.freeMonth ? (old.picksLeft ?? 0) : 0, freeLeft: old?.freeLeft as number, freeMonth: old?.freeMonth ?? '' });
     }
   } catch {
     // A corrupt save shouldn't lock anyone out: start fresh.
@@ -140,7 +167,14 @@ export function finishOnboarding() {
 
 // ---------- picks ----------
 
-export const canPick = (plan: Plan = state.plan) => plan.sub || plan.picksLeft > 0;
+export const canPick = (plan: Plan = state.plan) => plan.sub || picksAvailable(plan) > 0;
+
+/** Uses a free pick first, then a bought one. Subscribers spend nothing. */
+function spend(plan: Plan): Plan {
+  const p = currentPlan(plan);
+  if (p.sub) return p;
+  return p.freeLeft > 0 ? { ...p, freeLeft: p.freeLeft - 1 } : { ...p, picksLeft: Math.max(0, p.picksLeft - 1) };
+}
 
 /**
  * Turns a menu into this visit's picks and spends one pick.
@@ -160,14 +194,18 @@ export function startVisit(menu: Menu): boolean {
     menuId: menu.id,
     place: menu.place,
     date: new Date().toISOString(),
-    picks: picks.map((p) => ({ dish: p.dish, role: p.role })),
+    picks: picks.map((p) => ({
+      dish: p.dish,
+      role: p.role,
+      pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind } : undefined,
+    })),
     chosen: 0,
     firstScan: menu.firstScan === true && !state.menus[menu.id],
   };
   set({
     menus,
     visits: [visit, ...state.visits].slice(0, 200),
-    plan: state.plan.sub ? state.plan : { ...state.plan, picksLeft: state.plan.picksLeft - 1 },
+    plan: spend(state.plan),
     session: { menu, picks, visitId: visit.id },
   });
   return true;
@@ -194,13 +232,16 @@ export function chooseDish(visitId: string, index: number) {
   set({ visits: state.visits.map((v) => (v.id === visitId ? { ...v, chosen: index } : v)) });
 }
 
-export function giveVerdict(visitId: string, right: boolean, reason?: string) {
+export function giveVerdict(visitId: string, right: boolean, reason?: string, tookDrink?: boolean) {
   const visit = state.visits.find((v) => v.id === visitId);
   if (!visit) return;
-  const dish = visit.picks[visit.chosen]?.dish ?? visit.picks[0]?.dish;
+  const chosen = visit.picks[visit.chosen] ?? visit.picks[0];
+  let profile = chosen ? verdict(state.profile, chosen.dish, right, reason) : state.profile;
+  // Ordering the drink is a yes to that kind. Skipping it says nothing: maybe they just weren't drinking.
+  if (tookDrink && chosen?.pairing && profile.drinks?.[chosen.pairing.kind] === undefined) profile = withDrink(profile, chosen.pairing.kind, true);
   set({
-    profile: dish ? verdict(state.profile, dish, right, reason) : state.profile,
-    visits: state.visits.map((v) => (v.id === visitId ? { ...v, verdict: right ? 'right' : 'wrong', reason } : v)),
+    profile,
+    visits: state.visits.map((v) => (v.id === visitId ? { ...v, verdict: right ? 'right' : 'wrong', reason, tookDrink } : v)),
   });
 }
 
@@ -230,9 +271,9 @@ export function forgetTaste() {
   set({ profile: emptyProfile(), visits: [], menus: {}, session: null, onboarded: false });
 }
 
-/** After the account is deleted on the server: wipe this phone too. Free picks are not handed out again. */
+/** After the account is deleted on the server: wipe this phone too. This month's free picks are not handed out again. */
 export function wipeAfterDelete() {
-  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { sub: false, picksLeft: Math.min(state.plan.picksLeft, config.freePicks) }, session: null });
+  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { ...currentPlan(state.plan), sub: false }, session: null });
 }
 
 // ---------- derived ----------
@@ -245,6 +286,8 @@ export function stats(visits: Visit[]) {
     wildcards: visits.filter((v) => v.picks[v.chosen]?.role === 'wildcard').length,
     right: judged.filter((v) => v.verdict === 'right').length,
     judged: judged.length,
+    drinksAsked: visits.filter((v) => v.tookDrink !== undefined).length,
+    drinksTaken: visits.filter((v) => v.tookDrink === true).length,
   };
 }
 

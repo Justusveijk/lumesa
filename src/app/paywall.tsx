@@ -6,7 +6,7 @@ import { Body, Cta, Fine, H1, Option, Pill, Row, Screen, Stack, TopBar } from '.
 import { copy } from '../copy/en';
 import { config } from '../services/config';
 import { PurchaseCancelled, purchases, type Product, type ProductId } from '../services/purchases';
-import { applyGrant, useStore } from '../state/store';
+import { applyGrant, picksAvailable, useStore } from '../state/store';
 
 /** The lamp has gone dark. Choosing a plan relights it. */
 export default function Paywall() {
@@ -57,7 +57,9 @@ export default function Paywall() {
   };
 
   const open = (url: string) => (url ? Linking.openURL(url).catch(() => {}) : setMessage(copy.settings.linkSoon));
-  const out = !plan.sub && plan.picksLeft === 0;
+  const left = picksAvailable(plan);
+  const out = !plan.sub && left === 0;
+  const trial = c.trial(config.trialDays);
 
   return (
     <Screen scroll>
@@ -66,14 +68,14 @@ export default function Paywall() {
         {choice ? (
           <Lamp key={choice} size={110} mood="pop" label={choice === 'pack' ? String(config.packPicks) : '∞'} labelSize={44} sublabel={choice === 'pack' ? c.lampPack : c.lampSub} />
         ) : (
-          <Lamp size={110} tone="off" mood="still" label={String(plan.sub ? '∞' : plan.picksLeft)} labelSize={40} sublabel={c.left} />
+          <Lamp size={110} tone="off" mood="still" label={String(plan.sub ? '∞' : left)} labelSize={40} sublabel={c.left} />
         )}
         <H1>{out ? c.title : copy.settings.plan}</H1>
-        <Body>{c.sub}</Body>
+        <Body>{out ? c.sub : c.subHasPicks}</Body>
       </Stack>
       <Stack gap={10}>
-        <Option label={c.year} note={c.yearPerMonth(perMonth)} price={price('year')} on={choice === 'year'} onPress={() => setChoice('year')} />
-        <Option label={c.month} price={price('month')} on={choice === 'month'} onPress={() => setChoice('month')} />
+        <Option label={c.year} note={`${c.yearPerMonth(perMonth)} · ${trial}`} price={price('year')} on={choice === 'year'} onPress={() => setChoice('year')} />
+        <Option label={c.month} note={trial} price={price('month')} on={choice === 'month'} onPress={() => setChoice('month')} />
         <Option label={c.pack} price={price('pack')} on={choice === 'pack'} onPress={() => setChoice('pack')} />
       </Stack>
       <Stack center>
@@ -87,7 +89,7 @@ export default function Paywall() {
           <Pill label={c.terms} onPress={() => open(config.termsUrl)} />
           <Pill label={c.privacy} onPress={() => open(config.privacyUrl)} />
         </Row>
-        <Fine center>{c.legal}</Fine>
+        <Fine center>{c.legal(config.trialDays)}</Fine>
       </Stack>
     </Screen>
   );

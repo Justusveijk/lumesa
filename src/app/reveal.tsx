@@ -24,6 +24,8 @@ export default function Reveal() {
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
   const [page, setPage] = useState(0);
+  // Which pick's drink is being explained.
+  const [explained, setExplained] = useState<string | null>(null);
   const nudge = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -115,6 +117,15 @@ export default function Reveal() {
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
                         {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
+                        {p.pairing?.note ? (
+                          explained === p.dish.id ? (
+                            <Fine style={{ fontSize: 14, lineHeight: 20 }}>{p.pairing.note}</Fine>
+                          ) : (
+                            <Row>
+                              <Pill label={copy.reveal.whatIsIt(p.pairing.name)} onPress={() => setExplained(p.dish.id)} />
+                            </Row>
+                          )
+                        ) : null}
                         {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
                         {i > 0 && visitId ? (
                           <Row>

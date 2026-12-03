@@ -82,7 +82,7 @@ export default function Paywall() {
         <Cta label={!choice ? c.choose : account ? c.cta : c.guestCta} disabled={!choice || busy} onPress={buy} />
         {message ? <Fine center>{message}</Fine> : null}
         <Row wrap style={{ justifyContent: 'center' }}>
-          <Pill label={c.student(config.prices.student)} onPress={() => setMessage(c.studentSoon)} />
+          <Pill label={c.student(config.prices.student, config.prices.studentPerMonth)} onPress={() => setMessage(c.studentSoon)} />
           <Pill label={c.restore} onPress={restore} />
         </Row>
         <Row>

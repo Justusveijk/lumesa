@@ -36,6 +36,8 @@ export type Dish = {
   mayContain?: Contains[];
   /** Only for drinks. */
   drinkKind?: DrinkKind;
+  /** Only for drinks whose name doesn't explain itself: one plain sentence on what it is. */
+  note?: string;
 };
 
 export type Menu = {

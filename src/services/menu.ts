@@ -47,6 +47,7 @@ export function cleanMenu(raw: unknown): Menu {
       mayContain: only<Contains>(d.mayContain, CONTAINS),
     };
     if (section === 'drink' && KINDS.includes(d.drinkKind as (typeof KINDS)[number])) dish.drinkKind = d.drinkKind as Dish['drinkKind'];
+    if (section === 'drink' && typeof d.note === 'string' && d.note.trim()) dish.note = d.note.trim().slice(0, 140);
     dishes.push(dish);
   });
   if (dishes.filter((d) => d.section !== 'drink').length === 0) throw new MenuError('not-a-menu');

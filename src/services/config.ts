@@ -18,7 +18,7 @@ export const config = {
   /** Days of MESA+ before the first charge. Must match the introductory offer set in the store. */
   trialDays: 7,
   /** Shown until the store returns real, localised prices. */
-  prices: { year: '€34.99', yearPerMonth: '€2.92', month: '€4.99', pack: '€3.99', student: '€14.99' },
+  prices: { year: '€34.99', yearPerMonth: '€2.92', month: '€4.99', pack: '€3.99', student: '€17.99', studentPerMonth: '€1.50' },
   /** Most people a table can hold once Friends ships. */
   maxTableSize: 12,
 } as const;

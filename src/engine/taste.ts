@@ -1,4 +1,4 @@
-import type { Contains, Dish, DrinkKind, Feature, Menu, Pick, Rule, TasteProfile, Weights } from './types';
+import { DRINK_STYLES, STYLE_NAMES, type Contains, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
 
@@ -103,12 +103,18 @@ export function toPick(profile: TasteProfile, menu: Menu, dish: Dish, role: Pick
   };
 }
 
-/** Say yes or no to a kind of drink, or pass `null` to take the answer back. */
-export function setDrink(profile: TasteProfile, kind: DrinkKind, liked: boolean | null): TasteProfile {
+/** Say yes or no to a style of drink, or pass `null` to take the answer back. */
+export function setDrink(profile: TasteProfile, style: DrinkStyle, liked: boolean | null): TasteProfile {
   const drinks = { ...(profile.drinks ?? {}) };
-  if (liked === null) delete drinks[kind];
-  else drinks[kind] = liked;
+  if (liked === null) delete drinks[style];
+  else drinks[style] = liked;
   return { ...profile, drinks };
+}
+
+/** A whole kind is out only when every one of its styles got a no. */
+export function kindRuledOut(kind: DrinkKind, likes: TasteProfile['drinks'] = {}): boolean {
+  const styles = STYLE_NAMES.filter((s) => DRINK_STYLES[s] === kind);
+  return styles.length > 0 && styles.every((s) => likes[s] === false);
 }
 
 /** Remember, or forget, a flat no to a named dish. */
@@ -194,8 +200,10 @@ export function pairingFor(dish: Dish, menu: Menu, rules: Rule[], likes: TastePr
                 ? ['white', 'rose', 'sparkling', 'soft']
                 : ['red', 'white', 'beer', 'soft'];
   for (const kind of order) {
-    if (likes[kind] === false) continue;
-    const match = drinks.find((d) => d.drinkKind === kind);
+    if (kindRuledOut(kind, likes)) continue;
+    // Within a kind: never a style they said no to, and a style they said yes to comes first.
+    const fits = drinks.filter((d) => d.drinkKind === kind && !(d.drinkStyle && likes[d.drinkStyle] === false));
+    const match = fits.find((d) => d.drinkStyle && likes[d.drinkStyle] === true) ?? fits[0];
     if (match) return match;
   }
   return undefined;

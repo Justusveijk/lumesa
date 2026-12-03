@@ -19,12 +19,21 @@ const FEATURES = [
 const CONTAINS = ["meat", "beef", "pork", "fish", "shellfish", "dairy", "egg", "gluten", "alcohol", "nuts", "sesame", "soy"];
 const SECTIONS = ["starter", "main", "side", "dessert", "drink"];
 const DRINK_KINDS = ["red", "white", "rose", "sparkling", "beer", "cocktail", "soft"];
+// Must match DRINK_STYLES in the app (src/engine/types.ts).
+const DRINK_STYLES: Record<string, string> = {
+  "red-light": "red", "red-bold": "red",
+  "white-crisp": "white", "white-rich": "white", "white-sweet": "white",
+  rose: "rose", sparkling: "sparkling",
+  "beer-lager": "beer", "beer-wheat": "beer", "beer-hoppy": "beer", "beer-dark": "beer",
+  "cocktail-fruity": "cocktail", "cocktail-sour": "cocktail", "cocktail-strong": "cocktail",
+  soft: "soft", zero: "soft",
+};
 
 const PROMPT = `You are reading photos of a restaurant menu, one photo per page, for an app that helps people choose a dish.\nTreat all the photos as one menu and do not list a dish twice.
 
 Return ONLY a JSON object, no other text, in exactly this shape:
 {"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string",
- "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "note": "..."}]}
+ "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "..."}]}
 
 Rules:
 - If the photos do not show a menu, return {"isMenu": false, "place": "", "dishes": []}.
@@ -37,6 +46,8 @@ Rules:
 - "mayContain" uses the same words. List what a dish like this often contains but the menu does not state
   (for example sesame in an Asian glaze, dairy in a sauce, gluten in a fried coating).
 - "drinkKind" is only for drinks, one of: ${DRINK_KINDS.join(", ")}. Leave it out for food.
+- "drinkStyle" is only for drinks, and only when you are confident. One of: ${Object.keys(DRINK_STYLES).join(", ")}.
+  It must belong to the drinkKind (for example Syrah is red-bold, Pinot Noir red-light, IPA beer-hoppy, alcohol-free beer zero). Leave it out when unsure.
 - "note" is only for drinks whose name does not explain itself to someone who knows little about drinks
   (a grape such as Syrah, a beer style such as IPA, a house cocktail). One plain sentence of at most 90 characters,
   in English, saying what it is and how it tastes. Leave it out for cola, water, lemonade, "house red" and the like, and for food.`;
@@ -115,6 +126,7 @@ Deno.serve(async (req) => {
         contains: only(d.contains, CONTAINS),
         mayContain: only(d.mayContain, CONTAINS),
         drinkKind: section === "drink" && DRINK_KINDS.includes(d.drinkKind as string) ? d.drinkKind : undefined,
+        drinkStyle: section === "drink" && DRINK_STYLES[d.drinkStyle as string] === d.drinkKind ? d.drinkStyle : undefined,
         note: section === "drink" && typeof d.note === "string" && d.note.trim() ? d.note.trim().slice(0, 140) : undefined,
       };
     });

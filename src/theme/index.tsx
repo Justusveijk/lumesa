@@ -19,10 +19,7 @@ export function useTheme(): Palette {
 }
 
 export const fonts = {
-  /** Dish names, headlines and N°1. */
-  display: 'Gloock_400Regular',
-  /** Small capital labels, buttons and the MESA wordmark. */
-  label: 'Syne_800ExtraBold',
+  display: 'Syne_800ExtraBold',
   body: 'Inter_400Regular',
   semi: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',

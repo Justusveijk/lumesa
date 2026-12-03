@@ -22,10 +22,10 @@ export const cafeLinde: Menu = {
     { id: 'risotto', name: 'Mushroom risotto, parmesan', section: 'main', price: '€18', features: ['plant', 'cheese', 'creamy', 'rich', 'umami', 'classic'], contains: ['dairy'], mayContain: ['alcohol'] },
     { id: 'fries', name: 'Fries, aioli', section: 'side', price: '€6', features: ['fried', 'crispy', 'salty'], contains: ['egg'] },
     { id: 'tiramisu', name: 'Tiramisu', section: 'dessert', price: '€9', features: ['sweet', 'creamy', 'rich', 'classic'], contains: ['dairy', 'egg', 'gluten', 'alcohol'] },
-    { id: 'syrah', name: 'Syrah', section: 'drink', price: '€8', features: [], contains: ['alcohol'], drinkKind: 'red', note: 'A dark, peppery red wine. Big enough for slow-cooked meat.' },
-    { id: 'vermentino', name: 'Vermentino', section: 'drink', price: '€7', features: [], contains: ['alcohol'], drinkKind: 'white', note: 'A crisp white wine with a lemony, slightly salty edge.' },
-    { id: 'lager', name: 'house lager', section: 'drink', price: '€5', features: [], contains: ['alcohol', 'gluten'], drinkKind: 'beer' },
-    { id: 'lemonade', name: 'homemade lemonade', section: 'drink', price: '€4', features: [], contains: [], drinkKind: 'soft' },
+    { id: 'syrah', name: 'Syrah', section: 'drink', price: '€8', features: [], contains: ['alcohol'], drinkKind: 'red', drinkStyle: 'red-bold', note: 'A dark, peppery red wine. Big enough for slow-cooked meat.' },
+    { id: 'vermentino', name: 'Vermentino', section: 'drink', price: '€7', features: [], contains: ['alcohol'], drinkKind: 'white', drinkStyle: 'white-crisp', note: 'A crisp white wine with a lemony, slightly salty edge.' },
+    { id: 'lager', name: 'house lager', section: 'drink', price: '€5', features: [], contains: ['alcohol', 'gluten'], drinkKind: 'beer', drinkStyle: 'beer-lager' },
+    { id: 'lemonade', name: 'homemade lemonade', section: 'drink', price: '€4', features: [], contains: [], drinkKind: 'soft', drinkStyle: 'soft' },
   ],
 };
 

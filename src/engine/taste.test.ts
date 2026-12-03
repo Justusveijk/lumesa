@@ -132,12 +132,15 @@ test('the wildcard is still something they would probably like', () => {
   if (likelyLeft >= 3) assert.ok(picks[2].score >= 0.5, `${picks[2].dish.name} ${picks[2].score}`);
 });
 
-test('a drink they said no to is never paired', () => {
+test('a drink style they said no to is never paired, and a yes comes first', () => {
   const lamb = cafeLinde.dishes.find((d) => d.features.includes('lamb'))!;
-  assert.equal(pairingFor(lamb, cafeLinde, [])?.drinkKind, 'red');
-  const noRed = setDrink(emptyProfile(), 'red', false);
-  assert.equal(pairingFor(lamb, cafeLinde, [], noRed.drinks)?.drinkKind, 'beer');
-  const nothing = setDrink(setDrink(noRed, 'beer', false), 'soft', false);
-  assert.equal(pairingFor(lamb, cafeLinde, [], nothing.drinks), undefined);
-  assert.deepEqual(setDrink(noRed, 'red', null).drinks, {});
+  assert.equal(pairingFor(lamb, cafeLinde, [])?.id, 'syrah');
+  // No to big reds: the Syrah is out, so the next sensible kind steps in.
+  const noBold = setDrink(emptyProfile(), 'red-bold', false);
+  assert.equal(pairingFor(lamb, cafeLinde, [], noBold.drinks)?.drinkKind, 'beer');
+  // A light red on the menu would still be offered: only that style got a no.
+  const withPinot = { ...cafeLinde, dishes: [...cafeLinde.dishes, { id: 'pinot', name: 'Pinot noir', section: 'drink' as const, features: [], contains: ['alcohol' as const], drinkKind: 'red' as const, drinkStyle: 'red-light' as const }] };
+  assert.equal(pairingFor(lamb, withPinot, [], noBold.drinks)?.id, 'pinot');
+  assert.equal(pairingFor(lamb, withPinot, [], setDrink(emptyProfile(), 'red-light', true).drinks)?.id, 'pinot');
+  assert.deepEqual(setDrink(noBold, 'red-bold', null).drinks, {});
 });

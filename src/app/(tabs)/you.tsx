@@ -9,7 +9,7 @@ import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
 import { providerName } from '../../services/auth';
-import type { DrinkKind } from '../../engine/types';
+import type { DrinkStyle } from '../../engine/types';
 import { resetTaste, stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -27,9 +27,10 @@ export default function You() {
   const toJudge = visits.find((v) => !v.verdict);
   const h = copy.you.statsHelp;
   const drinkNames = (liked: boolean) =>
-    (Object.entries(profile.drinks ?? {}) as [DrinkKind, boolean][])
+    (Object.entries(profile.drinks ?? {}) as [DrinkStyle, boolean][])
       .filter(([, v]) => v === liked)
-      .map(([k]) => copy.drinks.kinds[k][0].toLowerCase())
+      .map(([k]) => copy.drinks.styles[k]?.[0].toLowerCase())
+      .filter(Boolean)
       .join(', ');
   const drinkLine = copy.you.drinksSome(drinkNames(true), drinkNames(false));
 

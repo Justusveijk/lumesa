@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },
   pad: { paddingHorizontal: 24, paddingTop: 12 },
   page: { paddingHorizontal: 24, justifyContent: 'center', gap: 18 },
-  dish: { fontSize: 44, lineHeight: 46 },
+  dish: { fontSize: 42, lineHeight: 44 },
   hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
   arrow: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 22 },
   nudge: { position: 'absolute', left: 0, right: 0, bottom: 6, alignItems: 'center', gap: 2 },

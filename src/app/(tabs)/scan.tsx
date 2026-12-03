@@ -84,7 +84,8 @@ export default function Scan() {
     router.push({ pathname: '/reading', params: { mode: 'known', menuId } });
   };
 
-  const picksLabel = plan.sub ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
+  const beta = useStore((s) => s.beta);
+  const picksLabel = plan.sub || beta ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>

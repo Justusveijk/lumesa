@@ -1,5 +1,5 @@
 import { cafeLinde } from '../data/demoMenus';
-import { CONTAINS, FEATURES, type Contains, type Dish, type Feature, type Menu } from '../engine/types';
+import { CONTAINS, DRINK_STYLES, FEATURES, STYLE_NAMES, type Contains, type Dish, type DrinkStyle, type Feature, type Menu } from '../engine/types';
 import { config, demoMode } from './config';
 
 export class MenuError extends Error {
@@ -47,6 +47,7 @@ export function cleanMenu(raw: unknown): Menu {
       mayContain: only<Contains>(d.mayContain, CONTAINS),
     };
     if (section === 'drink' && KINDS.includes(d.drinkKind as (typeof KINDS)[number])) dish.drinkKind = d.drinkKind as Dish['drinkKind'];
+    if (dish.drinkKind && STYLE_NAMES.includes(d.drinkStyle as DrinkStyle) && DRINK_STYLES[d.drinkStyle as DrinkStyle] === dish.drinkKind) dish.drinkStyle = d.drinkStyle as DrinkStyle;
     if (section === 'drink' && typeof d.note === 'string' && d.note.trim()) dish.note = d.note.trim().slice(0, 140);
     dishes.push(dish);
   });

@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { emptyProfile, learn, pick, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
-import type { Dish, DrinkKind, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
+import { STYLE_NAMES } from '../engine/types';
+import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config } from '../services/config';
 import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
@@ -13,7 +14,7 @@ export type Visit = {
   place: string;
   date: string;
   /** The three dishes MESA picked, in order. */
-  picks: { dish: Dish; role: Pick['role']; pairing?: { name: string; kind: DrinkKind } }[];
+  picks: { dish: Dish; role: Pick['role']; pairing?: { name: string; kind: DrinkKind; style?: DrinkStyle } }[];
   /** Which pick the person says they ordered. Defaults to N°1. */
   chosen: number;
   verdict?: 'right' | 'wrong';
@@ -121,6 +122,8 @@ export async function hydrate() {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
       state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: { ...defaultFlags, ...saved.features } };
+      const known = new Set<string>(STYLE_NAMES);
+      state.profile.drinks = Object.fromEntries(Object.entries(state.profile.drinks ?? {}).filter(([k]) => known.has(k)));
       // Before monthly free picks, `picksLeft` held the free ones. Those don't become bought picks.
       const old = saved.plan as Partial<Plan> | undefined;
       state.plan = currentPlan({ sub: !!old?.sub, picksLeft: old?.freeMonth ? (old.picksLeft ?? 0) : 0, freeLeft: old?.freeLeft as number, freeMonth: old?.freeMonth ?? '' });
@@ -167,12 +170,15 @@ export function finishOnboarding() {
 
 // ---------- picks ----------
 
-export const canPick = (plan: Plan = state.plan) => plan.sub || picksAvailable(plan) > 0;
+/** Subscribers, and phones with a beta code (testers), have no pick limit. */
+export const hasPlus = (s: { plan: Plan; beta: boolean } = state) => s.plan.sub || s.beta;
+
+export const canPick = (plan: Plan = state.plan) => plan.sub || state.beta || picksAvailable(plan) > 0;
 
 /** Uses a free pick first, then a bought one. Subscribers spend nothing. */
 function spend(plan: Plan): Plan {
   const p = currentPlan(plan);
-  if (p.sub) return p;
+  if (p.sub || state.beta) return p;
   return p.freeLeft > 0 ? { ...p, freeLeft: p.freeLeft - 1 } : { ...p, picksLeft: Math.max(0, p.picksLeft - 1) };
 }
 
@@ -197,7 +203,7 @@ export function startVisit(menu: Menu): boolean {
     picks: picks.map((p) => ({
       dish: p.dish,
       role: p.role,
-      pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind } : undefined,
+      pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind, style: p.pairing.drinkStyle } : undefined,
     })),
     chosen: 0,
     firstScan: menu.firstScan === true && !state.menus[menu.id],
@@ -224,8 +230,8 @@ export function reopenVisit(visitId: string): boolean {
   return true;
 }
 
-export function setDrink(kind: DrinkKind, liked: boolean | null) {
-  set({ profile: withDrink(state.profile, kind, liked) });
+export function setDrink(style: DrinkStyle, liked: boolean | null) {
+  set({ profile: withDrink(state.profile, style, liked) });
 }
 
 export function chooseDish(visitId: string, index: number) {
@@ -238,7 +244,8 @@ export function giveVerdict(visitId: string, right: boolean, reason?: string, to
   const chosen = visit.picks[visit.chosen] ?? visit.picks[0];
   let profile = chosen ? verdict(state.profile, chosen.dish, right, reason) : state.profile;
   // Ordering the drink is a yes to that kind. Skipping it says nothing: maybe they just weren't drinking.
-  if (tookDrink && chosen?.pairing && profile.drinks?.[chosen.pairing.kind] === undefined) profile = withDrink(profile, chosen.pairing.kind, true);
+  const style = chosen?.pairing?.style;
+  if (tookDrink && style && profile.drinks?.[style] === undefined) profile = withDrink(profile, style, true);
   set({
     profile,
     visits: state.visits.map((v) => (v.id === visitId ? { ...v, verdict: right ? 'right' : 'wrong', reason, tookDrink } : v)),

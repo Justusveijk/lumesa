@@ -105,6 +105,6 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, marginTop: 4 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   card: { minHeight: 280, borderRadius: 28, padding: 28, justifyContent: 'flex-end', gap: 10 },
-  dish: { fontFamily: fonts.display, fontSize: 44, lineHeight: 47, letterSpacing: -0.5 },
+  dish: { fontFamily: fonts.display, fontSize: 44, lineHeight: 45, letterSpacing: -1.3 },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
 });

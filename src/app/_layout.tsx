@@ -19,9 +19,8 @@ function Screens() {
 }
 
 export default function RootLayout() {
-  // Only the five weights the design uses, so the other font files aren't shipped.
+  // Only the four weights the design uses, so the other font files aren't shipped.
   const [fontsLoaded, fontError] = useFonts({
-    Gloock_400Regular: require('@expo-google-fonts/gloock/400Regular/Gloock_400Regular.ttf'),
     Syne_800ExtraBold: require('@expo-google-fonts/syne/800ExtraBold/Syne_800ExtraBold.ttf'),
     Inter_400Regular: require('@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf'),
     Inter_600SemiBold: require('@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf'),

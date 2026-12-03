@@ -23,6 +23,28 @@ export type Rule = (typeof RULES)[number];
 export type Section = 'starter' | 'main' | 'side' | 'dessert' | 'drink';
 export type DrinkKind = 'red' | 'white' | 'rose' | 'sparkling' | 'beer' | 'cocktail' | 'soft';
 
+/** Finer than a kind: not every red wine is the same. Each style belongs to one kind. */
+export const DRINK_STYLES = {
+  'red-light': 'red',
+  'red-bold': 'red',
+  'white-crisp': 'white',
+  'white-rich': 'white',
+  'white-sweet': 'white',
+  rose: 'rose',
+  sparkling: 'sparkling',
+  'beer-lager': 'beer',
+  'beer-wheat': 'beer',
+  'beer-hoppy': 'beer',
+  'beer-dark': 'beer',
+  'cocktail-fruity': 'cocktail',
+  'cocktail-sour': 'cocktail',
+  'cocktail-strong': 'cocktail',
+  soft: 'soft',
+  zero: 'soft',
+} as const satisfies Record<string, DrinkKind>;
+export type DrinkStyle = keyof typeof DRINK_STYLES;
+export const STYLE_NAMES = Object.keys(DRINK_STYLES) as DrinkStyle[];
+
 export type Dish = {
   id: string;
   name: string;
@@ -36,6 +58,8 @@ export type Dish = {
   mayContain?: Contains[];
   /** Only for drinks. */
   drinkKind?: DrinkKind;
+  /** Only for drinks, when the menu makes it clear. Always a style of `drinkKind`. */
+  drinkStyle?: DrinkStyle;
   /** Only for drinks whose name doesn't explain itself: one plain sentence on what it is. */
   note?: string;
 };
@@ -62,8 +86,8 @@ export type TasteProfile = {
   note: string;
   /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
   avoid?: string[];
-  /** Drinks the person said yes or no to. A no is never paired. */
-  drinks?: Partial<Record<DrinkKind, boolean>>;
+  /** Drink styles the person said yes or no to. A no is never paired. */
+  drinks?: Partial<Record<DrinkStyle, boolean>>;
 };
 
 export type PickRole = 'best' | 'different' | 'wildcard';

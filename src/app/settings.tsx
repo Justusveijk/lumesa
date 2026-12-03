@@ -95,7 +95,7 @@ export default function Settings() {
 
       <Stack>
         <Caps>{c.plan}</Caps>
-        <Body>{plan.sub ? c.planSub : picksAvailable(plan) > 0 ? c.planPack(picksAvailable(plan)) : c.planNone}</Body>
+        <Body>{plan.sub || beta ? c.planSub : picksAvailable(plan) > 0 ? c.planPack(picksAvailable(plan)) : c.planNone}</Body>
         <Row wrap>
           <Pill label={c.manage} onPress={() => router.push('/paywall')} />
           <Pill label={c.restore} onPress={restore} />
@@ -116,6 +116,7 @@ export default function Settings() {
         {beta ? (
           <>
             <Body>{c.betaOn}</Body>
+            <Fine>{c.betaTester}</Fine>
             <Row>
               <Pill label={c.betaLeave} onPress={() => setBeta(false)} />
             </Row>

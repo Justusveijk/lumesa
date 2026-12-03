@@ -60,6 +60,8 @@ export type TasteProfile = {
   note: string;
   /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
   avoid?: string[];
+  /** Drinks the person said yes or no to. A no is never paired. */
+  drinks?: Partial<Record<DrinkKind, boolean>>;
 };
 
 export type PickRole = 'best' | 'different' | 'wildcard';

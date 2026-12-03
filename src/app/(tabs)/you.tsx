@@ -1,67 +1,19 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Lamp, type LampMood } from '../../components/Lamp';
-import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
+import { Feedback } from '../../components/Feedback';
+import { Lamp } from '../../components/Lamp';
+import { Body, Box, Caps, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
 import { providerName } from '../../services/auth';
-import { giveVerdict, resetTaste, stats, useStore, type Visit } from '../../state/store';
+import type { DrinkKind } from '../../engine/types';
+import { resetTaste, stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-
-function Feedback({ visit }: { visit: Visit }) {
-  const theme = useTheme();
-  const [stage, setStage] = useState<'ask' | 'why' | 'yes' | 'no'>('ask');
-  const dish = (visit.picks[visit.chosen] ?? visit.picks[0]).dish;
-  const mood: LampMood = stage === 'yes' ? 'happy' : stage === 'why' ? 'sad' : stage === 'no' ? 'pop' : 'idle';
-  const c = copy.you.feedback;
-  return (
-    <Box>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <H2 style={{ flex: 1 }}>{c.title}</H2>
-        <Lamp size={38} mood={mood} />
-      </Row>
-      <Body>{visit.place ? c.about(dish.name, visit.place) : c.aboutNoPlace(dish.name)}</Body>
-      {stage === 'ask' ? (
-        <Row>
-          <Chip label={c.no} onPress={() => setStage('why')} />
-          <Chip
-            label={c.yes}
-            on
-            onPress={() => {
-              setStage('yes');
-              // Let the lamp have its moment before the card goes away.
-              setTimeout(() => giveVerdict(visit.id, true), 1400);
-            }}
-          />
-        </Row>
-      ) : null}
-      {stage === 'why' ? (
-        <Stack gap={10}>
-          <Strong>{c.whyTitle}</Strong>
-          <Row wrap gap={8}>
-            {c.whys.map((w) => (
-              <Chip
-                key={w}
-                small
-                label={w}
-                onPress={() => {
-                  setStage('no');
-                  setTimeout(() => giveVerdict(visit.id, false, w), 1400);
-                }}
-              />
-            ))}
-          </Row>
-        </Stack>
-      ) : null}
-      {stage === 'yes' || stage === 'no' ? <H2 style={{ color: theme.link }}>{stage === 'yes' ? c.thanksYes : c.thanksNo}</H2> : null}
-    </Box>
-  );
-}
 
 export default function You() {
   const theme = useTheme();
@@ -74,6 +26,12 @@ export default function You() {
   const st = stats(visits);
   const toJudge = visits.find((v) => !v.verdict);
   const h = copy.you.statsHelp;
+  const drinkNames = (liked: boolean) =>
+    (Object.entries(profile.drinks ?? {}) as [DrinkKind, boolean][])
+      .filter(([, v]) => v === liked)
+      .map(([k]) => copy.drinks.kinds[k][0].toLowerCase())
+      .join(', ');
+  const drinkLine = copy.you.drinksSome(drinkNames(true), drinkNames(false));
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
@@ -130,6 +88,15 @@ export default function You() {
           </View>
         ))}
       </View>
+
+      <Box>
+        <Caps>{copy.you.drinksLabel}</Caps>
+        <H2>{copy.you.drinksTitle}</H2>
+        <Body style={{ fontSize: 15, lineHeight: 21 }}>{drinkLine || copy.you.drinksNone}</Body>
+        <Row>
+          <Pill label={copy.you.drinksCta} onPress={() => router.push('/drinks')} />
+        </Row>
+      </Box>
 
       <Box>
         <Caps>{copy.you.palateLabel}</Caps>

@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Caps, Chip, Divider, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { allowed } from '../engine/taste';
 import type { Dish, Section } from '../engine/types';
-import { useStore } from '../state/store';
+import { endVisit, useStore } from '../state/store';
 import { fonts } from '../theme';
 
 /** N°1 is the full wine, N°2 and N°3 step lighter. The last is light enough to need dark ink. */
@@ -28,10 +28,19 @@ export default function WholeMenu() {
   const session = useStore((s) => s.session);
   const [filter, setFilter] = useState<Filter>('all');
 
+  const leaving = useRef(false);
+
   useEffect(() => {
-    if (!session) router.replace('/scan');
+    if (!session && !leaving.current) router.replace('/scan');
   }, [session]);
   if (!session) return null;
+
+  const readOn = new Date(session.menu.scannedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+  const scanAgain = () => {
+    leaving.current = true;
+    router.dismissAll();
+    endVisit();
+  };
 
   const rank = new Map(session.picks.map((p, i) => [p.dish.id, i]));
   const shown = session.menu.dishes.filter((d) => matches(d, filter));
@@ -80,6 +89,12 @@ export default function WholeMenu() {
         );
       })}
       <Fine>{copy.menu.note}</Fine>
+      <Row wrap>
+        <Fine>{copy.menu.readOn(readOn)}</Fine>
+      </Row>
+      <Row>
+        <Pill label={copy.menu.changed} onPress={scanAgain} />
+      </Row>
     </Screen>
   );
 }

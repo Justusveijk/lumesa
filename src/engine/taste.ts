@@ -1,4 +1,4 @@
-import type { Contains, Dish, Feature, Menu, Pick, Rule, TasteProfile, Weights } from './types';
+import type { Contains, Dish, DrinkKind, Feature, Menu, Pick, Rule, TasteProfile, Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
 
@@ -91,6 +91,26 @@ export function reasons(profile: TasteProfile, dish: Dish): Feature[] {
 
 const FOOD: Dish['section'][] = ['starter', 'main'];
 
+/** Everything the reveal needs to show one dish to this person. */
+export function toPick(profile: TasteProfile, menu: Menu, dish: Dish, role: Pick['role']): Pick {
+  return {
+    dish,
+    role,
+    score: score(profile, dish.features),
+    why: reasons(profile, dish),
+    warnings: warningsFor(dish, profile.rules),
+    pairing: pairingFor(dish, menu, profile.rules, profile.drinks),
+  };
+}
+
+/** Say yes or no to a kind of drink, or pass `null` to take the answer back. */
+export function setDrink(profile: TasteProfile, kind: DrinkKind, liked: boolean | null): TasteProfile {
+  const drinks = { ...(profile.drinks ?? {}) };
+  if (liked === null) delete drinks[kind];
+  else drinks[kind] = liked;
+  return { ...profile, drinks };
+}
+
 /** Remember, or forget, a flat no to a named dish. */
 export function setAvoid(profile: TasteProfile, key: string, avoid: boolean): TasteProfile {
   const word = key.trim().toLowerCase();
@@ -122,14 +142,7 @@ export function pick(profile: TasteProfile, menu: Menu): Pick[] {
     .map((dish) => ({ dish, score: score(profile, dish.features) + (dish.section === 'main' ? 0.02 : 0) }))
     .sort((a, b) => b.score - a.score || a.dish.name.localeCompare(b.dish.name));
 
-  const make = (entry: (typeof scored)[number], role: Pick['role']): Pick => ({
-    dish: entry.dish,
-    role,
-    score: entry.score,
-    why: reasons(profile, entry.dish),
-    warnings: warningsFor(entry.dish, profile.rules),
-    pairing: pairingFor(entry.dish, menu, profile.rules),
-  });
+  const make = (entry: (typeof scored)[number], role: Pick['role']): Pick => ({ ...toPick(profile, menu, entry.dish, role), score: entry.score });
 
   const best = scored[0];
   const out: Pick[] = [make(best, 'best')];
@@ -158,8 +171,11 @@ export function pick(profile: TasteProfile, menu: Menu): Pick[] {
 
 const has = (d: Dish, ...fs: Feature[]) => fs.some((f) => d.features.includes(f));
 
-/** A simple pairing from what the menu offers. Returns nothing when there's no sensible match. */
-export function pairingFor(dish: Dish, menu: Menu, rules: Rule[]): Dish | undefined {
+/**
+ * A simple pairing from what the menu offers. Returns nothing when there's no sensible match,
+ * or when the only matches are drinks the person said no to.
+ */
+export function pairingFor(dish: Dish, menu: Menu, rules: Rule[], likes: TasteProfile['drinks'] = {}): Dish | undefined {
   const drinks = menu.dishes.filter((d) => d.section === 'drink' && d.drinkKind && allowed(d, rules));
   if (drinks.length === 0) return undefined;
   const order: NonNullable<Dish['drinkKind']>[] = has(dish, 'beef', 'lamb')
@@ -178,6 +194,7 @@ export function pairingFor(dish: Dish, menu: Menu, rules: Rule[]): Dish | undefi
                 ? ['white', 'rose', 'sparkling', 'soft']
                 : ['red', 'white', 'beer', 'soft'];
   for (const kind of order) {
+    if (likes[kind] === false) continue;
     const match = drinks.find((d) => d.drinkKind === kind);
     if (match) return match;
   }

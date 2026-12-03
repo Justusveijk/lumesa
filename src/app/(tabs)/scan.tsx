@@ -3,11 +3,15 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, pending, scanBus } from '../../nav';
 import { canPick, knownPlaces, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
+
+const ASK_AFTER = 20 * 60 * 1000;
+const STALE_AFTER = 60 * 24 * 60 * 60 * 1000;
 
 function greeting() {
   const h = new Date().getHours();
@@ -26,6 +30,9 @@ export default function Scan() {
   // One photo per page of the menu. Nothing is read until the person says so.
   const [pages, setPages] = useState<string[]>([]);
   const places = knownPlaces(visits, menus);
+  // Ask how it was once they've had time to eat, not while the plate is still on its way.
+  const toJudge = visits.find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
+  const stale = (iso: string) => Date.now() - new Date(iso).getTime() > STALE_AFTER;
 
   const addPage = useCallback((base64: string | null | undefined) => {
     if (base64) setPages((p) => (p.length >= MAX_PAGES ? p : [...p, base64]));
@@ -87,6 +94,8 @@ export default function Scan() {
         <Body center>{copy.home.sub}</Body>
       </Stack>
 
+      {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
+
       <View style={[styles.camera, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />
@@ -124,7 +133,7 @@ export default function Scan() {
             <Pressable key={menu.id} onPress={() => again(menu.id)} accessibilityRole="button" style={[styles.place, { borderTopColor: theme.line }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Strong>{menu.place}</Strong>
-                <Fine>{copy.home.lastTime(lastDish)}</Fine>
+                <Fine>{stale(menu.scannedAt) ? copy.home.stale : copy.home.lastTime(lastDish)}</Fine>
               </View>
               <Caps>{copy.home.again}</Caps>
             </Pressable>

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { cafeLinde } from '../data/demoMenus';
 import { lineFor, pairingLine, tasteTitle, warningWords } from './lines';
 import { SWIPE_DISHES } from './seed';
-import { allowed, emptyProfile, lampLevel, learn, pick, score, setAvoid, verdict, warningsFor } from './taste';
+import { allowed, emptyProfile, lampLevel, learn, pairingFor, pick, score, setAvoid, setDrink, verdict, warningsFor } from './taste';
 import { FEATURES, type Feature, type TasteProfile } from './types';
 
 const swipe = (answers: Record<string, boolean>): TasteProfile => {
@@ -130,4 +130,14 @@ test('the wildcard is still something they would probably like', () => {
   const picks = pick(p, cafeLinde);
   const likelyLeft = cafeLinde.dishes.filter((d) => ['starter', 'main'].includes(d.section) && score(p, d.features) >= 0.5).length;
   if (likelyLeft >= 3) assert.ok(picks[2].score >= 0.5, `${picks[2].dish.name} ${picks[2].score}`);
+});
+
+test('a drink they said no to is never paired', () => {
+  const lamb = cafeLinde.dishes.find((d) => d.features.includes('lamb'))!;
+  assert.equal(pairingFor(lamb, cafeLinde, [])?.drinkKind, 'red');
+  const noRed = setDrink(emptyProfile(), 'red', false);
+  assert.equal(pairingFor(lamb, cafeLinde, [], noRed.drinks)?.drinkKind, 'beer');
+  const nothing = setDrink(setDrink(noRed, 'beer', false), 'soft', false);
+  assert.equal(pairingFor(lamb, cafeLinde, [], nothing.drinks), undefined);
+  assert.deepEqual(setDrink(noRed, 'red', null).drinks, {});
 });

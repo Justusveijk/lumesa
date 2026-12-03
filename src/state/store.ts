@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { emptyProfile, learn, pick, setAvoid, verdict } from '../engine/taste';
-import type { Dish, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
+import { emptyProfile, learn, pick, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
+import type { Dish, DrinkKind, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config } from '../services/config';
 import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
@@ -123,7 +123,7 @@ export function recordSwipe(features: Feature[], liked: boolean, key?: string) {
 }
 
 export function resetTaste() {
-  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note } });
+  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note, drinks: state.profile.drinks } });
 }
 
 export function setRules(rules: Rule[]) {
@@ -175,6 +175,19 @@ export function startVisit(menu: Menu): boolean {
 
 export function endVisit() {
   set({ session: null });
+}
+
+/** Opens an earlier visit's picks again. Costs nothing: they were already paid for. */
+export function reopenVisit(visitId: string): boolean {
+  const visit = state.visits.find((v) => v.id === visitId);
+  const menu = visit ? state.menus[visit.menuId] : undefined;
+  if (!visit || !menu) return false;
+  set({ session: { menu, picks: visit.picks.map((p) => toPick(state.profile, menu, p.dish, p.role)), visitId } });
+  return true;
+}
+
+export function setDrink(kind: DrinkKind, liked: boolean | null) {
+  set({ profile: withDrink(state.profile, kind, liked) });
 }
 
 export function chooseDish(visitId: string, index: number) {

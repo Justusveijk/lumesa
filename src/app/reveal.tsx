@@ -23,6 +23,7 @@ export default function Reveal() {
   const visits = useStore((s) => s.visits);
   const toTry = useStore((s) => s.toTry);
   const toTryOn = useFeature('toTry');
+  const friendsOn = useFeature('friends');
   const flood = useRef(new Animated.Value(0)).current;
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
@@ -75,6 +76,13 @@ export default function Reveal() {
     const dish = (picks[chosen] ?? picks[0])?.dish.name;
     if (!dish) return;
     Share.share({ message: menu.place ? copy.reveal.shareMessage(dish, menu.place) : copy.reveal.shareMessageNoPlace(dish) }).catch(() => {});
+  };
+
+  // "Show the table" goes to your tables, where you tap a seat to invite. Without Friends it shares the pick.
+  const toTable = () => {
+    endVisit();
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/friends');
   };
 
   const rise = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] });
@@ -165,10 +173,10 @@ export default function Reveal() {
                       {i === 0 && picks.length > 1 ? (
                         <Animated.View
                           pointerEvents="none"
-                          style={[styles.nudge, { opacity: steps[4], transform: [{ translateY: nudge.interpolate({ inputRange: [0, 1], outputRange: [0, 8] }) }] }]}
+                          style={[styles.nudge, { opacity: steps[4], transform: [{ translateY: nudge.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }]}
                         >
-                          <Text allowFontScaling={false} style={styles.hint}>{copy.reveal.scrollHint}</Text>
-                          <Text allowFontScaling={false} style={styles.arrow}>↓</Text>
+                          <Text allowFontScaling={false} style={styles.arrow}>↑</Text>
+                          <Text allowFontScaling={false} style={styles.hint}>{copy.reveal.scrollHint(picks.length)}</Text>
                         </Animated.View>
                       ) : null}
                     </View>
@@ -186,8 +194,11 @@ export default function Reveal() {
           </View>
 
           <Animated.View style={[styles.pad, { gap: 12, alignItems: 'center', paddingBottom: 8 }, rise(steps[4])]}>
-            {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={share} /> : null}
-            <Pill label={copy.reveal.menu} onPress={() => router.push('/menu')} />
+            {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={friendsOn ? toTable : share} /> : null}
+            <Row wrap style={{ justifyContent: 'center' }}>
+              {picks.length > 0 && friendsOn ? <Pill label={copy.reveal.sharePick} onPress={share} /> : null}
+              <Pill label={copy.reveal.menu} onPress={() => router.push('/menu')} />
+            </Row>
             <Fine center>{copy.reveal.allergens}</Fine>
           </Animated.View>
         </SafeAreaView>

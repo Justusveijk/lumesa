@@ -1,26 +1,55 @@
-import { useState } from 'react';
-import { Share, StyleSheet, TextInput, View } from 'react-native';
-import { Feature } from '../../components/Feature';
-import { Body, Divider, Fine, H1, Pill, Row, Screen, Strong } from '../../components/ui';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Feature, useFeature } from '../../components/Feature';
+import { Lamp } from '../../components/Lamp';
+import { Body, Box, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
-import { removeToTry, toggleToTry, useStore } from '../../state/store';
+import { demoMode } from '../../services/config';
+import { crews, refreshCrews, useCrews } from '../../services/crews';
+import { removeToTry, toggleToTry, useStore, type ToTry, type Visit } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 
-function List() {
+const key = (s: string) => s.trim().toLowerCase();
+
+/** Been there: a visit at that place, or at the menu the dish was saved from. */
+const beenThere = (t: ToTry, visits: Visit[]) =>
+  visits.some((v) => (t.menuId && v.menuId === t.menuId) || (v.place && key(v.place) === key(t.place || t.name)));
+
+const line = (t: ToTry) => (t.place && t.place !== t.name ? `${t.name} (${t.place})` : t.name);
+
+/** A shelf of lamps, one per place you mean to go. Each lights up once you've eaten there. */
+function Shelf() {
   const theme = useTheme();
   const toTry = useStore((s) => s.toTry);
+  const visits = useStore((s) => s.visits);
+  const account = useStore((s) => s.account);
+  const friendsOn = useFeature('friends');
+  const { crews: tables } = useCrews();
   const [text, setText] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [note, setNote] = useState('');
   const c = copy.toTry;
+  const canTable = friendsOn && (demoMode || !!account);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (canTable) refreshCrews();
+    }, [canTable]),
+  );
+
   const add = () => {
-    toggleToTry({ name: text });
+    if (!text.trim()) return;
+    toggleToTry({ name: text.trim() });
     setText('');
   };
+  const item = toTry.find((t) => t.id === selected) ?? null;
+
   return (
     <>
       <H1>{c.title}</H1>
       <Body>{c.sub}</Body>
-      <Fine>{c.together}</Fine>
       <Row gap={8}>
         <TextInput
           value={text}
@@ -35,41 +64,90 @@ function List() {
         />
         <Pill label={c.add} onPress={add} disabled={text.trim() === ''} />
       </Row>
+
       {toTry.length === 0 ? <Fine>{c.empty}</Fine> : null}
-      {toTry.length > 0 ? (
+
+      <View style={styles.shelf}>
+        {toTry.map((t) => {
+          const lit = beenThere(t, visits);
+          const on = selected === t.id;
+          return (
+            <Pressable
+              key={t.id}
+              onPress={() => {
+                setSelected(on ? null : t.id);
+                setNote('');
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${line(t)}, ${lit ? c.lit : c.unlit}`}
+              style={[styles.spot, on && { backgroundColor: theme.soft }]}
+            >
+              <Lamp size={44} tone={lit ? 'wine' : 'off'} mood={lit ? 'glow' : 'still'} style={{ margin: 10 }} />
+              <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.name, { color: theme.text }]}>
+                {t.name}
+              </Text>
+              {t.place && t.place !== t.name ? (
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.place, { color: theme.dim }]}>
+                  {t.place}
+                </Text>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {item ? (
+        <Box>
+          <H2>{item.name}</H2>
+          <Fine>{[item.place && item.place !== item.name ? c.at(item.place) : '', beenThere(item, visits) ? c.lit : c.unlit].filter(Boolean).join(' · ')}</Fine>
+          <Row wrap>
+            <Pill label={c.shareOne} onPress={() => Share.share({ message: `${c.shareTitle}\n• ${line(item)}` }).catch(() => {})} />
+            <Pill
+              label={c.done}
+              onPress={() => {
+                removeToTry(item.id);
+                setSelected(null);
+              }}
+            />
+          </Row>
+          {canTable && tables.length > 0 ? (
+            <Stack gap={8}>
+              <Fine>{c.toTable}</Fine>
+              <Row wrap gap={8}>
+                {tables.map((tb) => (
+                  <Pill
+                    key={tb.id}
+                    label={tb.name}
+                    onPress={() =>
+                      crews
+                        .suggest(tb.id, item.place || item.name)
+                        .then(() => setNote(c.putUp(tb.name)))
+                        .catch(() => setNote(copy.friends.errors.offline))
+                    }
+                  />
+                ))}
+              </Row>
+            </Stack>
+          ) : null}
+          {note ? <Fine>{note}</Fine> : null}
+        </Box>
+      ) : null}
+
+      {toTry.length > 1 ? (
         <Row>
-          <Pill
-            label={c.share}
-            onPress={() =>
-              Share.share({ message: [c.shareTitle, ...toTry.map((t) => `• ${t.place && t.place !== t.name ? `${t.name} (${t.place})` : t.name}`)].join('\n') }).catch(() => {})
-            }
-          />
+          <Pill label={c.share} onPress={() => Share.share({ message: [c.shareTitle, ...toTry.map((t) => `• ${line(t)}`)].join('\n') }).catch(() => {})} />
         </Row>
       ) : null}
-      <View>
-        {toTry.map((t) => (
-          <View key={t.id}>
-            <Divider />
-            <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Strong>{t.name}</Strong>
-                {t.place ? <Fine>{c.at(t.place)}</Fine> : null}
-              </View>
-              <Pill label={c.done} onPress={() => removeToTry(t.id)} />
-            </Row>
-          </View>
-        ))}
-      </View>
     </>
   );
 }
 
 export default function ToTryTab() {
-  const on = useStore((s) => s.features.toTry !== 'off');
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="toTry">
-        <List />
+        <Shelf />
       </Feature>
     </Screen>
   );
@@ -77,4 +155,8 @@ export default function ToTryTab() {
 
 const styles = StyleSheet.create({
   input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  shelf: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
+  spot: { width: '33.33%', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 6, borderRadius: 20, gap: 2 },
+  name: { fontFamily: fonts.bold, fontSize: 14, textAlign: 'center' },
+  place: { fontFamily: fonts.semi, fontSize: 12, textAlign: 'center' },
 });

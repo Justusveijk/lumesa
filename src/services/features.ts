@@ -22,8 +22,9 @@ export const defaultFlags: FeatureFlags = {
   whereWhat: 'beta',
   palate: 'beta',
   wrapped: 'beta',
+  // Tables need accounts (server: migrations/0005_tables.sql).
+  friends: 'beta',
   // These need accounts on the server.
-  friends: 'off',
   table: 'off',
   invite: 'off',
 };

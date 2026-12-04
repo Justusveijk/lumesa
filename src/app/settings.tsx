@@ -5,6 +5,7 @@ import { Linking, StyleSheet, TextInput } from 'react-native';
 import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
+import { clearCrews } from '../services/crews';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
@@ -49,6 +50,7 @@ export default function Settings() {
   const logOut = async () => {
     await auth.signOut().catch(() => {});
     setAccount(null);
+    clearCrews();
   };
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */

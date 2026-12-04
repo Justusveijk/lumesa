@@ -3,6 +3,12 @@
 The app runs today in demo mode. These are the things only you can switch on, in the order I'd do them.
 Each one is behind a single file, so the screens don't change.
 
+## 0. Friends tables (two minutes)
+
+In the Supabase SQL editor, paste and run `server/supabase/migrations/0005_tables.sql`.
+It adds tables, seats, invite codes and votes, all reachable only through functions that check
+the caller sits at the table. Safe to run more than once. Invite links look like `lumesa://join?code=ABC123`.
+
 ## 1. Real menu reading (about an hour)
 
 Needs: a free Supabase account and an Anthropic API key.

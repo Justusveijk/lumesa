@@ -13,8 +13,6 @@ import { getState, sameMenu, setSpot, setTonight, startVisit } from '../state/st
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
 const LINE_EVERY = 1500;
-/** Once the menu is read, how long to wait for someone halfway through the mood check. */
-const MOOD_GRACE = 4000;
 
 /**
  * The lamp flickers while it thinks, then flares when it has found the dish.
@@ -29,6 +27,7 @@ export default function Reading() {
   const [failed, setFailed] = useState<null | MenuError['kind']>(null);
   const [attempt, setAttempt] = useState(0);
   const mood = useRef({ answered: 0, finished: false });
+  const [moodDone, setMoodDone] = useState(false);
   const isPdf = !!pending.pdf;
   const lines = copy.reading.lines;
 
@@ -68,9 +67,8 @@ export default function Reading() {
         setLine(lines.length - 1);
         setFound(true);
         await wait(900);
-        // Someone halfway through the questions gets a moment to finish.
-        const until = Date.now() + MOOD_GRACE;
-        while (alive && mood.current.answered > 0 && !mood.current.finished && Date.now() < until) await wait(200);
+        // The picks wait for the vibe check: answered in full, or skipped. Never cut off mid-read.
+        while (alive && !mood.current.finished) await wait(150);
         if (!alive) return;
         // Pin the place for the map by looking its name up nearby. Never holds up the reveal,
         // and never uses where the phone is: menus get scanned at home too.
@@ -115,12 +113,13 @@ export default function Reading() {
         <Lamp size={110} mood={found ? 'flare' : 'think'} accessibilityLabel={copy.reading.titleScan} style={{ marginLeft: 10 }} />
         <H1>{mode === 'known' ? copy.reading.titleKnown : isPdf ? copy.reading.pdf : copy.reading.titleScan}</H1>
         <Body style={{ fontSize: 18 }} accessibilityLiveRegion="polite">
-          {lines[line]}
+          {found && !moodDone ? copy.reading.waiting : lines[line]}
         </Body>
       </Stack>
       <MoodCheck
         onProgress={(answered, finished) => {
           mood.current = { answered, finished };
+          setMoodDone(finished);
         }}
       />
       {first ? <Fine>{copy.reading.first}</Fine> : null}

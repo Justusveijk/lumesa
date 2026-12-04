@@ -8,11 +8,12 @@ import { auth, providerName } from '../services/auth';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, resetTaste, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
   const account = useStore((s) => s.account);
+  const person = useStore((s) => s.person);
   const plan = useStore((s) => s.plan);
   const theme = useTheme();
   const appearance = useStore((s) => s.appearance);
@@ -85,11 +86,26 @@ export default function Settings() {
         <Caps>{c.account}</Caps>
         <Body>{account ? c.signedIn(providerName[account.provider]) : c.guest}</Body>
         <Row wrap>
+          {account ? <Pill label={person.name || person.handle ? copy.you.editName : copy.you.addName} onPress={() => router.push('/name')} /> : null}
           {account ? (
             <Pill label={c.logOut} onPress={logOut} />
           ) : (
             <Pill label={c.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'settings' } })} />
           )}
+        </Row>
+      </Stack>
+
+      <Stack>
+        <Caps>{c.taste}</Caps>
+        <Row wrap>
+          <Pill
+            label={copy.you.redoTaste}
+            onPress={() => {
+              resetTaste();
+              router.push({ pathname: '/swipes', params: { redo: '1' } });
+            }}
+          />
+          <Pill label={copy.you.editRules} onPress={() => router.push({ pathname: '/rules', params: { edit: '1' } })} />
         </Row>
       </Stack>
 

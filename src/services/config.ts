@@ -3,19 +3,20 @@
  * Set these in a `.env` file (see docs/SETUP.md). With nothing set, Lumesa runs in demo mode:
  * a sample menu, pretend sign-in and pretend purchases, all stored on the phone only.
  */
-const env = process.env;
-
+// Each EXPO_PUBLIC_ value must be written out as process.env.EXPO_PUBLIC_…: only that exact form is
+// baked into a real build. (Reading them through a variable worked in Expo Go but left the
+// TestFlight build in demo mode: sample menu, no emails.)
 export const config = {
   /** Base URL of the Lumesa server (the Supabase functions URL). Empty = demo mode. */
-  apiUrl: env.EXPO_PUBLIC_API_URL ?? '',
-  apiKey: env.EXPO_PUBLIC_API_KEY ?? '',
+  apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
+  apiKey: process.env.EXPO_PUBLIC_API_KEY ?? '',
   /** The project's base URL, worked out from the functions URL. */
-  supabaseUrl: (env.EXPO_PUBLIC_API_URL ?? '').replace(/\/functions\/v1\/?$/, ''),
+  supabaseUrl: (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/functions\/v1\/?$/, ''),
   /** The public 'anon' key from Supabase: Project Settings > API. Safe to ship in the app. */
-  supabaseAnonKey: env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
-  termsUrl: env.EXPO_PUBLIC_TERMS_URL ?? '',
-  privacyUrl: env.EXPO_PUBLIC_PRIVACY_URL ?? '',
-  contactEmail: env.EXPO_PUBLIC_CONTACT_EMAIL ?? '',
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
+  privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
+  contactEmail: process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? '',
   /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
   freePicksPerMonth: 2,
   packPicks: 3,

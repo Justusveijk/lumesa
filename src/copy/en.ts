@@ -135,6 +135,7 @@ export const copy = {
   },
 
   reading: {
+    waiting: 'Found it. Answer these, or skip, and I’ll pick.',
     titleScan: 'Reading the menu.',
     titleKnown: 'Picking for you.',
     lines: [
@@ -198,7 +199,7 @@ export const copy = {
       },
     ],
     done: ['Noted.', 'Got the vibe.', 'Say no more.'],
-    skip: 'Skip',
+    skip: 'Skip, just pick',
   },
 
   reveal: {
@@ -401,11 +402,11 @@ export const copy = {
       seePicks: 'Show my picks again',
     },
     drinksLabel: 'Your glass',
-    drinksTitle: 'What are you drinking?',
+    drinksTitle: 'What do you drink?',
     drinksNone: 'So I never pair your dinner with something you’d leave.',
     drinksSome: (yes: string, no: string) => [yes ? `Yes to ${yes}.` : '', no ? `No to ${no}.` : ''].filter(Boolean).join(' '),
     drinksCta: 'Set my drinks',
-    drinksSetTitle: 'In your glass',
+    drinksSetTitle: 'Your glass',
     drinksEdit: 'Change my drinks',
     drinksMore: (n: number) => `+${n} more`,
     past: 'Past picks',
@@ -413,6 +414,7 @@ export const copy = {
     palateLabel: 'Your palate',
     palateTitle: 'Teach me more, one cuisine at a time.',
     palateSub: 'Deeper taste tests, one cuisine at a time.',
+    palateShort: 'Taste tests per cuisine',
     cuisines: ['Italian', 'Japanese', 'Mexican', 'Indian', 'Thai', 'Surinamese', 'Middle Eastern', 'French'],
     redoTaste: 'Redo my taste',
     editRules: 'Edit my food rules',
@@ -485,6 +487,7 @@ export const copy = {
     title: 'Settings',
     back: 'Back',
     account: 'Account',
+    taste: 'Your taste',
     guest: 'You’re a guest on this phone.',
     signedIn: (how: string) => `Signed in with ${how}.`,
     logIn: 'Log in',

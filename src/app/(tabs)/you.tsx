@@ -1,16 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SoonBadge, useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp } from '../../components/Lamp';
-import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
+import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
 import type { DrinkStyle } from '../../engine/types';
-import { resetTaste, stats, useStore } from '../../state/store';
+import { stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -41,109 +41,90 @@ export default function You() {
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
-      <TopBar left={person.name || copy.you.title} right={account ? (person.handle ? `@${person.handle}` : <Pill label={copy.you.addName} onPress={() => router.push('/name')} />) : copy.you.guest} />
+      <TopBar left={person.name || copy.you.title} right={<Pill label={copy.you.settings} onPress={() => router.push('/settings')} />} />
 
-      <Row gap={0} style={{ marginHorizontal: -34, marginVertical: -20 }}>
-        <Lamp size={64} level={level} style={{ margin: 34 }} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Caps>{copy.you.lampLabel}</Caps>
-          <Body style={{ fontSize: 14, lineHeight: 20 }}>{copy.you.lampLevels[level - 1]}</Body>
+      {/* Who you are at the table: the lamp, your taste, and how often I've been right. */}
+      <Row gap={18}>
+        <Lamp size={56} level={level} style={{ margin: 8 }} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Caps>{copy.you.tasteLabel}</Caps>
+          <H1 style={{ fontSize: 34, lineHeight: 36 }}>{tasteTitle(profile)}</H1>
+          {st.judged > 0 ? <Fine>{copy.you.score(st.right, st.judged)}</Fine> : null}
         </View>
       </Row>
 
-      <Stack gap={8}>
-        <Caps>{copy.you.tasteLabel}</Caps>
-        <H1>{tasteTitle(profile)}</H1>
-        <Body>{st.judged === 0 ? copy.you.scoreNone : copy.you.score(st.right, st.judged)}</Body>
-      </Stack>
-
-      <Stack center>
-        <Row gap={12}>
+      <Pressable onPress={() => setHelp((v) => !v)} accessibilityRole="button" accessibilityHint={copy.you.statsToggle}>
+        <Row gap={12} style={{ justifyContent: 'center' }}>
           <Stat value={String(st.visited)} label={copy.you.stats.visited} />
           <Stat value={String(st.first)} label={copy.you.stats.first} />
           <Stat value={String(st.wildcards)} label={copy.you.stats.wildcards} />
         </Row>
-        <Pill label={copy.you.statsToggle} onPress={() => setHelp((v) => !v)} />
-        {help ? (
-          <Box style={{ alignSelf: 'stretch' }}>
-            {[h.visited, h.first, h.wildcards].map(([title, text]) => (
-              <Body key={title} style={{ fontSize: 14, lineHeight: 20 }}>
-                <Strong style={{ fontSize: 14 }}>{title} </Strong>
-                {text}
-              </Body>
-            ))}
-          </Box>
-        ) : null}
-      </Stack>
+      </Pressable>
+      {help ? (
+        <Box>
+          {[h.visited, h.first, h.wildcards].map(([title, text]) => (
+            <Body key={title} style={{ fontSize: 14, lineHeight: 20 }}>
+              <Strong style={{ fontSize: 14 }}>{title} </Strong>
+              {text}
+            </Body>
+          ))}
+        </Box>
+      ) : null}
 
       {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
 
-      <View>
-        <Caps style={{ paddingBottom: 10 }}>{copy.you.past}</Caps>
-        {visits.length === 0 ? <Fine>{copy.you.pastEmpty}</Fine> : null}
-        {visits.slice(0, 5).map((v) => (
-          <View key={v.id}>
-            <Divider />
-            <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Strong>{(v.picks[v.chosen] ?? v.picks[0]).dish.name}</Strong>
-                {v.place ? <Fine>{v.place}</Fine> : null}
-              </View>
-              <Fine>{when(v.date)}</Fine>
-            </Row>
-          </View>
-        ))}
-      </View>
+      {visits.length > 0 ? (
+        <View>
+          <Caps style={{ paddingBottom: 10 }}>{copy.you.past}</Caps>
+          {visits.slice(0, 3).map((v) => (
+            <View key={v.id}>
+              <Divider />
+              <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Strong>{(v.picks[v.chosen] ?? v.picks[0]).dish.name}</Strong>
+                  {v.place ? <Fine>{v.place}</Fine> : null}
+                </View>
+                <Fine>{when(v.date)}</Fine>
+              </Row>
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       <Box>
-        <Caps>{copy.you.drinksLabel}</Caps>
-        <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
+          <Pill label={liked.length ? copy.you.drinksEdit : copy.you.drinksCta} onPress={() => router.push('/drinks')} />
+        </Row>
         {liked.length ? (
           <Row wrap gap={8}>
             {liked.slice(0, SHOW).map(tag)}
             {liked.length > SHOW ? tag(copy.you.drinksMore(liked.length - SHOW)) : null}
           </Row>
-        ) : (
-          <Body style={{ fontSize: 15, lineHeight: 21 }}>{copy.you.drinksNone}</Body>
-        )}
-        <Row>
-          <Pill label={liked.length ? copy.you.drinksEdit : copy.you.drinksCta} onPress={() => router.push('/drinks')} />
-        </Row>
+        ) : null}
       </Box>
 
-      <Box>
-        <Row gap={10}>
-          <Caps>{copy.you.palateLabel}</Caps>
-          {palateOn ? null : <SoonBadge />}
-        </Row>
-        <H2>{copy.you.palateTitle}</H2>
-        <Body style={{ fontSize: 15, lineHeight: 21 }}>{palateOn ? copy.palate.tap : copy.you.palateSub}</Body>
-        <Row wrap gap={8}>
-          {copy.you.cuisines.map((c) =>
-            palateOn ? (
+      {palateOn ? (
+        <Box>
+          <H2>{copy.you.palateTitle}</H2>
+          <Row wrap gap={8}>
+            {copy.you.cuisines.map((c) => (
               <Chip key={c} small label={c} on={palate.includes(c)} onPress={() => router.push({ pathname: '/swipes', params: { cuisine: c } })} />
-            ) : (
-              <View key={c} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: theme.line, justifyContent: 'center' }}>
-                <Fine style={{ color: theme.text }}>{c}</Fine>
-              </View>
-            ),
-          )}
+            ))}
+          </Row>
+        </Box>
+      ) : (
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Body style={{ fontSize: 15 }}>{copy.you.palateShort}</Body>
+          <SoonBadge />
         </Row>
-      </Box>
+      )}
 
-      <Row wrap>
-        <Pill
-          label={copy.you.redoTaste}
-          onPress={() => {
-            resetTaste();
-            router.push({ pathname: '/swipes', params: { redo: '1' } });
-          }}
-        />
-        <Pill label={copy.you.editRules} onPress={() => router.push({ pathname: '/rules', params: { edit: '1' } })} />
-        {account ? <Pill label={person.name || person.handle ? copy.you.editName : copy.you.addName} onPress={() => router.push('/name')} /> : null}
-        {!account ? <Pill label={copy.you.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'you' } })} /> : null}
-        <Pill label={copy.you.settings} onPress={() => router.push('/settings')} />
-      </Row>
+      {!account ? (
+        <Row>
+          <Pill label={copy.you.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'you' } })} />
+        </Row>
+      ) : null}
     </Screen>
   );
 }

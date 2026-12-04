@@ -16,7 +16,7 @@ export type FeatureState = 'off' | 'beta' | 'on';
 export type FeatureFlags = Record<FeatureKey, FeatureState>;
 
 export const defaultFlags: FeatureFlags = {
-  // Built and working on the phone: in beta until launch, then part of MESA+.
+  // Built and working on the phone: in beta until launch, then part of Lumesa+.
   map: 'beta',
   toTry: 'beta',
   whereWhat: 'beta',

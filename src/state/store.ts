@@ -13,13 +13,13 @@ export type Visit = {
   menuId: string;
   place: string;
   date: string;
-  /** The three dishes MESA picked, in order. */
+  /** The three dishes Lumesa picked, in order. */
   picks: { dish: Dish; role: Pick['role']; pairing?: { name: string; kind: DrinkKind; style?: DrinkStyle } }[];
   /** Which pick the person says they ordered. Defaults to N°1. */
   chosen: number;
   verdict?: 'right' | 'wrong';
   reason?: string;
-  /** Whether they ordered the drink MESA suggested. Only asked when there was one. */
+  /** Whether they ordered the drink Lumesa suggested. Only asked when there was one. */
   tookDrink?: boolean;
   firstScan: boolean;
   /** The vibe they gave that night, if any. */
@@ -355,7 +355,7 @@ export function applyGrant(grant: Grant) {
   });
 }
 
-// ---------- MESA+ features that live on the phone ----------
+// ---------- Lumesa+ features that live on the phone ----------
 
 export function markPalate(cuisine: string) {
   if (!state.palate.includes(cuisine)) set({ palate: [...state.palate, cuisine] });

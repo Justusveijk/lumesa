@@ -1,3 +1,6 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import { config, demoMode } from './config';
 import { supabase } from './supabase';
 
@@ -42,11 +45,27 @@ const demoAuth: AuthService = {
   async deleteAccount() {},
 };
 
+/**
+ * Sign in with Apple only works in a real build of the app: in Expo Go the sign-in is issued to
+ * Expo Go itself, which Supabase won't accept. Set EXPO_PUBLIC_APPLE_SIGN_IN=on once the Apple
+ * provider is switched on in Supabase (see docs/SETUP.md).
+ */
+const appleReady = Platform.OS === 'ios' && Constants.appOwnership !== 'expo' && process.env.EXPO_PUBLIC_APPLE_SIGN_IN === 'on';
+
 /** Real accounts through Supabase Auth. */
 const supabaseAuth = (client: NonNullable<typeof supabase>): AuthService => ({
-  can: { apple: false, google: false, email: true },
-  async signIn() {
-    throw new NotConfigured();
+  can: { apple: appleReady, google: false, email: true },
+  async signIn(provider) {
+    if (provider !== 'apple' || !appleReady) throw new NotConfigured();
+    const credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+    });
+    if (!credential.identityToken) throw new Error('no identity token');
+    const { data, error } = await client.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken });
+    if (error || !data.user) throw error ?? new Error('apple sign-in failed');
+    // Apple shares the name only the very first time someone signs in.
+    const name = credential.fullName?.givenName ?? undefined;
+    return { id: data.user.id, provider: 'apple', email: data.user.email ?? undefined, name };
   },
   async sendEmailCode(email) {
     const { error } = await client.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });

@@ -19,7 +19,7 @@ type Props = {
   /** 'wine' on calm screens, 'white' on the reveal, 'off' (a dashed ring) when it has gone dark, 'unlit' (a soft disc) when it is resting. */
   tone?: 'wine' | 'white' | 'off' | 'unlit';
   mood?: LampMood;
-  /** 1 to 5: how well MESA knows the person. Brighter and steadier as it grows. */
+  /** 1 to 5: how well Lumesa knows the person. Brighter and steadier as it grows. */
   level?: 1 | 2 | 3 | 4 | 5;
   label?: string;
   /** Font size for the label. Defaults to a third of the lamp. */
@@ -31,7 +31,7 @@ type Props = {
 };
 
 /**
- * The lamp is MESA. It has no face: it shows feeling through light and movement only.
+ * The lamp is Lumesa. It has no face: it shows feeling through light and movement only.
  */
 export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, labelSize, sublabel, onPress, accessibilityLabel, style }: Props) {
   const theme = useTheme();

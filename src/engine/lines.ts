@@ -1,7 +1,7 @@
 import type { Contains, Feature, Pick, TasteProfile } from './types';
 
 /**
- * MESA's lines are written from the features that actually drove the pick.
+ * Lumesa's lines are written from the features that actually drove the pick.
  * Rule: sure about the dish, honest about itself, never talking down to you.
  */
 const BEST: Partial<Record<Feature, string>> = {

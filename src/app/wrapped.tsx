@@ -16,7 +16,7 @@ const words = (features: TasteFeature[]) => {
   return w.length <= 1 ? w.join('') : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`;
 };
 
-/** The year so far, in MESA's words. Everything is counted from what's on this phone. */
+/** The year so far, in Lumesa's words. Everything is counted from what's on this phone. */
 export default function Wrapped() {
   const visits = useStore((s) => s.visits);
   const on = useStore((s) => s.features.wrapped !== 'off');

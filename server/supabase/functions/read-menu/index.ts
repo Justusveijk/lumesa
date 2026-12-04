@@ -1,6 +1,6 @@
-// MESA menu reader. A Supabase Edge Function (Deno).
+// Lumesa menu reader. A Supabase Edge Function (Deno).
 //
-// Takes photos (up to 10) or a PDF of a menu and returns every dish described in MESA's fixed
+// Takes photos (up to 10) or a PDF of a menu and returns every dish described in Lumesa's fixed
 // vocabulary. The app does the choosing on the phone; this function reads, and keeps the menu.
 //
 // Secrets to set (supabase secrets set NAME=value):

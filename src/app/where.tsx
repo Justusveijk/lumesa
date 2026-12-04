@@ -13,7 +13,7 @@ import { ThemeProvider } from '../theme';
 import { reveal as revealPalette } from '../theme/colors';
 
 /**
- * "Where and what": swipe real dishes from places MESA knows, and get one answer:
+ * "Where and what": swipe real dishes from places Lumesa knows, and get one answer:
  * go here, order this. Until the server exists it only knows menus scanned on this phone.
  */
 export default function Where() {

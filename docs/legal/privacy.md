@@ -1,0 +1,43 @@
+# Lumesa privacy policy
+
+*Draft, 4 December 2026. Not legal advice: have it checked before launch.*
+
+Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Netherlands). Contact: justus@numinalabs.app.
+
+## The short version
+- Lumesa reads menus and picks a dish for you. Your taste lives on your phone.
+- If you make an account, your taste and the places you used Lumesa are stored on our server so they follow you to a new phone.
+- We never sell your personal data. We may share **anonymous, combined** statistics with restaurants, never anything that points to you.
+- You can delete everything from inside the app.
+
+## What we collect, and why
+
+| What | When | Why | Where |
+|---|---|---|---|
+| Your taste (swipes, likes and dislikes, drinks) | Always | To pick dishes for you | On your phone; on our server if you have an account |
+| Food rules (for example vegetarian, halal, no shellfish) | When you set them | To leave out dishes you don't eat | Same as above. This can say something about your health or religion, so we only use it to pick dishes |
+| Menu photos and PDFs | When you scan | To read the menu | Sent to our server and to Anthropic (the AI that reads it). We keep the menu text, not your photos |
+| The menus that were read | When you scan | So a place only needs scanning once, and to build anonymous restaurant statistics | Our server. Menus contain no personal data |
+| Visits: which dish was picked, what you chose, whether it was right, tonight's vibe | When you use Lumesa | To learn your taste, and for anonymous statistics | On your phone; on our server if you have an account |
+| Email address | If you sign in with email | To sign you in | Our server (Supabase) |
+| Apple ID sign-in | If you use Sign in with Apple | To sign you in. Apple may hide your real email | Our server |
+| Location | Only if you allow it, while the app is open | To pin restaurants on your map | On your phone. We don't send your location to our server |
+| Payments | If you buy Lumesa+ | Handled by Apple. We only learn that you subscribed | Apple |
+
+## Who else handles data
+- **Supabase** (database and sign-in), servers in the EU.
+- **Anthropic** (reads menu photos). Photos are sent only to read the menu.
+- **Resend** (sends sign-in codes).
+- **Apple** (App Store payments, Sign in with Apple, maps).
+
+## Statistics for restaurants
+Restaurants may see things like "how many people picked this dish" or "how often the suggested drink was ordered". These numbers are combined and only shown when at least 10 people are behind them. They never include your name, email or anything that identifies you.
+
+## Your rights
+You can see, correct or delete your data. In the app: Settings > Delete account removes your account and everything stored with it. "Forget my taste" clears your taste on the phone. For anything else, email justus@numinalabs.app. You can also complain to the Dutch data protection authority (Autoriteit Persoonsgegevens).
+
+## Children
+Lumesa is not meant for children under 16.
+
+## Changes
+If this policy changes in a way that matters, we'll say so in the app.

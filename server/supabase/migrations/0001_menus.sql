@@ -1,4 +1,4 @@
--- MESA's shared data. Nothing in version one of the app writes here yet;
+-- Lumesa's shared data. Nothing in version one of the app writes here yet;
 -- these tables are the slots for the features that come next.
 
 -- Every restaurant anyone has scanned. One row per place.
@@ -32,7 +32,7 @@ create table if not exists profiles (
   updated_at timestamptz not null default now()
 );
 
--- One row per visit: what MESA picked, what the person ordered, and whether it was right.
+-- One row per visit: what Lumesa picked, what the person ordered, and whether it was right.
 -- With consent, this is also what restaurants' statistics are built from.
 create table if not exists visits (
   id uuid primary key default gen_random_uuid(),

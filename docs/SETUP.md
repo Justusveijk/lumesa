@@ -38,7 +38,7 @@ Be aware:
    write only their own profile and visits, and adds the `stats_daily` and `stats_places` views.
 2. Supabase dashboard > Authentication > Sign In / Providers > Email: make sure Email is on.
 3. Authentication > Emails > Templates > **Magic Link**: replace the body with something like
-   `Your MESA code is {{ .Token }}`. Without `{{ .Token }}` people get a link instead of a code.
+   `Your Lumesa code is {{ .Token }}`. Without `{{ .Token }}` people get a link instead of a code.
 4. Project Settings > API keys: copy the **anon** (or "publishable") key into `.env` as
    `EXPO_PUBLIC_SUPABASE_ANON_KEY`. It is meant to be public; row-level security protects the data.
 5. Deploy the delete function: `supabase functions deploy delete-account` (this one keeps the login check on).
@@ -50,17 +50,21 @@ connect your own sender (for example Resend) under Authentication > Emails > SMT
 What signing in does: the taste profile and visits are copied to `profiles` and `visits`
 (see `src/services/sync.ts`). Guests are never synced. Deleting the account removes both.
 
-### Apple and Google (later, needs a development build)
-- Apple sign-in uses `expo-apple-authentication`; Google uses `@react-native-google-signin/google-signin`.
-  Both go through Supabase Auth (`signInWithIdToken`) in `src/services/auth.ts`.
-- Both need a development build (`eas build --profile development`). They don't work in Expo Go.
-- Apple requires Sign in with Apple whenever Google sign-in is offered.
+### Sign in with Apple (needs a real build)
+1. developer.apple.com > Certificates, Identifiers & Profiles > Identifiers: the App ID `app.numinalabs.lumesa`
+   gets the **Sign in with Apple** capability. EAS can create the App ID for you on the first build.
+2. Supabase > Authentication > Sign In / Providers > **Apple**: turn it on and put `app.numinalabs.lumesa`
+   under Client IDs. For native iOS sign-in nothing else is needed.
+3. Add `EXPO_PUBLIC_APPLE_SIGN_IN=on` to the build's environment variables (see "Building the app").
+   In Expo Go the Apple button stays hidden, because Expo Go can't sign in as Lumesa.
+
+Google comes after this; Apple requires Sign in with Apple whenever Google is offered.
 
 ## 3. Payments (half a day, plus Apple's review of the products)
 
 Needs: App Store Connect products and a RevenueCat account.
 
-- Create three products: MESA+ yearly (€39.99), MESA+ monthly (€5.99), a student yearly plan (€17.99) and a consumable pack of 3 picks (€3.99).
+- Create three products: Lumesa+ yearly (€39.99), Lumesa+ monthly (€5.99), a student yearly plan (€17.99) and a consumable pack of 3 picks (€3.99).
 - Give both subscriptions a 7-day free introductory offer. The app says "First 7 days free", so the store must match (`trialDays` in `src/services/config.ts`).
 - Everyone gets 2 free picks each calendar month (`freePicksPerMonth`).
 - Replace `notConnected` in `src/services/purchases.ts` with a version that calls `react-native-purchases`.
@@ -82,7 +86,7 @@ Needs: App Store Connect products and a RevenueCat account.
 
 Every feature outside version one sits behind a switch with three positions:
 
-- `off`: everyone sees a "working on it" page with a skeleton and a line from MESA.
+- `off`: everyone sees a "working on it" page with a skeleton and a line from Lumesa.
 - `beta`: only phones that entered a beta code (Settings > Beta) see it, with a Beta badge.
 - `on`: everyone sees it.
 
@@ -96,7 +100,7 @@ new release. Add rows to `beta_codes` to invite testers, and set `active` to fal
 ## Built as "coming soon" pages
 
 Map, Friends, To try, the shared table with "go halves", the per-cuisine palate tests, inviting a friend for
-a free pick, MESA Wrapped, and the home-screen widget. The database tables for most of these are already
+a free pick, Lumesa Wrapped, and the home-screen widget. The database tables for most of these are already
 sketched in `server/supabase/migrations/0001_menus.sql`.
 
 ## Known gaps in version one
@@ -114,3 +118,19 @@ Supabase > Table Editor:
 - `stats_daily`: picks per day, right and wrong calls, drinks taken, how many people (signed-in only).
 - `stats_places`: every restaurant whose menu was read, with how often.
 - `menus`: every menu read, with its dishes. `restaurants`: one row per place.
+
+## Building the app (TestFlight)
+
+Expo Go is for quick testing. TestFlight and the App Store need a real build, made by EAS in the cloud.
+
+1. `npm install -g eas-cli`, then `eas login` with your Expo account.
+2. In the project: `eas init` (links it to an Expo project and writes its id into app.json).
+3. On expo.dev, open the project > **Environment variables** and add, for both *preview* and *production*:
+   `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, and later `EXPO_PUBLIC_APPLE_SIGN_IN=on`.
+   The `.env` file is not uploaded to the build, so the build only knows what is set here.
+4. `eas build --platform ios --profile production`. The first time, EAS asks to sign in to your Apple
+   Developer account and creates the certificates and the App ID `app.numinalabs.lumesa` for you.
+5. `eas submit --platform ios` sends the build to App Store Connect; it appears in TestFlight after processing.
+
+To keep testing in Expo Go, start with `npm start` or `npm run go` (the project now includes
+`expo-dev-client`, so plain `npx expo start` would look for a development build instead).

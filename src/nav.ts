@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-/** Shows the lamp with one line for a moment, then moves on. `size` grows as MESA gets to know the person. */
+/** Shows the lamp with one line for a moment, then moves on. `size` grows as Lumesa gets to know the person. */
 export const pulseTo = (text: string, next: string, size: 1 | 2 | 3) =>
   router.replace({ pathname: '/pulse', params: { text, next, size: String(size) } });
 

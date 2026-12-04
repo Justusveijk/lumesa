@@ -1,12 +1,12 @@
 /**
  * Everything that changes between a demo on your phone and the real app.
- * Set these in a `.env` file (see docs/SETUP.md). With nothing set, MESA runs in demo mode:
+ * Set these in a `.env` file (see docs/SETUP.md). With nothing set, Lumesa runs in demo mode:
  * a sample menu, pretend sign-in and pretend purchases, all stored on the phone only.
  */
 const env = process.env;
 
 export const config = {
-  /** Base URL of the MESA server (the Supabase functions URL). Empty = demo mode. */
+  /** Base URL of the Lumesa server (the Supabase functions URL). Empty = demo mode. */
   apiUrl: env.EXPO_PUBLIC_API_URL ?? '',
   apiKey: env.EXPO_PUBLIC_API_KEY ?? '',
   /** The project's base URL, worked out from the functions URL. */
@@ -19,7 +19,7 @@ export const config = {
   /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
   freePicksPerMonth: 2,
   packPicks: 3,
-  /** Days of MESA+ before the first charge. Must match the introductory offer set in the store. */
+  /** Days of Lumesa+ before the first charge. Must match the introductory offer set in the store. */
   trialDays: 7,
   /** Shown until the store returns real, localised prices. */
   prices: { year: '€39.99', yearPerMonth: '€3.33', month: '€5.99', pack: '€3.99', student: '€17.99', studentPerMonth: '€1.50' },

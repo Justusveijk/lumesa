@@ -237,7 +237,7 @@ export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reaso
   return next;
 }
 
-/** 1 to 5: how well MESA knows this person. Drives how bright their lamp is. */
+/** 1 to 5: how well Lumesa knows this person. Drives how bright their lamp is. */
 export function lampLevel(profile: TasteProfile): 1 | 2 | 3 | 4 | 5 {
   const s = profile.signals;
   return s >= 40 ? 5 : s >= 20 ? 4 : s >= 8 ? 3 : s >= 3 ? 2 : 1;

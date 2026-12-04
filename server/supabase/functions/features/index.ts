@@ -1,4 +1,4 @@
-// MESA feature switches. A Supabase Edge Function (Deno).
+// Lumesa feature switches. A Supabase Edge Function (Deno).
 //
 // GET  -> {"map":"off","friends":"beta",...}   what the app should show
 // POST -> {"ok":true|false}                    checks a beta code: {"code":"..."}

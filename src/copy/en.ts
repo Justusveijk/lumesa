@@ -1,15 +1,15 @@
 /**
- * Every sentence MESA says lives here.
+ * Every sentence Lumesa says lives here.
  *
  * Voice rule: sure about the dish, honest about itself, never talking down to you.
  * Words with one meaning only:
  *   pick       = one visit's recommendation (N°1, N°2 and N°3 together)
  *   scan       = pointing the camera at a menu
  *   food rules = what you don't eat
- *   lamp       = MESA itself
+ *   lamp       = Lumesa itself
  */
 export const copy = {
-  brand: 'MESA',
+  brand: 'Lumesa',
   byline: 'by Numina Labs',
 
   welcome: {
@@ -220,8 +220,8 @@ export const copy = {
     nothingTitle: 'Nothing fits',
     nothingLine:
       'With everything you ruled out, this menu has nothing for you. Ask the waiter what the kitchen can do.',
-    shareMessage: (dish: string, place: string) => `MESA picked the ${dish} for me at ${place}.`,
-    shareMessageNoPlace: (dish: string) => `MESA picked the ${dish} for me.`,
+    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.`,
+    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.`,
   },
 
   menu: {
@@ -293,7 +293,7 @@ export const copy = {
     saved: 'Saved for next time',
     hint: 'Tap a dish to save it for next time.',
     share: 'Send the list to a friend',
-    shareTitle: 'Places and dishes we should try (from MESA):',
+    shareTitle: 'Places and dishes we should try (from Lumesa):',
     together: 'Soon you’ll build this list together with friends.',
   },
 
@@ -332,7 +332,7 @@ export const copy = {
     score: (right: number, judged: number) => `I was right ${right} out of ${judged} times.`,
     best: (dish: string, place: string) => `Best call: the ${dish}${place ? ` at ${place}` : ''}.`,
     share: 'Share it',
-    shareMessage: (year: number, dinners: number, places: number) => `My ${year} with MESA: ${dinners} dinners at ${places} places.`,
+    shareMessage: (year: number, dinners: number, places: number) => `My ${year} with Lumesa: ${dinners} dinners at ${places} places.`,
   },
 
   map: {
@@ -340,7 +340,7 @@ export const copy = {
     askTitle: 'Light up your map?',
     askSub: 'Let me see where you are when you scan a menu, and every place I pick for you gets a lamp here.',
     askCta: 'Allow location',
-    denied: 'Location is off for MESA. Turn it on in your phone’s settings to pin places.',
+    denied: 'Location is off for Lumesa. Turn it on in your phone’s settings to pin places.',
     empty: 'No lamps yet. The next menu you scan lands here.',
     pinHere: (place: string) => `I’m at ${place} now · pin it`,
     pinFailed: 'I couldn’t find where you are. Try again outside.',
@@ -445,7 +445,7 @@ export const copy = {
   beta: {
     badge: 'Beta',
     title: 'You\u2019re early.',
-    sub: 'This part of MESA is still being built, and you get to see it first. It will appear right here.',
+    sub: 'This part of Lumesa is still being built, and you get to see it first. It will appear right here.',
   },
   tabs: { you: 'You', map: 'Map', friends: 'Friends', toTry: 'To try' },
 
@@ -453,12 +453,12 @@ export const copy = {
     close: 'Not now',
     left: 'picks left',
     title: 'That’s your free picks for this month.',
-    sub: 'Two more arrive on the 1st. Or keep me at the table with MESA+: every dinner, and everything I build next.',
-    subHasPicks: 'MESA+ is every dinner, and everything I build next.',
+    sub: 'Two more arrive on the 1st. Or keep me at the table with Lumesa+: every dinner, and everything I build next.',
+    subHasPicks: 'Lumesa+ is every dinner, and everything I build next.',
     trial: (days: number) => `First ${days} days free`,
-    year: 'MESA+ for a year',
+    year: 'Lumesa+ for a year',
     yearPerMonth: (price: string) => `${price} a month`,
-    month: 'MESA+ by the month',
+    month: 'Lumesa+ by the month',
     pack: 'Just 3 more picks',
     lampSub: 'dinners',
     lampPack: 'more picks',
@@ -470,7 +470,7 @@ export const copy = {
     restore: 'Restore purchases',
     restored: 'Welcome back.',
     nothingToRestore: 'Nothing to restore on this account.',
-    legal: (days: number) => `MESA+ is free for ${days} days the first time, then renews at the price shown until you cancel in your App Store settings.`,
+    legal: (days: number) => `Lumesa+ is free for ${days} days the first time, then renews at the price shown until you cancel in your App Store settings.`,
     terms: 'Terms',
     privacy: 'Privacy',
     unavailable: 'Payments aren’t switched on in this build yet.',

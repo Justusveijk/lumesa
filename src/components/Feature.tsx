@@ -46,7 +46,7 @@ export function BetaBadge() {
   );
 }
 
-/** The page people see while a feature is switched off: a skeleton, the lamp, and a line from MESA. */
+/** The page people see while a feature is switched off: a skeleton, the lamp, and a line from Lumesa. */
 export function ComingSoon({ feature }: { feature: FeatureKey }) {
   const c = copy.soon[feature];
   return (

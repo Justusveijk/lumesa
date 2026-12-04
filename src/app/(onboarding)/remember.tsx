@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Body, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { auth } from '../../services/auth';
+import { auth, Cancelled } from '../../services/auth';
 import { finishOnboarding, getState, setAccount, setPerson } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -31,7 +31,7 @@ export default function Remember() {
       leave();
     } catch (e) {
       // Closing Apple's sheet isn't a problem worth a message.
-      if ((e as { code?: string })?.code !== 'ERR_REQUEST_CANCELED') setProblem(true);
+      if (!(e instanceof Cancelled) && (e as { code?: string })?.code !== 'ERR_REQUEST_CANCELED') setProblem(true);
     } finally {
       setBusy(false);
     }

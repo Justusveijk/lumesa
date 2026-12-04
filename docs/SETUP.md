@@ -51,14 +51,32 @@ What signing in does: the taste profile and visits are copied to `profiles` and 
 (see `src/services/sync.ts`). Guests are never synced. Deleting the account removes both.
 
 ### Sign in with Apple (needs a real build)
-1. developer.apple.com > Certificates, Identifiers & Profiles > Identifiers: the App ID `app.numinalabs.lumesa`
-   gets the **Sign in with Apple** capability. EAS can create the App ID for you on the first build.
+1. The App ID `app.numinalabs.lumesa` already has the Sign in with Apple capability (EAS set it on the first build).
 2. Supabase > Authentication > Sign In / Providers > **Apple**: turn it on and put `app.numinalabs.lumesa`
-   under Client IDs. For native iOS sign-in nothing else is needed.
-3. Add `EXPO_PUBLIC_APPLE_SIGN_IN=on` to the build's environment variables (see "Building the app").
-   In Expo Go the Apple button stays hidden, because Expo Go can't sign in as Lumesa.
+   under Client IDs. Nothing else is needed for native iOS sign-in.
+3. Add `EXPO_PUBLIC_APPLE_SIGN_IN=on` to the production environment on expo.dev and build again.
 
-Google comes after this; Apple requires Sign in with Apple whenever Google is offered.
+**Deleting Apple accounts.** Apple requires that deleting an account also revokes the app's access to the
+Apple ID. That needs a key:
+1. developer.apple.com > Keys > **+**, name it "Lumesa sign in", tick **Sign in with Apple**, configure it for
+   the Lumesa App ID, and download the `.p8` file (you can download it once). Note its Key ID.
+2. In Supabase SQL editor run `server/supabase/migrations/0004_apple.sql`.
+3. Set the secrets (Team ID is `X6TS4C2ZCT`):
+   ```
+   supabase secrets set APPLE_TEAM_ID=X6TS4C2ZCT APPLE_KEY_ID=YOUR_KEY_ID APPLE_CLIENT_ID=app.numinalabs.lumesa
+   supabase secrets set APPLE_PRIVATE_KEY="$(cat ~/Downloads/AuthKey_YOUR_KEY_ID.p8)"
+   ```
+4. `supabase functions deploy apple-token` and `supabase functions deploy delete-account`.
+
+### Sign in with Google (needs a real build)
+1. console.cloud.google.com: create a project, set up the **OAuth consent screen** (External, app name Lumesa).
+2. Credentials > Create credentials > **OAuth client ID**, twice:
+   - **Web application** (Supabase uses this one to check sign-ins). Copy its Client ID and Client secret.
+   - **iOS**, with bundle ID `app.numinalabs.lumesa`. Copy its Client ID.
+3. Supabase > Authentication > Sign In / Providers > **Google**: turn it on, paste the **web** Client ID and secret,
+   add the **iOS** Client ID to "Authorized Client IDs", and switch on **Skip nonce checks** (needed for iOS).
+4. On expo.dev, production environment: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
+   `app.config.ts` adds Google's native setup to the build only when the iOS id is there. Build again.
 
 ## 3. Payments (Lumesa+)
 

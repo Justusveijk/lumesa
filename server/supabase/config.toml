@@ -9,3 +9,7 @@ verify_jwt = false
 # Called with the person's own login token, which Supabase checks first.
 [functions.delete-account]
 verify_jwt = true
+
+# Called with the person's own login token.
+[functions.apple-token]
+verify_jwt = true

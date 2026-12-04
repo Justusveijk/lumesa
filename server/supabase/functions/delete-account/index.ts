@@ -5,6 +5,7 @@
 // (verify_jwt is on for this function in config.toml).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { appleConfigured, revoke } from "../_shared/apple.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -25,6 +26,12 @@ Deno.serve(async (req) => {
   const id = data.user.id;
 
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // Signed in with Apple: revoke Lumesa's access to the Apple ID first (Apple requires it).
+  if (appleConfigured()) {
+    const { data: token } = await admin.from("apple_tokens").select("refresh_token").eq("user_id", id).maybeSingle();
+    if (token?.refresh_token) await revoke(token.refresh_token);
+  }
   await admin.from("visits").delete().eq("user_id", id);
   await admin.from("table_seats").delete().eq("user_id", id);
   await admin.from("profiles").delete().eq("user_id", id);

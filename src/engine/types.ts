@@ -60,6 +60,8 @@ export type Dish = {
   drinkKind?: DrinkKind;
   /** Only for drinks, when the menu makes it clear. Always a style of `drinkKind`. */
   drinkStyle?: DrinkStyle;
+  /** The menu marks it as recommended, a house special or the chef's pick. */
+  recommended?: boolean;
   /** Only for drinks whose name doesn't explain itself: one plain sentence on what it is. */
   note?: string;
 };
@@ -71,6 +73,8 @@ export type Menu = {
   /** 'scan' menus were read from a photo; 'owner' menus were confirmed by the restaurant. */
   source: 'scan' | 'web' | 'owner' | 'demo';
   scannedAt: string;
+  /** Small plates meant for sharing (tapas, izakaya, mezze): picks are ordered together. */
+  sharing?: boolean;
   /** True when this user's scan created the menu. */
   firstScan?: boolean;
 };
@@ -100,4 +104,11 @@ export type Pick = {
   why: Feature[];
   warnings: Contains[];
   pairing?: Dish;
+};
+
+/** Tonight's vibe, asked while the menu is read. It shapes this visit only, never the saved taste. */
+export type Mood = {
+  hunger?: 'light' | 'normal' | 'starving';
+  drinking?: 'none' | 'some' | 'lots';
+  craving?: 'pasta' | 'fish' | 'meat' | 'veggie' | 'spicy' | 'comfort' | 'surprise' | 'none';
 };

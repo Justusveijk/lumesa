@@ -14,7 +14,7 @@ export const cafeLinde: Menu = {
     { id: 'oysters', name: 'Oysters, half a dozen', section: 'starter', price: '€18', features: ['shellfish', 'raw', 'fresh', 'light', 'adventurous'], contains: ['shellfish'] },
     { id: 'aubergine', name: 'Miso-glazed aubergine', section: 'starter', price: '€11', features: ['plant', 'grilled', 'umami', 'sweet', 'spicy', 'adventurous'], contains: ['soy'], mayContain: ['sesame', 'gluten'] },
     { id: 'tartare', name: 'Tuna tartare, lime', section: 'starter', price: '€15', features: ['fish', 'raw', 'fresh', 'light', 'sour'], contains: ['fish'], mayContain: ['soy', 'sesame'] },
-    { id: 'lamb', name: 'Lamb shoulder, harissa', section: 'main', price: '€24', features: ['lamb', 'slow', 'rich', 'spicy', 'smoky'], contains: ['meat'], mayContain: ['dairy'] },
+    { id: 'lamb', name: 'Lamb shoulder, harissa', section: 'main', price: '€24', features: ['lamb', 'slow', 'rich', 'spicy', 'smoky'], contains: ['meat'], mayContain: ['dairy'], recommended: true },
     { id: 'steak', name: 'Steak frites', section: 'main', price: '€26', features: ['beef', 'grilled', 'rich', 'salty', 'crispy', 'classic'], contains: ['meat', 'beef'], mayContain: ['dairy'] },
     { id: 'rigatoni', name: 'Rigatoni, tomato, basil', section: 'main', price: '€16', features: ['pasta', 'plant', 'herby', 'classic', 'sour'], contains: ['gluten'], mayContain: ['dairy'] },
     { id: 'seabass', name: 'Sea bass, fennel', section: 'main', price: '€23', features: ['fish', 'grilled', 'light', 'fresh', 'herby'], contains: ['fish'], mayContain: ['dairy'] },

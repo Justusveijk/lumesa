@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Caps, Chip, Divider, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { allowed } from '../engine/taste';
-import type { Dish, Section } from '../engine/types';
+import type { Dish, Rule, Section } from '../engine/types';
 import { useFeature } from '../components/Feature';
 import { endVisit, isSaved, toggleToTry, useStore } from '../state/store';
 import { fonts } from '../theme';
@@ -17,17 +17,49 @@ const SHADES = [
 ];
 
 type Filter = keyof typeof copy.menu.filters;
-const FILTERS: Filter[] = ['all', 'veggie', 'light', 'spicy'];
+const FILTERS: Filter[] = ['all', 'mine', 'veggie', 'vegan', 'fish', 'meat', 'light', 'spicy', 'cheap', 'chef'];
+
+const MEAT = ['beef', 'pork', 'lamb', 'poultry'] as const;
+/** The first number in a printed price: "€18,50" is 18.5. */
+const priceOf = (d: Dish) => {
+  const m = d.price?.replace(',', '.').match(/\d+(\.\d+)?/);
+  return m ? Number(m[0]) : null;
+};
 const SECTION_NAME: Record<Section, string> = { starter: 'Starters', main: 'Mains', side: 'Sides', dessert: 'Desserts', drink: 'Drinks' };
 const ORDER: Section[] = ['starter', 'main', 'side', 'dessert', 'drink'];
 
-const matches = (d: Dish, f: Filter) =>
-  f === 'all' ? true : f === 'veggie' ? allowed(d, ['Vegetarian']) && d.section !== 'drink' : d.features.includes(f);
+function matches(d: Dish, f: Filter, ctx: { rules: Rule[]; cheapUnder: number | null }): boolean {
+  const food = d.section !== 'drink';
+  switch (f) {
+    case 'all':
+      return true;
+    case 'mine':
+      return allowed(d, ctx.rules);
+    case 'veggie':
+      return food && allowed(d, ['Vegetarian']);
+    case 'vegan':
+      return food && allowed(d, ['Vegan']);
+    case 'fish':
+      return d.features.includes('fish') || d.features.includes('shellfish');
+    case 'meat':
+      return d.features.some((x) => (MEAT as readonly string[]).includes(x));
+    case 'light':
+    case 'spicy':
+      return d.features.includes(f);
+    case 'cheap': {
+      const p = priceOf(d);
+      return food && p !== null && ctx.cheapUnder !== null && p <= ctx.cheapUnder;
+    }
+    case 'chef':
+      return !!d.recommended;
+  }
+}
 
 /** The whole menu, for when you want to choose by hand. */
 export default function WholeMenu() {
   const session = useStore((s) => s.session);
   const [filter, setFilter] = useState<Filter>('all');
+  const rules = useStore((s) => s.profile.rules);
 
   const leaving = useRef(false);
   const toTry = useStore((s) => s.toTry);
@@ -46,14 +78,19 @@ export default function WholeMenu() {
   };
 
   const rank = new Map(session.picks.map((p, i) => [p.dish.id, i]));
-  const shown = session.menu.dishes.filter((d) => matches(d, filter));
+  // "Cheaper" means the cheaper third of the food on this menu.
+  const foodPrices = session.menu.dishes.filter((d) => d.section !== 'drink').map(priceOf).filter((p): p is number => p !== null).sort((a, b) => a - b);
+  const cheapUnder = foodPrices.length >= 3 ? foodPrices[Math.floor((foodPrices.length - 1) / 3)] : null;
+  const ctx = { rules, cheapUnder };
+  const available = FILTERS.filter((f) => f === 'all' || session.menu.dishes.some((d) => matches(d, f, ctx)));
+  const shown = session.menu.dishes.filter((d) => matches(d, filter, ctx));
 
   return (
     <Screen scroll>
       <TopBar left={<Pill label={copy.menu.back} onPress={() => router.back()} />} right={session.menu.place} />
       <H1>{copy.menu.title}</H1>
       <Row wrap gap={8}>
-        {FILTERS.map((f) => (
+        {available.map((f) => (
           <Chip key={f} small label={copy.menu.filters[f]} on={filter === f} onPress={() => setFilter(f)} />
         ))}
       </Row>
@@ -80,6 +117,7 @@ export default function WholeMenu() {
                     <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Strong>{d.name}</Strong>
+                        {d.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
                         {toTryOn && isSaved(toTry, d.name, session.menu.id) ? <Caps>{copy.toTry.saved}</Caps> : null}
                       </View>
                       {d.price ? <Strong>{d.price}</Strong> : null}

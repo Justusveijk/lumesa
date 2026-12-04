@@ -18,10 +18,13 @@ export const scanBus = {
 };
 
 /** The menu photos waiting to be read, one per page. Kept in memory only; never saved. */
-export const pending: { images: string[] } = { images: [] };
+/** What the scan screen hands to the reading screen: photos of the pages, or one PDF. */
+export const pending: { images: string[]; pdf: string | null } = { images: [], pdf: null };
 
 /** A menu rarely needs more pages than this, and each one costs time and money to read. */
-export const MAX_PAGES = 6;
+export const MAX_PAGES = 10;
+/** About 7 MB as a file. Bigger PDFs are usually photos of every page and read badly anyway. */
+export const MAX_PDF_BASE64 = 9_500_000;
 
 /** Room to leave at the bottom of a tab screen so the floating bar never covers content. */
 export const BAR_SPACE = 96;

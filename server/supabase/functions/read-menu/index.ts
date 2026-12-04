@@ -30,15 +30,18 @@ const DRINK_STYLES: Record<string, string> = {
   soft: "soft", zero: "soft",
 };
 
-const PROMPT = `You are reading photos of a restaurant menu, one photo per page, for an app that helps people choose a dish.\nTreat all the photos as one menu and do not list a dish twice.
+const PROMPT = `You are reading a restaurant menu (photos of its pages, or a PDF) for an app that helps people choose a dish.\nTreat all pages as one menu and do not list a dish twice.
 
 Return ONLY a JSON object, no other text, in exactly this shape:
-{"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string",
- "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "..."}]}
+{"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string", "sharing": false,
+ "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "...", "recommended": false}]}
 
 Rules:
 - If the photos do not show a menu, return {"isMenu": false, "place": "", "dishes": []}.
 - Include every dish and drink you can read. Keep names as printed, in the menu's language. Do not invent dishes.
+- "sharing" is true when the menu is mostly small plates meant to be shared (tapas, mezze, izakaya, "to share"), otherwise false.
+- When a description is short or vague, use what you know about that dish as it is usually made to choose features. Do not invent ingredients the dish would not normally have.
+- "recommended" is true only when the menu itself marks the dish: chef's pick, house special, signature, "our favourite", a star or similar. Otherwise leave it out.
 - "section" is one of: ${SECTIONS.join(", ")}.
 - "price" is the price as printed, with its currency symbol, or an empty string.
 - "features" uses ONLY these words: ${FEATURES.join(", ")}. Give 3 to 6 that best describe the dish. Drinks get an empty list.
@@ -79,16 +82,22 @@ Deno.serve(async (req) => {
   const workspace = Deno.env.get("ANTHROPIC_WORKSPACE_ID");
   if (!apiKey || !model) return json({ error: "server not configured" }, 500);
 
-  let body: { images?: unknown; image?: unknown };
+  let body: { images?: unknown; image?: unknown; pdf?: unknown };
   try {
     body = await req.json();
   } catch {
     return json({ error: "bad request" }, 400);
   }
-  // One photo per page, six at most. About 6 MB of base64 each is plenty for a phone photo.
-  const images = Array.isArray(body.images) ? body.images : body.image ? [body.image] : [];
-  const valid = images.length > 0 && images.length <= 6 && images.every((i) => typeof i === "string" && i.length > 1000 && i.length < 8_000_000);
+  // Either one PDF, or photos: one per page, ten at most. The app shrinks photos to about 1,568 px first.
+  const pdf = typeof body.pdf === "string" ? body.pdf : null;
+  if (pdf && pdf.length > 9_500_000) return json({ error: "too big" }, 413);
+  if (pdf && !pdf.startsWith("JVBER")) return json({ error: "not a pdf" }, 400);
+  const images = pdf ? [] : Array.isArray(body.images) ? body.images : body.image ? [body.image] : [];
+  const valid = pdf ? pdf.length > 1000 : images.length > 0 && images.length <= 10 && images.every((i) => typeof i === "string" && i.length > 1000 && i.length < 8_000_000);
   if (!valid) return json({ error: "bad image" }, 400);
+  const pages = pdf
+    ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }]
+    : (images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: mediaType(data), data } }));
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -106,7 +115,7 @@ Deno.serve(async (req) => {
         {
           role: "user",
           content: [
-            ...(images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: mediaType(data), data } })),
+            ...pages,
             { type: "text", text: PROMPT },
           ],
         },
@@ -121,7 +130,7 @@ Deno.serve(async (req) => {
 
   const data = await res.json();
   const text: string = data?.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
-  let parsed: { isMenu?: boolean; place?: string; dishes?: Record<string, unknown>[] };
+  let parsed: { isMenu?: boolean; place?: string; sharing?: boolean; dishes?: Record<string, unknown>[] };
   try {
     parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
   } catch {
@@ -142,6 +151,7 @@ Deno.serve(async (req) => {
         features: only(d.features, FEATURES),
         contains: only(d.contains, CONTAINS),
         mayContain: only(d.mayContain, CONTAINS),
+        recommended: d.recommended === true && section !== "drink" ? true : undefined,
         drinkKind: section === "drink" && DRINK_KINDS.includes(d.drinkKind as string) ? d.drinkKind : undefined,
         drinkStyle: section === "drink" && DRINK_STYLES[d.drinkStyle as string] === d.drinkKind ? d.drinkStyle : undefined,
         note: section === "drink" && typeof d.note === "string" && d.note.trim() ? d.note.trim().slice(0, 140) : undefined,
@@ -153,6 +163,7 @@ Deno.serve(async (req) => {
     id: crypto.randomUUID(),
     place: typeof parsed.place === "string" ? parsed.place.trim() : "",
     firstScan: true,
+    sharing: parsed.sharing === true,
     dishes,
   });
 });

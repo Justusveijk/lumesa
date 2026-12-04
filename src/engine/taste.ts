@@ -1,4 +1,4 @@
-import { DRINK_STYLES, STYLE_NAMES, type Contains, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
+import { DRINK_STYLES, STYLE_NAMES, type Contains, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
 
@@ -225,4 +225,38 @@ export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reaso
 export function lampLevel(profile: TasteProfile): 1 | 2 | 3 | 4 | 5 {
   const s = profile.signals;
   return s >= 40 ? 5 : s >= 20 ? 4 : s >= 8 ? 3 : s >= 3 ? 2 : 1;
+}
+
+const CRAVINGS: Record<NonNullable<Mood['craving']>, Partial<Record<Feature, number>>> = {
+  pasta: { pasta: 1.4 },
+  fish: { fish: 1.2, shellfish: 1.0 },
+  meat: { beef: 1.0, lamb: 1.0, pork: 0.9, poultry: 0.8 },
+  veggie: { plant: 1.2, beef: -0.8, lamb: -0.8, pork: -0.8, poultry: -0.6, fish: -0.4 },
+  spicy: { spicy: 1.4 },
+  comfort: { creamy: 0.7, rich: 0.6, classic: 0.6, fried: 0.5, cheese: 0.5 },
+  surprise: { adventurous: 1.2, classic: -0.6 },
+  none: {},
+};
+
+const HUNGER: Record<NonNullable<Mood['hunger']>, Partial<Record<Feature, number>>> = {
+  light: { light: 0.9, fresh: 0.5, rich: -0.7, fried: -0.5, creamy: -0.3 },
+  normal: {},
+  starving: { rich: 0.6, slow: 0.4, light: -0.5 },
+};
+
+/**
+ * Tonight's taste: the saved profile, nudged by the mood. Used for picking only.
+ * Not drinking means every alcoholic style counts as a no, so the pairing goes soft.
+ */
+export function withMood(profile: TasteProfile, mood: Mood | null | undefined): TasteProfile {
+  if (!mood) return profile;
+  let next = profile;
+  if (mood.craving) next = nudge(next, CRAVINGS[mood.craving]);
+  if (mood.hunger) next = nudge(next, HUNGER[mood.hunger]);
+  if (mood.drinking === 'none') {
+    const drinks = { ...(next.drinks ?? {}) };
+    for (const s of STYLE_NAMES) if (DRINK_STYLES[s] !== 'soft') drinks[s] = false;
+    next = { ...next, drinks };
+  }
+  return next;
 }

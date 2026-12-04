@@ -3,14 +3,14 @@ import { CONTAINS, DRINK_STYLES, FEATURES, STYLE_NAMES, type Contains, type Dish
 import { config, demoMode } from './config';
 
 export class MenuError extends Error {
-  constructor(public kind: 'unreadable' | 'not-a-menu' | 'offline') {
+  constructor(public kind: 'unreadable' | 'not-a-menu' | 'offline' | 'too-big') {
     super(kind);
   }
 }
 
 export interface MenuService {
   /** Reads a menu from one photo per page. Each is a base64 JPEG without the data-URL prefix. */
-  read(images: string[]): Promise<Menu>;
+  read(input: { images: string[]; pdf?: string | null }): Promise<Menu>;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,6 +48,7 @@ export function cleanMenu(raw: unknown): Menu {
     };
     if (section === 'drink' && KINDS.includes(d.drinkKind as (typeof KINDS)[number])) dish.drinkKind = d.drinkKind as Dish['drinkKind'];
     if (dish.drinkKind && STYLE_NAMES.includes(d.drinkStyle as DrinkStyle) && DRINK_STYLES[d.drinkStyle as DrinkStyle] === dish.drinkKind) dish.drinkStyle = d.drinkStyle as DrinkStyle;
+    if (d.recommended === true && section !== 'drink') dish.recommended = true;
     if (section === 'drink' && typeof d.note === 'string' && d.note.trim()) dish.note = d.note.trim().slice(0, 140);
     dishes.push(dish);
   });
@@ -58,23 +59,25 @@ export function cleanMenu(raw: unknown): Menu {
     source: 'scan',
     scannedAt: new Date().toISOString(),
     firstScan: r.firstScan === true,
+    sharing: r.sharing === true,
     dishes,
   };
 }
 
 export const remoteMenuService: MenuService = {
-  async read(images) {
+  async read({ images, pdf }) {
     let res: Response;
     try {
       res = await fetch(`${config.apiUrl}/read-menu`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) },
-        body: JSON.stringify({ images }),
+        body: JSON.stringify(pdf ? { pdf } : { images }),
       });
     } catch {
       throw new MenuError('offline');
     }
     if (res.status === 422) throw new MenuError('not-a-menu');
+    if (res.status === 413) throw new MenuError('too-big');
     if (!res.ok) throw new MenuError('unreadable');
     return cleanMenu(await res.json());
   },

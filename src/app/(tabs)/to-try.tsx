@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Share, StyleSheet, TextInput, View } from 'react-native';
 import { Feature } from '../../components/Feature';
 import { Body, Divider, Fine, H1, Pill, Row, Screen, Strong } from '../../components/ui';
 import { copy } from '../../copy/en';
@@ -20,6 +20,7 @@ function List() {
     <>
       <H1>{c.title}</H1>
       <Body>{c.sub}</Body>
+      <Fine>{c.together}</Fine>
       <Row gap={8}>
         <TextInput
           value={text}
@@ -35,6 +36,16 @@ function List() {
         <Pill label={c.add} onPress={add} disabled={text.trim() === ''} />
       </Row>
       {toTry.length === 0 ? <Fine>{c.empty}</Fine> : null}
+      {toTry.length > 0 ? (
+        <Row>
+          <Pill
+            label={c.share}
+            onPress={() =>
+              Share.share({ message: [c.shareTitle, ...toTry.map((t) => `• ${t.place && t.place !== t.name ? `${t.name} (${t.place})` : t.name}`)].join('\n') }).catch(() => {})
+            }
+          />
+        </Row>
+      ) : null}
       <View>
         {toTry.map((t) => (
           <View key={t.id}>

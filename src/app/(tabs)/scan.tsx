@@ -2,15 +2,20 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import { readAsStringAsync } from 'expo-file-system/legacy';
+import { Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { BAR_SPACE, MAX_PAGES, pending, scanBus } from '../../nav';
+import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { prepareMenuPhoto } from '../../services/photo';
 import { canPick, knownPlaces, picksAvailable, useStore } from '../../state/store';
-import { useTheme } from '../../theme';
+import { ThemeProvider, useTheme } from '../../theme';
+import { night } from '../../theme/colors';
 
 const ASK_AFTER = 20 * 60 * 1000;
 const STALE_AFTER = 60 * 24 * 60 * 60 * 1000;
@@ -31,6 +36,8 @@ export default function Scan() {
   const busy = useRef(false);
   // One photo per page of the menu. Nothing is read until the person says so.
   const [pages, setPages] = useState<string[]>([]);
+  const [full, setFull] = useState(false);
+  const [note, setNote] = useState('');
   const places = knownPlaces(visits, menus);
   // Ask how it was once they've had time to eat, not while the plate is still on its way.
   const toJudge = visits.find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
@@ -43,8 +50,27 @@ export default function Scan() {
   const readPages = () => {
     if (pages.length === 0) return;
     pending.images = pages;
+    pending.pdf = null;
     setPages([]);
+    setFull(false);
     router.push({ pathname: '/reading', params: { mode: 'scan' } });
+  };
+
+  const usePdf = async () => {
+    if (!canPick()) return router.push('/paywall');
+    setNote('');
+    try {
+      const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false });
+      if (result.canceled || !result.assets[0]) return;
+      const data = await readAsStringAsync(result.assets[0].uri, { encoding: 'base64' });
+      if (data.length > MAX_PDF_BASE64) return setNote(copy.reading.tooBigSub);
+      pending.images = [];
+      pending.pdf = data;
+      setPages([]);
+      router.push({ pathname: '/reading', params: { mode: 'scan' } });
+    } catch {
+      setNote(copy.home.pdfFailed);
+    }
   };
 
   const capture = useCallback(async () => {
@@ -103,7 +129,19 @@ export default function Scan() {
 
       <View style={[styles.camera, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
-          <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />
+          <>
+            {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}
+            <ThemeProvider palette={night}>
+              <View style={[styles.expand, styles.scrim]}>
+                <Pill label={copy.home.fullScreen} onPress={() => setFull(true)} />
+              </View>
+            </ThemeProvider>
+            {pages.length > 0 ? (
+              <View style={styles.count}>
+                <Lamp size={40} mood="still" label={String(pages.length)} labelSize={16} />
+              </View>
+            ) : null}
+          </>
         ) : (
           <Stack center gap={14} style={{ padding: 24 }}>
             <Body center>{copy.home.cameraOff}</Body>
@@ -126,10 +164,35 @@ export default function Scan() {
           </Row>
         </Stack>
       ) : (
-        <View style={{ alignItems: 'center' }}>
+        <Row style={{ justifyContent: 'center' }}>
           <Pill label={copy.home.pickPhoto} onPress={usePhotos} />
-        </View>
+          <Pill label={copy.home.pickPdf} onPress={usePdf} />
+        </Row>
       )}
+      {note ? <Fine center>{note}</Fine> : null}
+
+      <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)} supportedOrientations={['portrait']}>
+        <ThemeProvider palette={night}>
+        <View style={{ flex: 1, backgroundColor: '#000' }}>
+          {full && permission?.granted ? <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} /> : null}
+          <SafeAreaView style={styles.fullUi} edges={['top', 'bottom']}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <View style={styles.scrim}>
+                <Pill label={copy.home.fullClose} onPress={() => setFull(false)} />
+              </View>
+              {pages.length > 0 ? <Pill label={copy.home.pages(pages.length)} onPress={() => setFull(false)} /> : <View />}
+            </Row>
+            <View style={styles.fullBar}>
+              <View style={{ width: 120 }} />
+              <Lamp size={84} mood="idle" onPress={capture} accessibilityLabel={copy.home.scanLabel} />
+              <View style={{ width: 120, alignItems: 'flex-end' }}>
+                {pages.length > 0 ? <Cta label={copy.home.readIt} onPress={readPages} /> : null}
+              </View>
+            </View>
+          </SafeAreaView>
+        </View>
+        </ThemeProvider>
+      </Modal>
 
       {whereOn || (wrappedOn && visits.length > 0) ? (
         <Row wrap style={{ justifyContent: 'center' }}>
@@ -157,6 +220,11 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  camera: { height: 300, borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  camera: { aspectRatio: 3 / 4, borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  expand: { position: 'absolute', top: 12, right: 12 },
+  scrim: { backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 22 },
+  count: { position: 'absolute', top: 12, left: 12 },
+  fullUi: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 },
+  fullBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12 },
   place: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderTopWidth: 1 },
 });

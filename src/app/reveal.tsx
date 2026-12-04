@@ -9,7 +9,7 @@ import { Body, Caps, Cta, Fine, H1, Pill, Row, Strong, TopBar } from '../compone
 import { copy } from '../copy/en';
 import { lineFor, pairingLine, warningWords } from '../engine/lines';
 import { useFeature } from '../components/Feature';
-import { chooseDish, endVisit, isSaved, toggleToTry, useStore } from '../state/store';
+import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { reveal as revealPalette, WINE } from '../theme/colors';
 
@@ -29,6 +29,8 @@ export default function Reveal() {
   const [page, setPage] = useState(0);
   // Which pick's drink is being explained.
   const [explained, setExplained] = useState<string | null>(null);
+  // 'Something new this time': offered once, then replaced by what happened.
+  const [renewed, setRenewed] = useState<'no' | 'yes' | 'nothing'>('no');
   const nudge = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -59,6 +61,9 @@ export default function Reveal() {
   const { menu, picks, visitId } = session;
   const visit = visits.find((v) => v.id === visitId);
   const chosen = visit?.chosen ?? 0;
+  const before = earlierVisits(visits, menu.id, visitId);
+  const lastDish = before[0] ? (before[0].picks[before[0].chosen] ?? before[0].picks[0]).dish.name : null;
+  const hasDrinks = menu.dishes.some((d) => d.section === 'drink');
 
   const close = () => {
     endVisit();
@@ -110,16 +115,21 @@ export default function Reveal() {
                   return (
                     <View key={p.dish.id} style={[styles.page, { height: pageHeight }]}>
                       <Animated.View style={anim ? { opacity: steps[0], transform: [{ scale: steps[0].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] } : undefined}>
-                        <Lamp size={190} tone="white" mood={anim ? 'idle' : 'still'} label={`N°${i + 1}`} labelSize={62} />
+                        <Lamp size={190} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={62} />
                       </Animated.View>
-                      <Animated.View style={anim ? rise(steps[1]) : undefined}>
+                      <Animated.View style={[{ gap: 6 }, anim ? rise(steps[1]) : undefined]}>
+                        {i === 0 && lastDish ? <Caps>{copy.reveal.backAgain(lastDish)}</Caps> : null}
+                        {i === 0 && !lastDish && menu.sharing && picks.length > 1 ? <Caps>{copy.reveal.sharing}</Caps> : null}
+                        {p.dish.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
                         <H1 style={styles.dish}>{p.dish.name}</H1>
+                        {p.dish.price ? <Strong style={{ fontSize: 15 }}>{p.dish.price}</Strong> : null}
                       </Animated.View>
                       <Animated.View style={anim ? rise(steps[2]) : undefined}>
                         <Body>{lineFor(p)}</Body>
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
                         {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
+                        {i === 0 && !pair && !hasDrinks ? <Fine>{copy.reveal.noDrinks}</Fine> : null}
                         {p.pairing?.note ? (
                           explained === p.dish.id ? (
                             <Fine style={{ fontSize: 14, lineHeight: 20 }}>{p.pairing.note}</Fine>
@@ -130,6 +140,12 @@ export default function Reveal() {
                           )
                         ) : null}
                         {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
+                        {i === 0 && lastDish && visitId && renewed === 'no' ? (
+                          <Row>
+                            <Pill label={copy.reveal.somethingNew} onPress={() => setRenewed(pickSomethingNew() ? 'yes' : 'nothing')} />
+                          </Row>
+                        ) : null}
+                        {i === 0 && renewed === 'nothing' ? <Fine>{copy.reveal.nothingNew}</Fine> : null}
                         {i > 0 && visitId ? (
                           <Row wrap>
                             {chosen === i ? (

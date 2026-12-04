@@ -40,3 +40,36 @@ export async function currentSpot(): Promise<Spot | null> {
 /** A link that opens the phone's maps app with directions. */
 export const directionsUrl = (spot: Spot, name: string) =>
   `https://maps.apple.com/?daddr=${spot.lat},${spot.lng}&q=${encodeURIComponent(name)}`;
+
+const distanceKm = (a: Spot, b: Spot) => {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+};
+
+/**
+ * Where a restaurant is, by looking its name up in the phone's own map search near you.
+ * Only trusted when the match is in your town (within `radiusKm`). Returns null otherwise,
+ * so a menu scanned at home never lands on your home.
+ */
+export async function locatePlace(name: string, radiusKm = 15): Promise<Spot | null> {
+  const Location = load();
+  if (!Location || !name.trim()) return null;
+  try {
+    const here = await currentSpot();
+    if (!here) return null;
+    const [address] = await Location.reverseGeocodeAsync({ latitude: here.lat, longitude: here.lng });
+    const town = address?.city ?? address?.subregion ?? address?.region ?? '';
+    const results = await Location.geocodeAsync(town ? `${name}, ${town}` : name);
+    const near = results
+      .map((r) => ({ lat: r.latitude, lng: r.longitude }))
+      .map((s) => ({ s, d: distanceKm(here, s) }))
+      .filter(({ d }) => d <= radiusKm)
+      .sort((a, b) => a.d - b.d)[0];
+    return near?.s ?? null;
+  } catch {
+    return null;
+  }
+}

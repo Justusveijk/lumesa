@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { emptyProfile, learn, pick, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
+import { emptyProfile, learn, pick, withMood, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
 import { STYLE_NAMES } from '../engine/types';
-import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Pick, Rule, TasteProfile } from '../engine/types';
+import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Mood, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config, demoMode } from '../services/config';
 import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
@@ -22,6 +22,8 @@ export type Visit = {
   /** Whether they ordered the drink MESA suggested. Only asked when there was one. */
   tookDrink?: boolean;
   firstScan: boolean;
+  /** The vibe they gave that night, if any. */
+  mood?: Mood;
 };
 
 export type Plan = {
@@ -81,6 +83,8 @@ export type State = Saved & {
   hydrated: boolean;
   /** The visit currently on screen. Not saved. */
   session: { menu: Menu; picks: Pick[]; visitId: string | null } | null;
+  /** Tonight's vibe, from the reading screen. Not saved; shapes the next picks only. */
+  tonight: Mood | null;
 };
 
 const KEY = 'mesa.v1';
@@ -102,7 +106,7 @@ const fresh = (): Saved => ({
   pinPlaces: false,
 });
 
-let state: State = { ...fresh(), hydrated: false, session: null };
+let state: State = { ...fresh(), hydrated: false, session: null, tonight: null };
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -112,7 +116,7 @@ function set(patch: Partial<State>) {
   if (!state.hydrated) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const { hydrated: _h, session: _s, ...saved } = state;
+    const { hydrated: _h, session: _s, tonight: _t, ...saved } = state;
     AsyncStorage.setItem(KEY, JSON.stringify(saved)).catch(() => {});
   }, 150);
 }
@@ -137,6 +141,11 @@ export async function hydrate() {
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
       state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: demoMode ? defaultFlags : { ...defaultFlags, ...saved.features } };
+      // The sample menu once got pinned wherever the phone was. It has no real place.
+      if (state.spots?.['demo-cafe-linde']) {
+        const { ['demo-cafe-linde']: _demo, ...spots } = state.spots;
+        state.spots = spots;
+      }
       const known = new Set<string>(STYLE_NAMES);
       state.profile.drinks = Object.fromEntries(Object.entries(state.profile.drinks ?? {}).filter(([k]) => known.has(k)));
       // Before monthly free picks, `picksLeft` held the free ones. Those don't become bought picks.
@@ -197,13 +206,25 @@ function spend(plan: Plan): Plan {
   return p.freeLeft > 0 ? { ...p, freeLeft: p.freeLeft - 1 } : { ...p, picksLeft: Math.max(0, p.picksLeft - 1) };
 }
 
+const placeKey = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+/** The menu this phone already has for the same restaurant, matched by name. */
+export function sameMenu(menus: Record<string, Menu>, menu: Menu): Menu | undefined {
+  const key = placeKey(menu.place);
+  if (!key) return undefined;
+  return menus[menu.id] ?? Object.values(menus).find((m) => placeKey(m.place) === key);
+}
+
 /**
  * Turns a menu into this visit's picks and spends one pick.
  * Returns false when there are no picks left, so the caller can show the paywall.
  */
-export function startVisit(menu: Menu): boolean {
+export function startVisit(scanned: Menu): boolean {
   if (!canPick()) return false;
-  const picks = pick(state.profile, menu);
+  // A new scan of a place this phone already knows keeps that place's id, so its history and pin carry over.
+  const same = sameMenu(state.menus, scanned);
+  const menu = same && same.id !== scanned.id ? { ...scanned, id: same.id, firstScan: false } : scanned;
+  const picks = pick(withMood(state.profile, state.tonight), menu);
   const menus = { ...state.menus, [menu.id]: menu };
   if (picks.length === 0) {
     // Nothing fits their rules. Show that, but don't charge a pick for it.
@@ -222,6 +243,7 @@ export function startVisit(menu: Menu): boolean {
     })),
     chosen: 0,
     firstScan: menu.firstScan === true && !state.menus[menu.id],
+    mood: state.tonight ?? undefined,
   };
   set({
     menus,
@@ -233,7 +255,38 @@ export function startVisit(menu: Menu): boolean {
 }
 
 export function endVisit() {
-  set({ session: null });
+  set({ session: null, tonight: null });
+}
+
+export function setTonight(mood: Mood | null) {
+  set({ tonight: mood });
+}
+
+/** Earlier visits to the same place, newest first, not counting the one on screen. */
+export function earlierVisits(visits: Visit[], menuId: string, currentId: string | null) {
+  return visits.filter((v) => v.menuId === menuId && v.id !== currentId);
+}
+
+/**
+ * Picks again for the visit on screen, leaving out what they ordered here before.
+ * Costs nothing. Returns false when nothing else fits.
+ */
+export function pickSomethingNew(): boolean {
+  const session = state.session;
+  if (!session || !session.visitId) return false;
+  const before = new Set(earlierVisits(state.visits, session.menu.id, session.visitId).map((v) => (v.picks[v.chosen] ?? v.picks[0]).dish.id));
+  const menu = { ...session.menu, dishes: session.menu.dishes.filter((d) => !before.has(d.id)) };
+  const picks = pick(withMood(state.profile, state.tonight), menu);
+  if (picks.length === 0) return false;
+  set({
+    session: { ...session, picks },
+    visits: state.visits.map((v) =>
+      v.id === session.visitId
+        ? { ...v, chosen: 0, picks: picks.map((p) => ({ dish: p.dish, role: p.role, pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind, style: p.pairing.drinkStyle } : undefined })) }
+        : v,
+    ),
+  });
+  return true;
 }
 
 /** Opens an earlier visit's picks again. Costs nothing: they were already paid for. */
@@ -319,6 +372,11 @@ export function setSpot(menuId: string, spot: Spot) {
   set({ spots: { ...state.spots, [menuId]: spot } });
 }
 
+export function removeSpot(menuId: string) {
+  const { [menuId]: _gone, ...rest } = state.spots;
+  set({ spots: rest });
+}
+
 /** Forgets taste, rules and history, but keeps the account and anything paid for. */
 export function forgetTaste() {
   set({ profile: emptyProfile(), visits: [], menus: {}, palate: [], toTry: [], spots: {}, session: null, onboarded: false });
@@ -326,7 +384,7 @@ export function forgetTaste() {
 
 /** After the account is deleted on the server: wipe this phone too. This month's free picks are not handed out again. */
 export function wipeAfterDelete() {
-  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { ...currentPlan(state.plan), sub: false }, session: null });
+  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { ...currentPlan(state.plan), sub: false }, session: null, tonight: null });
 }
 
 // ---------- derived ----------

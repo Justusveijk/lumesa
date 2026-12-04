@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { cafeLinde } from '../data/demoMenus';
 import { lineFor, pairingLine, tasteTitle, warningWords } from './lines';
 import { SWIPE_DISHES } from './seed';
-import { allowed, emptyProfile, lampLevel, learn, pairingFor, pick, score, setAvoid, setDrink, verdict, warningsFor } from './taste';
+import { allowed, emptyProfile, withMood, lampLevel, learn, pairingFor, pick, score, setAvoid, setDrink, verdict, warningsFor } from './taste';
 import { FEATURES, type Feature, type TasteProfile } from './types';
 
 const swipe = (answers: Record<string, boolean>): TasteProfile => {
@@ -143,4 +143,16 @@ test('a drink style they said no to is never paired, and a yes comes first', () 
   assert.equal(pairingFor(lamb, withPinot, [], noBold.drinks)?.id, 'pinot');
   assert.equal(pairingFor(lamb, withPinot, [], setDrink(emptyProfile(), 'red-light', true).drinks)?.id, 'pinot');
   assert.deepEqual(setDrink(noBold, 'red-bold', null).drinks, {});
+});
+
+test('tonight\'s mood changes the picks but never the saved taste', () => {
+  const base = swipe({ 'Lamb shoulder': true, 'Smash burger': true, 'Sticky ribs': true });
+  const meaty = pick(base, cafeLinde)[0].dish;
+  assert.ok(meaty.features.some((f) => ['lamb', 'beef', 'pork', 'poultry'].includes(f)), meaty.name);
+  const fishNight = pick(withMood(base, { craving: 'fish' }), cafeLinde)[0].dish;
+  assert.ok(fishNight.features.some((f) => f === 'fish' || f === 'shellfish'), fishNight.name);
+  assert.equal(base.weights.fish, undefined);
+  // Not drinking: the lamb gets lemonade, not Syrah.
+  const lamb = cafeLinde.dishes.find((d) => d.features.includes('lamb'))!;
+  assert.equal(pairingFor(lamb, cafeLinde, [], withMood(base, { drinking: 'none' }).drinks)?.drinkKind, 'soft');
 });

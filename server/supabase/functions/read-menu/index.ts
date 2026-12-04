@@ -34,7 +34,7 @@ const PROMPT = `You are reading a restaurant menu (photos of its pages, or a PDF
 
 Return ONLY a JSON object, no other text, in exactly this shape:
 {"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string", "sharing": false,
- "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "...", "recommended": false}]}
+ "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "...", "about": "...", "recommended": false}]}
 
 Rules:
 - If the photos do not show a menu, return {"isMenu": false, "place": "", "dishes": []}.
@@ -52,9 +52,38 @@ Rules:
 - "drinkKind" is only for drinks, one of: ${DRINK_KINDS.join(", ")}. Leave it out for food.
 - "drinkStyle" is only for drinks, and only when you are confident. One of: ${Object.keys(DRINK_STYLES).join(", ")}.
   It must belong to the drinkKind (for example Syrah is red-bold, Pinot Noir red-light, IPA beer-hoppy, alcohol-free beer zero). Leave it out when unsure.
+- "about" is for food: what is in the dish, from the menu's own description, in the menu's language. At most 100 characters,
+  plain, no price. When the menu prints no description, write a short English line of what the dish usually is
+  (for example "Beef patty, cheddar, pickles, brioche bun"). Leave it out when the name already says it all.
 - "note" is only for drinks whose name does not explain itself to someone who knows little about drinks
   (a grape such as Syrah, a beer style such as IPA, a house cocktail). One plain sentence of at most 90 characters,
   in English, saying what it is and how it tastes. Leave it out for cola, water, lemonade, "house red" and the like, and for food.`;
+
+type Answer = { isMenu?: boolean; place?: string; sharing?: boolean; dishes?: Record<string, unknown>[] };
+
+/**
+ * Reads the model's JSON. A very long menu can run out of room mid-answer: then the dishes that
+ * were finished are kept, rather than losing the whole menu.
+ */
+export function parseAnswer(text: string): Answer | null {
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  try {
+    return JSON.parse(text.slice(start, text.lastIndexOf("}") + 1));
+  } catch {
+    // Cut back to the last finished dish and close the list.
+    const body = text.slice(start);
+    for (let end = body.lastIndexOf("},"); end > 0; end = body.lastIndexOf("},", end - 1)) {
+      try {
+        const fixed = JSON.parse(body.slice(0, end + 1) + "]}");
+        if (Array.isArray(fixed.dishes) && fixed.dishes.length) return fixed;
+      } catch {
+        // keep cutting
+      }
+    }
+    return null;
+  }
+}
 
 /** Works out the image type from the first bytes, so a PNG or WebP isn't sent as a JPEG. */
 const mediaType = (b64: string) =>
@@ -139,7 +168,7 @@ Deno.serve(async (req) => {
     },
     body: JSON.stringify({
       model,
-      max_tokens: 12000,
+      max_tokens: 24000,
       messages: [
         {
           role: "user",
@@ -159,10 +188,9 @@ Deno.serve(async (req) => {
 
   const data = await res.json();
   const text: string = data?.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
-  let parsed: { isMenu?: boolean; place?: string; sharing?: boolean; dishes?: Record<string, unknown>[] };
-  try {
-    parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-  } catch {
+  if (data?.stop_reason === "max_tokens") console.error("reader ran out of room; keeping the dishes it finished");
+  const parsed = parseAnswer(text);
+  if (!parsed) {
     console.error("could not parse the reader's answer", data?.stop_reason, text.slice(0, 300));
     return json({ error: "unreadable" }, 502);
   }
@@ -184,6 +212,7 @@ Deno.serve(async (req) => {
         drinkKind: section === "drink" && DRINK_KINDS.includes(d.drinkKind as string) ? d.drinkKind : undefined,
         drinkStyle: section === "drink" && DRINK_STYLES[d.drinkStyle as string] === d.drinkKind ? d.drinkStyle : undefined,
         note: section === "drink" && typeof d.note === "string" && d.note.trim() ? d.note.trim().slice(0, 140) : undefined,
+        about: section !== "drink" && typeof d.about === "string" && d.about.trim() ? d.about.trim().slice(0, 140) : undefined,
       };
     });
 

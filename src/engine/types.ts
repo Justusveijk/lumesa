@@ -60,6 +60,8 @@ export type Dish = {
   drinkKind?: DrinkKind;
   /** Only for drinks, when the menu makes it clear. Always a style of `drinkKind`. */
   drinkStyle?: DrinkStyle;
+  /** Food only: what's in it, from the menu's description (or what the dish usually is). */
+  about?: string;
   /** The menu marks it as recommended, a house special or the chef's pick. */
   recommended?: boolean;
   /** Only for drinks whose name doesn't explain itself: one plain sentence on what it is. */

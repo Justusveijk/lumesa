@@ -74,7 +74,7 @@ export default function Settings() {
         restart();
       } catch {
         setConfirm(null);
-        setMessage(copy.remember.unavailable);
+        setMessage(c.deleteFailed);
       }
     }
   };

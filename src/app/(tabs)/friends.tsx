@@ -70,7 +70,6 @@ function Tables() {
     <>
       <H1>{c.title}</H1>
       <Body>{c.sub}</Body>
-      <Floor crews={list} you={you} onOpen={(crew) => router.push({ pathname: '/crew', params: { id: crew.id } })} onNew={() => show('new')} newLabel={c.newTable} />
       {open ? (
         <Stack gap={10}>
           <Row gap={8}>
@@ -97,6 +96,7 @@ function Tables() {
         {open !== 'new' ? <Pill label={c.newTable} onPress={() => show('new')} /> : null}
         {open !== 'join' ? <Pill label={c.join} onPress={() => show('join')} /> : null}
       </Row>
+      <Floor crews={list} you={you} onOpen={(crew) => router.push({ pathname: '/crew', params: { id: crew.id } })} onNew={() => show('new')} newLabel={c.newTable} />
     </>
   );
 }

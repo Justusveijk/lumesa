@@ -108,9 +108,9 @@ export default function Reading() {
 
   return (
     <Screen scroll>
-      <TopBar left={copy.brand} right={place} />
+      <TopBar left={place || copy.brand} right={<Pill label={copy.common.close} onPress={() => router.back()} />} />
       <Stack gap={20}>
-        <Lamp size={110} mood={found ? 'flare' : 'think'} accessibilityLabel={copy.reading.titleScan} style={{ marginLeft: 10 }} />
+        <Lamp size={96} halo={0.7} mood={found ? 'flare' : 'think'} accessibilityLabel={copy.reading.titleScan} style={{ marginLeft: 14, marginTop: 34 }} />
         <H1>{mode === 'known' ? copy.reading.titleKnown : isPdf ? copy.reading.pdf : copy.reading.titleScan}</H1>
         <Body style={{ fontSize: 18 }} accessibilityLiveRegion="polite">
           {found && !moodDone ? copy.reading.waiting : lines[line]}

@@ -117,6 +117,7 @@ export default function WholeMenu() {
                     <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
                       <View style={{ flex: 1, gap: 2 }}>
                         <Strong>{d.name}</Strong>
+                        {d.about ? <Fine>{d.about}</Fine> : null}
                         {d.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
                         {toTryOn && isSaved(toTry, d.name, session.menu.id) ? <Caps>{copy.toTry.saved}</Caps> : null}
                       </View>
@@ -130,7 +131,10 @@ export default function WholeMenu() {
                   <View style={[styles.badge, { backgroundColor: shade.ink }]}>
                     <Text allowFontScaling={false} style={[styles.badgeText, { color: shade.bg }]}>{n + 1}</Text>
                   </View>
-                  <Strong style={{ flex: 1, color: shade.ink }}>{d.name}</Strong>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Strong style={{ color: shade.ink }}>{d.name}</Strong>
+                    {d.about ? <Fine style={{ color: shade.ink }}>{d.about}</Fine> : null}
+                  </View>
                   {d.price ? <Strong style={{ color: shade.ink }}>{d.price}</Strong> : null}
                 </View>
               );

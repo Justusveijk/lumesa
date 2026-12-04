@@ -22,6 +22,8 @@ type Props = {
   mood?: LampMood;
   /** 1 to 5: how well Lumesa knows the person. Brighter and steadier as it grows. */
   level?: 1 | 2 | 3 | 4 | 5;
+  /** How far the glow reaches: 1 is the full glow, 0 is none. */
+  halo?: number;
   label?: string;
   /** Font size for the label. Defaults to a third of the lamp. */
   labelSize?: number;
@@ -34,7 +36,7 @@ type Props = {
 /**
  * The lamp is Lumesa. It has no face: it shows feeling through light and movement only.
  */
-export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, labelSize, sublabel, onPress, accessibilityLabel, style }: Props) {
+export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, halo = 1, label, labelSize, sublabel, onPress, accessibilityLabel, style }: Props) {
   const theme = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
   const glow = useRef(new Animated.Value(1)).current;
@@ -120,6 +122,8 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
   const ink = tone === 'white' ? WINE : theme.lampInk;
   const glowColor = tone === 'white' ? 'rgba(255,255,255,0.6)' : theme.glow;
   const strength = 0.45 + level * 0.11; // level 1 is faint, level 5 is full
+  const outer = size * (1 + 1.1 * halo);
+  const inner = size * (1 + 0.5 * halo);
 
   const body =
     tone === 'unlit' ? (
@@ -133,11 +137,11 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
       <>
         <Animated.View
           pointerEvents="none"
-          style={[styles.halo, { width: size * 2.1, height: size * 2.1, borderRadius: size * 1.05, backgroundColor: glowColor, opacity: 0.1 * strength, transform: [{ scale: glow }] }]}
+          style={[styles.halo, { width: outer, height: outer, borderRadius: outer / 2, backgroundColor: glowColor, opacity: halo ? 0.1 * strength : 0, transform: [{ scale: glow }] }]}
         />
         <Animated.View
           pointerEvents="none"
-          style={[styles.halo, { width: size * 1.5, height: size * 1.5, borderRadius: size * 0.75, backgroundColor: glowColor, opacity: 0.22 * strength, transform: [{ scale: glow }] }]}
+          style={[styles.halo, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: glowColor, opacity: halo ? 0.22 * strength : 0, transform: [{ scale: glow }] }]}
         />
         <Animated.View
           style={[

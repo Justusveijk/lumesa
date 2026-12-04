@@ -7,6 +7,7 @@ import { FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { scanBus } from '../../nav';
 import { fonts, useTheme } from '../../theme';
+import { WHITE, WINE } from '../../theme/colors';
 
 const TABS = [
   { path: '/you', label: copy.tabs.you },
@@ -36,9 +37,8 @@ export default function TabsLayout() {
   const placed = useRef(false);
   const fade = useRef(new Animated.Value(1)).current;
 
-  // Slide the light to the selected tab. On the scan tab it travels to the lamp,
-  // grows to the lamp's size, and the lamp takes over with a slow glow.
-  const [scanLit, setScanLit] = useState(path === '/scan');
+  // Slide the light to the selected tab. On the scan tab the wine pill travels to the lamp, rounds
+  // into its circle and hands over to the lamp, which fades in. Eased, not sprung: no wobble.
   useEffect(() => {
     const spot = spots[path];
     const toScan = path === '/scan';
@@ -46,22 +46,15 @@ export default function TabsLayout() {
       Animated.timing(lit, { toValue: 0, duration: 180, useNativeDriver: false }).start();
       return;
     }
-    if (!toScan) setScanLit(false);
     if (!placed.current) {
       left.setValue(spot.x);
       width.setValue(spot.width);
       tall.setValue(toScan ? 1 : 0);
       placed.current = true;
     }
-    const spring = (v: Animated.Value, toValue: number) => Animated.spring(v, { toValue, friction: 9, tension: 90, useNativeDriver: false });
-    Animated.parallel([
-      spring(left, spot.x),
-      spring(width, spot.width),
-      spring(tall, toScan ? 1 : 0),
-      Animated.timing(lit, { toValue: 1, duration: 180, useNativeDriver: false }),
-    ]).start(({ finished }) => {
-      if (finished && toScan) setScanLit(true);
-    });
+    const ease = (v: Animated.Value, toValue: number) =>
+      Animated.timing(v, { toValue, duration: 340, easing: Easing.bezier(0.22, 1, 0.36, 1), useNativeDriver: false });
+    Animated.parallel([ease(left, spot.x), ease(width, spot.width), ease(tall, toScan ? 1 : 0), ease(lit, 1)]).start();
   }, [path, spots, left, width, lit, tall]);
 
   // The page eases in instead of snapping.
@@ -86,10 +79,11 @@ export default function TabsLayout() {
           style={[
             styles.light,
             {
-              backgroundColor: theme.lamp,
+              backgroundColor: WINE,
               left,
               width,
-              opacity: lit,
+              // Hands over to the lamp at the end of the trip to scan.
+              opacity: Animated.multiply(lit, tall.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] })),
               top: tall.interpolate({ inputRange: [0, 1], outputRange: [12, 6] }),
               height: tall.interpolate({ inputRange: [0, 1], outputRange: [44, LAMP] }),
               borderRadius: tall.interpolate({ inputRange: [0, 1], outputRange: [22, LAMP / 2] }),
@@ -103,12 +97,17 @@ export default function TabsLayout() {
               <View key={tab.path} onLayout={measure(tab.path)}>
                 <Lamp
                   size={LAMP}
-                  tone={on && scanLit ? 'wine' : 'unlit'}
-                  mood={on && scanLit ? 'glow' : 'still'}
-                  style={on && !scanLit ? { opacity: 0 } : null}
+                  tone="unlit"
+                  mood="still"
                   accessibilityLabel={copy.home.scanLabel}
                   onPress={() => (on ? scanBus.emit() : router.replace('/scan'))}
                 />
+                <Animated.View
+                  pointerEvents="none"
+                  style={[StyleSheet.absoluteFill, { opacity: tall.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }) }]}
+                >
+                  <Lamp size={LAMP} mood="still" halo={0} />
+                </Animated.View>
               </View>
             );
           }
@@ -121,7 +120,7 @@ export default function TabsLayout() {
               accessibilityState={{ selected: on }}
               style={styles.tab}
             >
-              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, { color: on ? theme.lampInk : theme.dim }]}>
+              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, { color: on ? WHITE : theme.dim }]}>
                 {tab.label}
               </Text>
             </Pressable>

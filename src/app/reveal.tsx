@@ -29,6 +29,7 @@ export default function Reveal() {
   const [pageHeight, setPageHeight] = useState(0);
   const [page, setPage] = useState(0);
   // Which pick's drink is being explained.
+  const [opened, setOpened] = useState<string | null>(null);
   const [explained, setExplained] = useState<string | null>(null);
   // 'Something new this time': offered once, then replaced by what happened.
   const [renewed, setRenewed] = useState<'no' | 'yes' | 'nothing'>('no');
@@ -123,7 +124,7 @@ export default function Reveal() {
                   return (
                     <View key={p.dish.id} style={[styles.page, { height: pageHeight }]}>
                       <Animated.View style={anim ? { opacity: steps[0], transform: [{ scale: steps[0].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] } : undefined}>
-                        <Lamp size={190} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={62} />
+                        <Lamp size={140} halo={0.6} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={48} />
                       </Animated.View>
                       <Animated.View style={[{ gap: 6 }, anim ? rise(steps[1]) : undefined]}>
                         {i === 0 && lastDish ? <Caps>{copy.reveal.backAgain(lastDish)}</Caps> : null}
@@ -132,8 +133,17 @@ export default function Reveal() {
                         <H1 style={styles.dish}>{p.dish.name}</H1>
                         {p.dish.price ? <Strong style={{ fontSize: 15 }}>{p.dish.price}</Strong> : null}
                       </Animated.View>
-                      <Animated.View style={anim ? rise(steps[2]) : undefined}>
+                      <Animated.View style={[{ gap: 8 }, anim ? rise(steps[2]) : undefined]}>
                         <Body>{lineFor(p)}</Body>
+                        {p.dish.about ? (
+                          opened === p.dish.id ? (
+                            <Fine style={{ fontSize: 14, lineHeight: 20 }}>{p.dish.about}</Fine>
+                          ) : (
+                            <Row>
+                              <Pill label={copy.reveal.whatsIn} onPress={() => setOpened(p.dish.id)} />
+                            </Row>
+                          )
+                        ) : null}
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
                         {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
@@ -210,7 +220,8 @@ export default function Reveal() {
 const styles = StyleSheet.create({
   flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },
   pad: { paddingHorizontal: 24, paddingTop: 12 },
-  page: { paddingHorizontal: 24, justifyContent: 'center', gap: 18 },
+  // Starts low enough that the lamp's glow is never clipped by the top of the page.
+  page: { paddingHorizontal: 24, paddingTop: 72, justifyContent: 'flex-start', gap: 16 },
   dish: { fontSize: 42, lineHeight: 44 },
   hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
   arrow: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 22 },

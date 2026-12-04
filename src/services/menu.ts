@@ -50,6 +50,7 @@ export function cleanMenu(raw: unknown): Menu {
     if (dish.drinkKind && STYLE_NAMES.includes(d.drinkStyle as DrinkStyle) && DRINK_STYLES[d.drinkStyle as DrinkStyle] === dish.drinkKind) dish.drinkStyle = d.drinkStyle as DrinkStyle;
     if (d.recommended === true && section !== 'drink') dish.recommended = true;
     if (section === 'drink' && typeof d.note === 'string' && d.note.trim()) dish.note = d.note.trim().slice(0, 140);
+    if (section !== 'drink' && typeof d.about === 'string' && d.about.trim()) dish.about = d.about.trim().slice(0, 140);
     dishes.push(dish);
   });
   if (dishes.filter((d) => d.section !== 'drink').length === 0) throw new MenuError('not-a-menu');

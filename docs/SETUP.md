@@ -10,6 +10,7 @@ Needs: a free Supabase account and an Anthropic API key.
 1. Create a Supabase project at supabase.com. Note its project ref (the letters in its URL).
 2. In the Supabase dashboard, open the SQL editor, paste all of `server/supabase/setup.sql` and run it.
    That creates the tables, puts the built features in beta and adds the beta code `lamp`.
+   Then run `server/supabase/migrations/0003_accounts.sql` too (accounts, saved menus, stats views).
 3. Install the CLI and connect it (run these inside `server/`):
    - `brew install supabase/tap/supabase`
    - `supabase login`
@@ -18,7 +19,8 @@ Needs: a free Supabase account and an Anthropic API key.
    - `supabase secrets set ANTHROPIC_API_KEY=...`
    - `supabase secrets set ANTHROPIC_MODEL=claude-haiku-5-5` (the small, cheap model; check Anthropic's docs for the current id)
    - `supabase secrets set MESA_APP_KEY=...` (any long random string, for example from `openssl rand -hex 24`)
-5. `supabase functions deploy read-menu --no-verify-jwt` and `supabase functions deploy features --no-verify-jwt`
+5. `supabase functions deploy read-menu --no-verify-jwt`, `supabase functions deploy features --no-verify-jwt`
+   and `supabase functions deploy delete-account`
 6. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_API_URL` (`https://YOUR_PROJECT_REF.supabase.co/functions/v1`)
    and `EXPO_PUBLIC_API_KEY` (the same string as `MESA_APP_KEY`). Restart Expo with `npx expo start -c`.
 
@@ -29,15 +31,30 @@ Be aware:
   say "not switched on yet" until steps 2 and 3 are done.
 - `MESA_APP_KEY` ships inside the app, so it only keeps casual traffic out. Add rate limiting before launch.
 
-## 2. Accounts (half a day)
+## 2. Accounts
 
-Needs: Apple Developer account, a Google Cloud OAuth client, Supabase Auth.
+### Email sign-in (works now, in Expo Go)
+1. In the Supabase SQL editor, run `server/supabase/migrations/0003_accounts.sql`. It lets each person read and
+   write only their own profile and visits, and adds the `stats_daily` and `stats_places` views.
+2. Supabase dashboard > Authentication > Sign In / Providers > Email: make sure Email is on.
+3. Authentication > Emails > Templates > **Magic Link**: replace the body with something like
+   `Your MESA code is {{ .Token }}`. Without `{{ .Token }}` people get a link instead of a code.
+4. Project Settings > API keys: copy the **anon** (or "publishable") key into `.env` as
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`. It is meant to be public; row-level security protects the data.
+5. Deploy the delete function: `supabase functions deploy delete-account` (this one keeps the login check on).
+6. Restart Expo with `npx expo start -c`.
 
-- Replace `notConnected` in `src/services/auth.ts` with a version that calls Supabase Auth.
-  Apple sign-in uses `expo-apple-authentication`; Google uses `@react-native-google-signin/google-signin`.
+Supabase's built-in email sender only sends a few emails an hour. Fine for testing; before launch,
+connect your own sender (for example Resend) under Authentication > Emails > SMTP Settings.
+
+What signing in does: the taste profile and visits are copied to `profiles` and `visits`
+(see `src/services/sync.ts`). Guests are never synced. Deleting the account removes both.
+
+### Apple and Google (later, needs a development build)
+- Apple sign-in uses `expo-apple-authentication`; Google uses `@react-native-google-signin/google-signin`.
+  Both go through Supabase Auth (`signInWithIdToken`) in `src/services/auth.ts`.
 - Both need a development build (`eas build --profile development`). They don't work in Expo Go.
-- `deleteAccount` must delete the user and their rows on the server. Apple rejects apps without it.
-- When signed in, copy the taste profile to the `profiles` table so it follows people to a new phone.
+- Apple requires Sign in with Apple whenever Google sign-in is offered.
 
 ## 3. Payments (half a day, plus Apple's review of the products)
 
@@ -90,3 +107,10 @@ sketched in `server/supabase/migrations/0001_menus.sql`.
 - "Was I right?" appears on the You tab the next time you open it. A reminder notification comes later.
 - Nothing here has been run on a real phone yet. It type-checks, the engine tests pass and it bundles for iOS,
   but animations, camera and layout need your eyes on a device.
+
+## Where to see the numbers
+
+Supabase > Table Editor:
+- `stats_daily`: picks per day, right and wrong calls, drinks taken, how many people (signed-in only).
+- `stats_places`: every restaurant whose menu was read, with how often.
+- `menus`: every menu read, with its dishes. `restaurants`: one row per place.

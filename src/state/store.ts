@@ -123,6 +123,20 @@ function set(patch: Partial<State>) {
 
 export const getState = () => state;
 
+/** Calls `listener` after every change. Returns a function that stops it. */
+export function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Takes over a taste profile from the server, keeping this phone's food rules if the server has none. */
+export function adoptProfile(remote: Partial<TasteProfile>, name: string, handle: string) {
+  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules };
+  set({ profile, person: { name: name || state.person.name, handle: handle || state.person.handle } });
+}
+
 export function useStore<T>(selector: (s: State) => T): T {
   return useSyncExternalStore(
     (l) => {

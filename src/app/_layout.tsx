@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { startSync } from '../services/sync';
 import { hydrate, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 
@@ -31,6 +32,11 @@ export default function RootLayout() {
   useEffect(() => {
     hydrate();
   }, []);
+
+  // Once the saved state is loaded, keep a signed-in person's taste and visits backed up.
+  useEffect(() => {
+    if (hydrated) return startSync();
+  }, [hydrated]);
 
   const ready = (fontsLoaded || !!fontError) && hydrated;
   useEffect(() => {

@@ -1,15 +1,15 @@
 // MESA menu reader. A Supabase Edge Function (Deno).
 //
-// Takes a photo of a menu and returns every dish described in MESA's fixed vocabulary.
-// The app does the choosing on the phone; this function only reads.
-//
-// Not yet run against a live key: test it with `supabase functions serve` before relying on it.
+// Takes photos (up to 10) or a PDF of a menu and returns every dish described in MESA's fixed
+// vocabulary. The app does the choosing on the phone; this function reads, and keeps the menu.
 //
 // Secrets to set (supabase secrets set NAME=value):
 //   ANTHROPIC_API_KEY   your Anthropic key
 //   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
 //   ANTHROPIC_WORKSPACE_ID  optional; only for API keys that aren't scoped to a workspace
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
+
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const FEATURES = [
   "beef", "pork", "lamb", "poultry", "fish", "shellfish", "egg", "cheese", "plant", "pasta", "bread",
@@ -69,6 +69,35 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const only = (value: unknown, allowed: string[]) => (Array.isArray(value) ? value.filter((x) => allowed.includes(x)) : []);
+
+/**
+ * Keeps every menu that's read, under its restaurant, so the data builds up and a place
+ * only needs scanning once. Never stops the reading: if saving fails, the person still gets picks.
+ * Restaurants are matched by name for now. Once menus carry a location, match by name and place.
+ */
+async function saveMenu(place: string, dishes: unknown[], source: "scan" | "pdf", sharing: boolean) {
+  const fallback = { id: crypto.randomUUID(), firstScan: true };
+  const key = place.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  if (!key) return fallback;
+  try {
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: found, error: findError } = await db.from("restaurants").select("id").eq("name_key", key).limit(1).maybeSingle();
+    if (findError) throw findError;
+    let id = found?.id as string | undefined;
+    const firstScan = !id;
+    if (!id) {
+      const { data: made, error } = await db.from("restaurants").insert({ name: place, name_key: key }).select("id").single();
+      if (error) throw error;
+      id = made.id as string;
+    }
+    const { error: menuError } = await db.from("menus").insert({ restaurant_id: id, source, dishes, sharing });
+    if (menuError) throw menuError;
+    return { id, firstScan };
+  } catch (e) {
+    console.error("could not save the menu", e instanceof Error ? e.message : JSON.stringify(e));
+    return fallback;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -158,11 +187,12 @@ Deno.serve(async (req) => {
       };
     });
 
-  // The menu database (so a place only needs scanning once) plugs in here: see migrations/0001_menus.sql.
+  const place = typeof parsed.place === "string" ? parsed.place.trim() : "";
+  const saved = await saveMenu(place, dishes, pdf ? "pdf" : "scan", parsed.sharing === true);
   return json({
-    id: crypto.randomUUID(),
-    place: typeof parsed.place === "string" ? parsed.place.trim() : "",
-    firstScan: true,
+    id: saved.id,
+    place,
+    firstScan: saved.firstScan,
     sharing: parsed.sharing === true,
     dishes,
   });

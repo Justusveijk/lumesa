@@ -75,6 +75,24 @@ export const copy = {
     later: 'Not now',
     note: 'Skipping is fine. You only need an account to subscribe.',
     unavailable: 'Accounts aren’t switched on in this build yet.',
+    emailMain: 'Continue with email',
+  },
+
+  email: {
+    title: 'What’s your email?',
+    sub: 'I’ll send you a 6-digit code. No password to forget.',
+    placeholder: 'you@example.com',
+    send: 'Send me a code',
+    codeTitle: 'Check your inbox.',
+    codeSub: (email: string) => `I sent a code to ${email}. It can take a minute.`,
+    codePlaceholder: '6-digit code',
+    verify: 'Log in',
+    resend: 'Send a new code',
+    other: 'Use another email',
+    badEmail: 'That doesn’t look like an email address.',
+    badCode: 'That code didn’t work. Check it, or ask for a new one.',
+    failed: 'I couldn’t send that. Wait a minute and try again.',
+    back: 'Back',
   },
 
   name: {

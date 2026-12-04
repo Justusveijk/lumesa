@@ -8,6 +8,7 @@
     "@expo-google-fonts/syne": "^0.4.2",
     "@expo/metro-runtime": "~58.0.18",
     "@react-native-async-storage/async-storage": "^2.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.1",
     "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
@@ -27,7 +28,8 @@
     "react-native": "0.88.1",
     "react-native-maps": "1.29.11",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.30.1"
+    "react-native-screens": "~4.30.1",
+    "react-native-url-polyfill": "^4.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

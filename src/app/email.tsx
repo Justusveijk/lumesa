@@ -1,51 +1,33 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
-import {
-  Body,
-  Cta,
-  Fine,
-  H1,
-  Pill,
-  Row,
-  Screen,
-  Stack,
-  TopBar,
-} from "../components/ui";
-import { copy } from "../copy/en";
-import { auth, BadCode } from "../services/auth";
-import { finishOnboarding, setAccount } from "../state/store";
-import { fonts, useTheme } from "../theme";
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Body, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
+import { copy } from '../copy/en';
+import { auth, BadCode } from '../services/auth';
+import { finishOnboarding, setAccount } from '../state/store';
+import { fonts, useTheme } from '../theme';
 
 /** Supabase sends 6 to 10 digits, depending on the project's 'Email OTP length' setting. */
 const MIN_CODE = 6;
 const MAX_CODE = 10;
 
-const looksLikeEmail = (s: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
+const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
 /** Sign in with a one-time code by email. Works in Expo Go, no Apple or Google needed. */
 export default function Email() {
   const theme = useTheme();
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState('');
   const c = copy.email;
 
   const send = async () => {
     if (!looksLikeEmail(email)) return setProblem(c.badEmail);
     setBusy(true);
-    setProblem("");
+    setProblem('');
     try {
       await auth.sendEmailCode(email);
       setSent(true);
@@ -59,14 +41,14 @@ export default function Email() {
   const verify = async (value = code) => {
     if (busy || value.length < MIN_CODE) return;
     setBusy(true);
-    setProblem("");
+    setProblem('');
     try {
       setAccount(await auth.verifyEmailCode(email, value));
       finishOnboarding();
       // Back to wherever they came from: the paywall, You, or the end of onboarding.
       if (router.canDismiss()) router.dismissAll();
-      if (!from) router.replace("/scan");
-      else router.replace(from === "paywall" ? "/paywall" : "/you");
+      if (!from) router.replace('/scan');
+      else router.replace(from === 'paywall' ? '/paywall' : '/you');
     } catch (e) {
       setProblem(e instanceof BadCode ? c.badCode : c.failed);
     } finally {
@@ -78,19 +60,9 @@ export default function Email() {
 
   return (
     <Screen spread={false}>
-      <TopBar
-        left={copy.brand}
-        right={<Pill label={c.back} onPress={() => router.back()} />}
-      />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingTop: 24, paddingBottom: 24 }}
-          showsVerticalScrollIndicator={false}
-        >
+      <TopBar left={copy.brand} right={<Pill label={c.back} onPress={() => router.back()} />} />
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: 24, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
           {!sent ? (
             <Stack>
               <H1>{c.title}</H1>
@@ -110,11 +82,7 @@ export default function Email() {
                 style={input}
               />
               {problem ? <Fine>{problem}</Fine> : null}
-              <Cta
-                label={c.send}
-                disabled={busy || email.trim() === ""}
-                onPress={send}
-              />
+              <Cta label={c.send} disabled={busy || email.trim() === ''} onPress={send} />
             </Stack>
           ) : (
             <Stack>
@@ -123,11 +91,10 @@ export default function Email() {
               <TextInput
                 value={code}
                 onChangeText={(t) => {
-                  const next = t.replace(/\D/g, "").slice(0, MAX_CODE);
+                  const next = t.replace(/\D/g, '').slice(0, MAX_CODE);
                   setCode(next);
                   // A code pasted or filled in from Mail arrives all at once: log straight in.
-                  if (next.length >= MIN_CODE && next.length - code.length > 1)
-                    verify(next);
+                  if (next.length >= MIN_CODE && next.length - code.length > 1) verify(next);
                 }}
                 onSubmitEditing={() => verify()}
                 placeholder={c.codePlaceholder}
@@ -140,19 +107,15 @@ export default function Email() {
                 style={[input, styles.code]}
               />
               {problem ? <Fine>{problem}</Fine> : null}
-              <Cta
-                label={c.verify}
-                disabled={busy || code.length < MIN_CODE}
-                onPress={() => verify()}
-              />
+              <Cta label={c.verify} disabled={busy || code.length < MIN_CODE} onPress={() => verify()} />
               <Row wrap>
                 <Pill label={c.resend} disabled={busy} onPress={send} />
                 <Pill
                   label={c.other}
                   onPress={() => {
                     setSent(false);
-                    setCode("");
-                    setProblem("");
+                    setCode('');
+                    setProblem('');
                   }}
                 />
               </Row>
@@ -165,13 +128,6 @@ export default function Email() {
 }
 
 const styles = StyleSheet.create({
-  input: {
-    height: 56,
-    borderWidth: 2,
-    borderRadius: 18,
-    paddingHorizontal: 18,
-    fontFamily: fonts.semi,
-    fontSize: 17,
-  },
-  code: { fontSize: 24, letterSpacing: 6, textAlign: "center" },
+  input: { height: 56, borderWidth: 2, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 17, letterSpacing: 0 },
+  code: { fontSize: 24, letterSpacing: 6, textAlign: 'center' },
 });

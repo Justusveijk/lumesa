@@ -41,5 +41,5 @@ export default function Name() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 56, borderWidth: 2, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16 },
+  input: { height: 56, borderWidth: 2, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
 });

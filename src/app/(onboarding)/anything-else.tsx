@@ -44,5 +44,5 @@ export default function AnythingElse() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 150, borderWidth: 2, borderRadius: 20, padding: 18, fontFamily: fonts.body, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' },
+  input: { height: 150, borderWidth: 2, borderRadius: 20, padding: 18, fontFamily: fonts.body, fontSize: 16, lineHeight: 23, letterSpacing: 0, textAlignVertical: 'top' },
 });

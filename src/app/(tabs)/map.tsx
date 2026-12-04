@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState, type ComponentType } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Feature } from '../../components/Feature';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
@@ -120,6 +120,7 @@ function PlaceMap() {
       ) : null}
       {maps && first ? (
         <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)}>
+          <SafeAreaProvider>
           <View style={{ flex: 1, backgroundColor: theme.bg }}>
             {full ? lamps() : null}
             <SafeAreaView edges={['top']} style={styles.fullTop}>
@@ -139,6 +140,7 @@ function PlaceMap() {
               </SafeAreaView>
             ) : null}
           </View>
+          </SafeAreaProvider>
         </Modal>
       ) : null}
 

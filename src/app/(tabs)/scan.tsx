@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
@@ -172,6 +172,7 @@ export default function Scan() {
       {note ? <Fine center>{note}</Fine> : null}
 
       <Modal visible={full} animationType="slide" onRequestClose={() => setFull(false)} supportedOrientations={['portrait']}>
+        <SafeAreaProvider>
         <ThemeProvider palette={night}>
         <View style={{ flex: 1, backgroundColor: '#000' }}>
           {full && permission?.granted ? <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} /> : null}
@@ -192,6 +193,7 @@ export default function Scan() {
           </SafeAreaView>
         </View>
         </ThemeProvider>
+        </SafeAreaProvider>
       </Modal>
 
       {whereOn || (wrappedOn && visits.length > 0) ? (

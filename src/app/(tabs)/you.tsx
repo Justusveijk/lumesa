@@ -9,7 +9,6 @@ import { copy } from '../../copy/en';
 import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
-import { providerName } from '../../services/auth';
 import type { DrinkStyle } from '../../engine/types';
 import { resetTaste, stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -39,10 +38,10 @@ export default function You() {
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
-      <TopBar left={person.name || copy.you.title} right={account ? (person.handle ? `@${person.handle}` : providerName[account.provider]) : copy.you.guest} />
+      <TopBar left={person.name || copy.you.title} right={account ? (person.handle ? `@${person.handle}` : <Pill label={copy.you.addName} onPress={() => router.push('/name')} />) : copy.you.guest} />
 
-      <Row gap={16}>
-        <Lamp size={64} level={level} />
+      <Row gap={0} style={{ marginHorizontal: -34, marginVertical: -20 }}>
+        <Lamp size={64} level={level} style={{ margin: 34 }} />
         <View style={{ flex: 1, gap: 4 }}>
           <Caps>{copy.you.lampLabel}</Caps>
           <Body style={{ fontSize: 14, lineHeight: 20 }}>{copy.you.lampLevels[level - 1]}</Body>

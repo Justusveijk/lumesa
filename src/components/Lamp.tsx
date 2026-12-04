@@ -5,6 +5,7 @@ import { WHITE, WINE } from '../theme/colors';
 
 export type LampMood =
   | 'idle' // breathes, and blinks now and then
+  | 'glow' // a slow, calm glow, no blink
   | 'still' // lit, not moving
   | 'think' // flickers while it reads
   | 'flare' // found it
@@ -54,8 +55,10 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
     };
     const to = (v: Animated.Value, toValue: number, duration: number, easing = Easing.inOut(Easing.ease)) =>
       Animated.timing(v, { toValue, duration, easing, useNativeDriver: true });
+    // Each value settles on its own, so a loop that starts right after on one value
+    // can't cancel the others (a lean that never came back after a swipe).
     const settle = () => {
-      run(Animated.parallel([to(scale, 1, 200), to(glow, 1, 200), to(dim, 1, 200), to(shiftX, 0, 200), to(shiftY, 0, 200)]));
+      [scale, glow, dim, shiftX, shiftY].forEach((v) => run(to(v, v === shiftX || v === shiftY ? 0 : 1, 200)));
     };
 
     if (tone === 'off' || tone === 'unlit' || reduceMotion.current || mood === 'still') {
@@ -75,6 +78,9 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
       );
       // The blink: a soft dip in brightness every few seconds.
       run(Animated.loop(Animated.sequence([Animated.delay(5200), to(dim, 0.55, 110), to(dim, 1, 160), Animated.delay(1500)])));
+    } else if (mood === 'glow') {
+      settle();
+      run(Animated.loop(Animated.sequence([to(glow, 1.18, 3200), to(glow, 1, 3200)])));
     } else if (mood === 'think') {
       const steps = [0.7, 1, 0.8, 1, 0.62, 1, 0.9, 1];
       run(Animated.loop(Animated.sequence(steps.map((v, i) => to(dim, v, 110 + (i % 3) * 70)))));
@@ -110,8 +116,8 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, label, lab
     return () => running.forEach((a) => a.stop());
   }, [mood, tone, scale, glow, dim, shiftX, shiftY]);
 
-  const fill = tone === 'white' ? WHITE : WINE;
-  const ink = tone === 'white' ? WINE : WHITE;
+  const fill = tone === 'white' ? WHITE : theme.lamp;
+  const ink = tone === 'white' ? WINE : theme.lampInk;
   const glowColor = tone === 'white' ? 'rgba(255,255,255,0.6)' : theme.glow;
   const strength = 0.45 + level * 0.11; // level 1 is faint, level 5 is full
 

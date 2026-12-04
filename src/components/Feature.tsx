@@ -6,17 +6,17 @@ import { useStore } from '../state/store';
 import { fonts, useTheme } from '../theme';
 import { WHITE, WINE } from '../theme/colors';
 import { Lamp } from './Lamp';
-import { Body, Caps, H1 } from './ui';
+import { Body, H1 } from './ui';
 
 /** Soft grey shapes that hint at what's coming, breathing slowly. */
 function Skeleton() {
   const theme = useTheme();
-  const pulse = useRef(new Animated.Value(0.45)).current;
+  const pulse = useRef(new Animated.Value(0.6)).current;
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.45, duration: 2200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.9, duration: 3200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.6, duration: 3200, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
       ]),
     );
     loop.start();
@@ -46,15 +46,25 @@ export function BetaBadge() {
   );
 }
 
-/** The page people see while a feature is switched off: a skeleton, the lamp, and a line from Lumesa. */
+/** A small, softly glowing "Coming soon" tag. Same height as the Beta badge, so pages line up. */
+export function SoonBadge() {
+  const theme = useTheme();
+  return (
+    <View style={[styles.soon, { borderColor: theme.line }]}>
+      <Lamp size={8} mood="glow" />
+      <Animated.Text allowFontScaling={false} style={[styles.badgeText, { color: theme.text }]}>
+        {copy.soon.label}
+      </Animated.Text>
+    </View>
+  );
+}
+
+/** The page people see while a feature is switched off: a skeleton and a short line from Lumesa. */
 export function ComingSoon({ feature }: { feature: FeatureKey }) {
   const c = copy.soon[feature];
   return (
     <View style={{ gap: 22 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Lamp size={44} mood="think" />
-        <Caps>{copy.soon.label}</Caps>
-      </View>
+      <SoonBadge />
       <H1>{c.title}</H1>
       <Body>{c.sub}</Body>
       <Skeleton />
@@ -92,5 +102,6 @@ export function Feature({ name, children }: { name: FeatureKey; children?: React
 
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', height: 26, paddingHorizontal: 10, borderRadius: 13, backgroundColor: WINE, justifyContent: 'center' },
+  soon: { alignSelf: 'flex-start', height: 26, paddingHorizontal: 10, borderRadius: 13, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   badgeText: { color: WHITE, fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
 });

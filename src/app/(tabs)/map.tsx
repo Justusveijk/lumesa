@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Feature } from '../../components/Feature';
@@ -32,6 +32,7 @@ function PlaceMap() {
   const [selected, setSelected] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [full, setFull] = useState(false);
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const maps = useMemo(loadMaps, []);
   const c = copy.map;
 
@@ -44,6 +45,11 @@ function PlaceMap() {
     const v = visits.find((x) => x.menuId === menuId);
     return v ? (v.picks[v.chosen] ?? v.picks[0])?.dish.name : undefined;
   };
+
+  // With no lamps yet, the map still opens: centred on where you are.
+  useEffect(() => {
+    if (pinPlaces && pinned.length === 0 && !here) currentSpot().then((s) => s && setHere({ lat: s.lat, lng: s.lng })).catch(() => {});
+  }, [pinPlaces, pinned.length, here]);
 
   if (!pinPlaces) {
     const allow = async () => {
@@ -78,7 +84,7 @@ function PlaceMap() {
     } else setNote(c.notFound(place));
   };
 
-  const first = pinned[0] ? spots[pinned[0].id] : null;
+  const first = pinned[0] ? spots[pinned[0].id] : here;
   const place = pinned.find((m) => m.id === selected) ?? null;
   const last = place ? lastDish(place.id) : undefined;
 
@@ -95,7 +101,7 @@ function PlaceMap() {
           const size = Math.min(44, 22 + count(m.id) * 5);
           return (
             <maps.Marker key={m.id} coordinate={{ latitude: spots[m.id].lat, longitude: spots[m.id].lng }} title={m.place} onPress={() => setSelected(m.id)}>
-              <View style={[styles.lamp, { width: size, height: size, borderRadius: size / 2 }, selected === m.id && styles.lampOn]} />
+              <View style={[styles.lamp, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.lamp, shadowColor: theme.lamp }, selected === m.id && styles.lampOn]} />
             </maps.Marker>
           );
         })}
@@ -106,7 +112,7 @@ function PlaceMap() {
     <>
       <H1>{c.title}</H1>
       {pinned.length === 0 ? <Body>{c.empty}</Body> : null}
-      {pinned.length > 0 && first ? (
+      {first ? (
         maps ? (
           <View style={styles.map}>
             {full ? null : lamps()}
@@ -186,9 +192,8 @@ function PlaceMap() {
 }
 
 export default function MapTab() {
-  const on = useStore((s) => s.features.map !== 'off');
   return (
-    <Screen scroll edges={['top']} style={[{ paddingBottom: BAR_SPACE + 24 }, !on && { justifyContent: 'center' }]}>
+    <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="map">
         <PlaceMap />
       </Feature>

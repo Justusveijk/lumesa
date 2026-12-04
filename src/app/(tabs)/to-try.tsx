@@ -67,7 +67,7 @@ function List() {
 export default function ToTryTab() {
   const on = useStore((s) => s.features.toTry !== 'off');
   return (
-    <Screen scroll edges={['top']} style={[{ paddingBottom: BAR_SPACE + 24 }, !on && { justifyContent: 'center' }]}>
+    <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="toTry">
         <List />
       </Feature>

@@ -12,6 +12,10 @@ export type Palette = {
   inverseBg: string;
   inverseText: string;
   link: string;
+  /** The lamp's own light: warm white at night so it reads as a light, wine by day. */
+  lamp: string;
+  /** Text and marks drawn on the lamp. */
+  lampInk: string;
 };
 
 export const night: Palette = {
@@ -21,10 +25,12 @@ export const night: Palette = {
   dim: '#B9A9A4',
   soft: '#2B1C1F',
   line: 'rgba(245,237,232,0.25)',
-  glow: 'rgba(205,70,92,0.75)',
+  glow: 'rgba(255,236,222,0.55)',
   inverseBg: '#F5EDE8',
   inverseText: '#1C1113',
   link: '#F0A3AE',
+  lamp: '#FFF3EA',
+  lampInk: '#1C1113',
 };
 
 export const day: Palette = {
@@ -38,6 +44,8 @@ export const day: Palette = {
   inverseBg: '#1A0E0C',
   inverseText: '#FFFFFF',
   link: WINE,
+  lamp: WINE,
+  lampInk: WHITE,
 };
 
 /** The reveal is the only full-colour screen. */
@@ -52,4 +60,6 @@ export const reveal: Palette = {
   inverseBg: WHITE,
   inverseText: WINE,
   link: WHITE,
+  lamp: WHITE,
+  lampInk: WINE,
 };

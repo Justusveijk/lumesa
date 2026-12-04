@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useFeature } from '../../components/Feature';
+import { SoonBadge, useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp } from '../../components/Lamp';
 import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Stat, Strong, TopBar } from '../../components/ui';
@@ -28,13 +28,16 @@ export default function You() {
   const st = stats(visits);
   const toJudge = visits.find((v) => !v.verdict);
   const h = copy.you.statsHelp;
-  const drinkNames = (liked: boolean) =>
-    (Object.entries(profile.drinks ?? {}) as [DrinkStyle, boolean][])
-      .filter(([, v]) => v === liked)
-      .map(([k]) => copy.drinks.styles[k]?.[0].toLowerCase())
-      .filter(Boolean)
-      .join(', ');
-  const drinkLine = copy.you.drinksSome(drinkNames(true), drinkNames(false));
+  const liked = (Object.entries(profile.drinks ?? {}) as [DrinkStyle, boolean][])
+    .filter(([, v]) => v)
+    .map(([k]): string | undefined => copy.drinks.styles[k]?.[0])
+    .filter((n): n is string => !!n);
+  const SHOW = 5;
+  const tag = (label: string) => (
+    <View key={label} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: theme.line, justifyContent: 'center' }}>
+      <Fine style={{ color: theme.text }}>{label}</Fine>
+    </View>
+  );
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
@@ -94,15 +97,25 @@ export default function You() {
 
       <Box>
         <Caps>{copy.you.drinksLabel}</Caps>
-        <H2>{copy.you.drinksTitle}</H2>
-        <Body style={{ fontSize: 15, lineHeight: 21 }}>{drinkLine || copy.you.drinksNone}</Body>
+        <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
+        {liked.length ? (
+          <Row wrap gap={8}>
+            {liked.slice(0, SHOW).map(tag)}
+            {liked.length > SHOW ? tag(copy.you.drinksMore(liked.length - SHOW)) : null}
+          </Row>
+        ) : (
+          <Body style={{ fontSize: 15, lineHeight: 21 }}>{copy.you.drinksNone}</Body>
+        )}
         <Row>
-          <Pill label={copy.you.drinksCta} onPress={() => router.push('/drinks')} />
+          <Pill label={liked.length ? copy.you.drinksEdit : copy.you.drinksCta} onPress={() => router.push('/drinks')} />
         </Row>
       </Box>
 
       <Box>
-        <Caps>{copy.you.palateLabel}</Caps>
+        <Row gap={10}>
+          <Caps>{copy.you.palateLabel}</Caps>
+          {palateOn ? null : <SoonBadge />}
+        </Row>
         <H2>{copy.you.palateTitle}</H2>
         <Body style={{ fontSize: 15, lineHeight: 21 }}>{palateOn ? copy.palate.tap : copy.you.palateSub}</Body>
         <Row wrap gap={8}>
@@ -127,7 +140,7 @@ export default function You() {
           }}
         />
         <Pill label={copy.you.editRules} onPress={() => router.push({ pathname: '/rules', params: { edit: '1' } })} />
-        {account ? <Pill label={copy.you.addName} onPress={() => router.push('/name')} /> : null}
+        {account ? <Pill label={person.name || person.handle ? copy.you.editName : copy.you.addName} onPress={() => router.push('/name')} /> : null}
         {!account ? <Pill label={copy.you.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'you' } })} /> : null}
         <Pill label={copy.you.settings} onPress={() => router.push('/settings')} />
       </Row>

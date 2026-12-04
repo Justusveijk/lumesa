@@ -349,6 +349,11 @@ export function setPerson(name: string, handle: string) {
   set({ person: { name: name.trim(), handle: clean } });
 }
 
+/** The store's answer at start-up: a lapsed subscription turns Lumesa+ off again. */
+export function setSubscribed(active: boolean) {
+  if (state.plan.sub !== active) set({ plan: { ...state.plan, sub: active } });
+}
+
 export function applyGrant(grant: Grant) {
   set({
     plan: grant.kind === 'sub' ? { ...state.plan, sub: true } : { ...state.plan, picksLeft: state.plan.picksLeft + grant.picks },

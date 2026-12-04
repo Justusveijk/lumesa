@@ -3,8 +3,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { purchases } from '../services/purchases';
 import { startSync } from '../services/sync';
-import { hydrate, useStore } from '../state/store';
+import { hydrate, setSubscribed, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -37,6 +38,19 @@ export default function RootLayout() {
   useEffect(() => {
     if (hydrated) return startSync();
   }, [hydrated]);
+
+  // Ask the store whether Lumesa+ is still active, and tie purchases to the signed-in account.
+  const accountId = useStore((s) => (s.account && !s.account.id.startsWith('demo-') ? s.account.id : null));
+  useEffect(() => {
+    if (!hydrated) return;
+    purchases
+      .identify(accountId)
+      .then(() => purchases.isSubscribed())
+      .then((active) => {
+        if (active !== null) setSubscribed(active);
+      })
+      .catch(() => {});
+  }, [hydrated, accountId]);
 
   const ready = (fontsLoaded || !!fontError) && hydrated;
   useEffect(() => {

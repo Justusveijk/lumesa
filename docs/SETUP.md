@@ -60,18 +60,26 @@ What signing in does: the taste profile and visits are copied to `profiles` and 
 
 Google comes after this; Apple requires Sign in with Apple whenever Google is offered.
 
-## 3. Payments (half a day, plus Apple's review of the products)
+## 3. Payments (Lumesa+)
 
-Needs: App Store Connect products and a RevenueCat account.
+The code is in `src/services/purchases.ts` and uses RevenueCat. It only runs in a real build, not Expo Go.
 
-- Create three products: Lumesa+ yearly (€39.99), Lumesa+ monthly (€5.99), a student yearly plan (€17.99) and a consumable pack of 3 picks (€3.99).
-- Give both subscriptions a 7-day free introductory offer. The app says "First 7 days free", so the store must match (`trialDays` in `src/services/config.ts`).
-- Everyone gets 2 free picks each calendar month (`freePicksPerMonth`).
-- Replace `notConnected` in `src/services/purchases.ts` with a version that calls `react-native-purchases`.
-  `products()` should return the store's localised prices; the paywall already shows them.
-- Guests can't buy: the paywall sends them to log in first. That's already built.
-- Student pricing (€14.99 a year) is a button that says "opens soon". It needs a verified student email
-  and an introductory or promotional offer in App Store Connect.
+1. **App Store Connect** > your app > Subscriptions: create a group "Lumesa+" with two auto-renewing products,
+   for example `lumesa_plus_monthly` (€5.99) and `lumesa_plus_yearly` (€39.99). Give both a **7-day free
+   introductory offer** (the paywall says "First 7 days free"; `trialDays` in `src/services/config.ts`).
+   Under In-App Purchases, add a consumable `lumesa_pack_3` (€3.99) for 3 extra picks.
+   You also need the Paid Apps agreement, tax and bank details filled in.
+2. **RevenueCat** (free to start): create a project, add the iOS app with bundle id `app.numinalabs.lumesa`
+   and connect it to App Store Connect (it walks you through the key).
+   - Entitlement: `plus`, with both subscription products attached.
+   - Offering: mark one as **current**, with the monthly product in the *Monthly* package, the yearly in the
+     *Annual* package, and the consumable in a custom package with the identifier `pack`.
+3. Copy RevenueCat's public iOS API key (starts with `appl_`) into the build's environment variables as
+   `EXPO_PUBLIC_REVENUECAT_IOS_KEY`.
+4. Test with a Sandbox tester (App Store Connect > Users and Access > Sandbox) on a TestFlight build.
+
+The app asks the store at start-up whether Lumesa+ is still active, so a cancelled subscription switches
+itself off. Purchases are tied to the signed-in account. The student plan (€17.99 a year) still says "opens soon".
 
 ## 4. Before submitting to the App Store
 
@@ -126,7 +134,8 @@ Expo Go is for quick testing. TestFlight and the App Store need a real build, ma
 1. `npm install -g eas-cli`, then `eas login` with your Expo account.
 2. In the project: `eas init` (links it to an Expo project and writes its id into app.json).
 3. On expo.dev, open the project > **Environment variables** and add, for both *preview* and *production*:
-   `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, and later `EXPO_PUBLIC_APPLE_SIGN_IN=on`.
+   `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, and later `EXPO_PUBLIC_APPLE_SIGN_IN=on`
+   and `EXPO_PUBLIC_REVENUECAT_IOS_KEY`.
    The `.env` file is not uploaded to the build, so the build only knows what is set here.
 4. `eas build --platform ios --profile production`. The first time, EAS asks to sign in to your Apple
    Developer account and creates the certificates and the App ID `app.numinalabs.lumesa` for you.

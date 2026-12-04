@@ -1,0 +1,7 @@
+# The app sends its own key (MESA_APP_KEY), not a Supabase login token,
+# so Supabase's built-in token check is switched off for these two functions.
+[functions.read-menu]
+verify_jwt = false
+
+[functions.features]
+verify_jwt = false

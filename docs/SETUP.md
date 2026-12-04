@@ -7,13 +7,20 @@ Each one is behind a single file, so the screens don't change.
 
 Needs: a free Supabase account and an Anthropic API key.
 
-1. Create a Supabase project. Install the CLI and run `supabase link` inside `server/`.
-2. Set the secrets:
+1. Create a Supabase project at supabase.com. Note its project ref (the letters in its URL).
+2. In the Supabase dashboard, open the SQL editor, paste all of `server/supabase/setup.sql` and run it.
+   That creates the tables, puts the built features in beta and adds the beta code `lamp`.
+3. Install the CLI and connect it (run these inside `server/`):
+   - `brew install supabase/tap/supabase`
+   - `supabase login`
+   - `supabase link --project-ref YOUR_PROJECT_REF`
+4. Set the secrets:
    - `supabase secrets set ANTHROPIC_API_KEY=...`
-   - `supabase secrets set ANTHROPIC_MODEL=...` (a current model id from Anthropic's docs; start with a small, cheap one)
-   - `supabase secrets set MESA_APP_KEY=...` (any long random string)
-3. `supabase functions deploy read-menu`
-4. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_API_KEY`.
+   - `supabase secrets set ANTHROPIC_MODEL=claude-haiku-5-5` (the small, cheap model; check Anthropic's docs for the current id)
+   - `supabase secrets set MESA_APP_KEY=...` (any long random string, for example from `openssl rand -hex 24`)
+5. `supabase functions deploy read-menu --no-verify-jwt` and `supabase functions deploy features --no-verify-jwt`
+6. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_API_URL` (`https://YOUR_PROJECT_REF.supabase.co/functions/v1`)
+   and `EXPO_PUBLIC_API_KEY` (the same string as `MESA_APP_KEY`). Restart Expo with `npx expo start -c`.
 
 Be aware:
 - `server/supabase/functions/read-menu/index.ts` has **not been run against a live key**. Test it with

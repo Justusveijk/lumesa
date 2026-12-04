@@ -80,12 +80,12 @@ export const copy = {
 
   email: {
     title: 'What’s your email?',
-    sub: 'I’ll send you a 6-digit code. No password to forget.',
+    sub: 'I’ll send you a code. No password to forget.',
     placeholder: 'you@example.com',
     send: 'Send me a code',
     codeTitle: 'Check your inbox.',
     codeSub: (email: string) => `I sent a code to ${email}. It can take a minute.`,
-    codePlaceholder: '6-digit code',
+    codePlaceholder: 'The code',
     verify: 'Log in',
     resend: 'Send a new code',
     other: 'Use another email',

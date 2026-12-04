@@ -8,6 +8,7 @@ import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, pending, scanBus } from '../../nav';
+import { prepareMenuPhoto } from '../../services/photo';
 import { canPick, knownPlaces, picksAvailable, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -56,8 +57,8 @@ export default function Scan() {
     if (!ready || !camera.current) return;
     busy.current = true;
     try {
-      const photo = await camera.current.takePictureAsync({ base64: true, quality: 0.5, shutterSound: false });
-      addPage(photo?.base64);
+      const photo = await camera.current.takePictureAsync({ quality: 0.8, shutterSound: false });
+      if (photo) addPage(await prepareMenuPhoto(photo.uri, photo.width, photo.height));
     } catch {
       // The camera was interrupted. Nothing to do; the person can tap again.
     } finally {
@@ -72,12 +73,12 @@ export default function Scan() {
     if (!canPick()) return router.push('/paywall');
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      base64: true,
-      quality: 0.5,
+      quality: 0.9,
       allowsMultipleSelection: true,
       selectionLimit: MAX_PAGES - pages.length,
     });
-    if (!result.canceled) result.assets.forEach((a) => addPage(a.base64));
+    if (result.canceled) return;
+    for (const a of result.assets) addPage(await prepareMenuPhoto(a.uri, a.width, a.height));
   };
 
   const again = (menuId: string) => {

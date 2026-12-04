@@ -52,6 +52,10 @@ Rules:
   (a grape such as Syrah, a beer style such as IPA, a house cocktail). One plain sentence of at most 90 characters,
   in English, saying what it is and how it tastes. Leave it out for cola, water, lemonade, "house red" and the like, and for food.`;
 
+/** Works out the image type from the first bytes, so a PNG or WebP isn't sent as a JPEG. */
+const mediaType = (b64: string) =>
+  b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("R0lG") ? "image/gif" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type",
@@ -89,19 +93,23 @@ Deno.serve(async (req) => {
     headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model,
-      max_tokens: 8000,
+      max_tokens: 12000,
       messages: [
         {
           role: "user",
           content: [
-            ...(images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data } })),
+            ...(images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: mediaType(data), data } })),
             { type: "text", text: PROMPT },
           ],
         },
       ],
     }),
   });
-  if (!res.ok) return json({ error: "reader failed" }, 502);
+  if (!res.ok) {
+    // Shows up under Edge Functions > read-menu > Logs. Never logs the key or the images.
+    console.error("anthropic error", res.status, (await res.text()).slice(0, 500));
+    return json({ error: "reader failed" }, 502);
+  }
 
   const data = await res.json();
   const text: string = data?.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
@@ -109,6 +117,7 @@ Deno.serve(async (req) => {
   try {
     parsed = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
   } catch {
+    console.error("could not parse the reader's answer", data?.stop_reason, text.slice(0, 300));
     return json({ error: "unreadable" }, 502);
   }
   if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);

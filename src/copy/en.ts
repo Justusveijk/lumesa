@@ -203,7 +203,7 @@ export const copy = {
 
   reveal: {
     close: 'Close',
-    scrollHint: 'Swipe up for N°2 and N°3',
+    scrollHint: 'Swipe up for the rest',
     share: 'Show the table',
     menu: 'Whole menu',
     whatIsIt: (drink: string) => `What’s ${/^[aeiou]/i.test(drink) ? 'an' : 'a'} ${drink}?`,
@@ -211,7 +211,7 @@ export const copy = {
     backAgain: (dish: string) => `Back again. Last time: the ${dish}.`,
     somethingNew: 'Something new this time',
     nothingNew: 'You’ve had everything that fits. Respect.',
-    sharing: 'Small plates. Order all three and share.',
+    sharing: 'Small plates. Order these together and share.',
     chefPick: 'The kitchen’s pick too',
     noDrinks: 'Snap the drinks page too and I’ll pair something.',
     chosen: 'Good choice',

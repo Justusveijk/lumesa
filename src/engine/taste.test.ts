@@ -156,3 +156,11 @@ test('tonight\'s mood changes the picks but never the saved taste', () => {
   const lamb = cafeLinde.dishes.find((d) => d.features.includes('lamb'))!;
   assert.equal(pairingFor(lamb, cafeLinde, [], withMood(base, { drinking: 'none' }).drinks)?.drinkKind, 'soft');
 });
+
+test('a sharing menu gets five plates, all different dishes', () => {
+  const p = swipe({ 'Lamb shoulder': true, Burrata: true, 'Green curry': true, Oysters: false });
+  const picks = pick(p, { ...cafeLinde, sharing: true });
+  assert.equal(picks.length, 5);
+  assert.equal(new Set(picks.map((x) => x.dish.id)).size, 5);
+  assert.equal(pick(p, cafeLinde).length, 3);
+});

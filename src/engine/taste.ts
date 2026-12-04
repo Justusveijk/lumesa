@@ -171,9 +171,25 @@ export function pick(profile: TasteProfile, menu: Menu): Pick[] {
       return { e, value: 0.45 * e.score + 0.55 * novelty + bold };
     })
     .sort((a, b) => b.value - a.value)[0];
-  out.push(make((wildcard ?? { e: rest[0] }).e, 'wildcard'));
+  const wild = (wildcard ?? { e: rest[0] }).e;
+  out.push(make(wild, 'wildcard'));
+  // Small plates are ordered several at a time: add two more, each unlike what's already on the table.
+  if (menu.sharing) {
+    let left = rest.filter((e) => e !== wild && e.score >= 0.45);
+    for (let n = 0; n < SHARING_EXTRA && left.length > 0; n++) {
+      const chosen = out.map((p) => p.dish.features);
+      const next = left
+        .map((e) => ({ e, value: e.score - 0.3 * Math.max(...chosen.map((f) => similarity(e.dish.features, f))) }))
+        .sort((a, b) => b.value - a.value)[0].e;
+      out.push(make(next, 'different'));
+      left = left.filter((e) => e !== next);
+    }
+  }
   return out;
 }
+
+/** How many extra plates to suggest on a sharing menu, on top of the usual three. */
+const SHARING_EXTRA = 2;
 
 const has = (d: Dish, ...fs: Feature[]) => fs.some((f) => d.features.includes(f));
 

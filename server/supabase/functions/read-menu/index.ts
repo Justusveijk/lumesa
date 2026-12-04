@@ -8,6 +8,7 @@
 // Secrets to set (supabase secrets set NAME=value):
 //   ANTHROPIC_API_KEY   your Anthropic key
 //   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
+//   ANTHROPIC_WORKSPACE_ID  optional; only for API keys that aren't scoped to a workspace
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
 
 const FEATURES = [
@@ -75,6 +76,7 @@ Deno.serve(async (req) => {
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
   const model = Deno.env.get("ANTHROPIC_MODEL");
+  const workspace = Deno.env.get("ANTHROPIC_WORKSPACE_ID");
   if (!apiKey || !model) return json({ error: "server not configured" }, 500);
 
   let body: { images?: unknown; image?: unknown };
@@ -90,7 +92,13 @@ Deno.serve(async (req) => {
 
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    headers: {
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+      // Only needed for keys that aren't tied to one workspace.
+      ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
+    },
     body: JSON.stringify({
       model,
       max_tokens: 12000,

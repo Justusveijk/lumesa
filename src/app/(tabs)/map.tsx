@@ -118,7 +118,7 @@ function PlaceMap() {
         <Pill
           label={c.imHere}
           onPress={() => {
-            setHereAt({ name: picked.name, spot: { lat: picked.lat, lng: picked.lng } });
+            setHereAt({ id: picked.id.startsWith('try-') ? undefined : picked.id, name: picked.name, address: picked.address, spot: { lat: picked.lat, lng: picked.lng } });
             setFull(false);
             router.replace('/scan');
           }}

@@ -79,6 +79,10 @@ export type Menu = {
   sharing?: boolean;
   /** True when this user's scan created the menu. */
   firstScan?: boolean;
+  /** The server's id for this one scan, used to tie it to a real place afterwards. */
+  scanId?: string;
+  /** True when the server already saved it under a real place. */
+  linked?: boolean;
 };
 
 export type Weights = Partial<Record<Feature, number>>;

@@ -88,7 +88,7 @@ export type State = Saved & {
   /** Tonight's vibe, from the reading screen. Not saved; shapes the next picks only. */
   tonight: Mood | null;
   /** "I'm here", tapped on the map: the next menu scanned belongs to this place. Not saved. */
-  hereAt: { name: string; spot: Spot; at: number } | null;
+  hereAt: { id?: string; name: string; address?: string; spot: Spot; at: number } | null;
 };
 
 const KEY = 'mesa.v1';
@@ -497,7 +497,7 @@ export function markSeen(key: string) {
 }
 
 /** Remembers the place tapped on the map as where you are, for the next scan (up to an hour). */
-export function setHereAt(place: { name: string; spot: Spot } | null) {
+export function setHereAt(place: { id?: string; name: string; address?: string; spot: Spot } | null) {
   set({ hereAt: place ? { ...place, at: Date.now() } : null });
 }
 export const hereNow = () => (state.hereAt && Date.now() - state.hereAt.at < 3600_000 ? state.hereAt : null);

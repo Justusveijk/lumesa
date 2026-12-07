@@ -21,7 +21,7 @@ Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Neth
 | Visits: which dish was picked, what you chose, whether it was right, tonight's vibe | When you use Lumesa | To learn your taste, and for anonymous statistics | On your phone; on our server if you have an account |
 | Email address | If you sign in with email | To sign you in | Our server (Supabase) |
 | Apple ID sign-in | If you use Sign in with Apple | To sign you in. Apple may hide your real email | Our server |
-| Location | Only if you allow it, while the app is open | To pin restaurants on your map | On your phone. We don't send your location to our server |
+| Location | Only if you allow it, while the app is open | To pin restaurants on your map and to find restaurants near you by name | Your exact location stays on your phone. To find places near you, a rough position (rounded to about a kilometre) and the map area you're looking at are sent to our server and on to Apple Maps for the search. They aren't stored |
 | Payments | If you buy Lumesa+ | Handled by Apple. We only learn that you subscribed | Apple |
 
 ## Who else handles data

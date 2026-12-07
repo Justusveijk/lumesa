@@ -6,6 +6,7 @@ Each one is behind a single file, so the screens don't change.
 ## 0. Friends tables (two minutes)
 
 In the Supabase SQL editor, paste and run `server/supabase/migrations/0005_tables.sql`, then `0006_table_plans.sql` (chairs, and the vote on when).
+Also run `0007_places.sql`: it lets the server file each menu under its real place (Apple Maps id, address, spot), not just a name.
 It adds tables, seats, invite codes and votes, all reachable only through functions that check
 the caller sits at the table. Safe to run more than once. Invite links look like `lumesa://join?code=ABC123`.
 

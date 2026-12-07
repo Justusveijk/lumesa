@@ -6,7 +6,8 @@ import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/
 import { copy } from '../copy/en';
 import type { Menu } from '../engine/types';
 import { pending } from '../nav';
-import { locatePlace } from '../services/location';
+import { currentSpot, locatePlace } from '../services/location';
+import { matchPlace } from '../services/places';
 import { MenuError, menuService } from '../services/menu';
 import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit } from '../state/store';
 
@@ -53,7 +54,10 @@ export default function Reading() {
           const { images, pdf } = pending;
           if (images.length === 0 && !pdf) throw new MenuError('unreadable');
           // Never shorter than a beat, so the lamp gets to think.
-          [menu] = await Promise.all([menuService.read({ images, pdf }), wait(1800)]);
+          // "I'm here" was tapped on the map: the server files this menu under that exact place.
+          const at = hereNow();
+          const place = at?.id ? { id: at.id, name: at.name, address: at.address ?? '', lat: at.spot.lat, lng: at.spot.lng } : null;
+          [menu] = await Promise.all([menuService.read({ images, pdf, place }), wait(1800)]);
         }
         if (!alive) return;
         if (!menu) throw new MenuError('unreadable');
@@ -79,8 +83,19 @@ export default function Reading() {
           // "I'm here" was tapped on the map: that's exactly where this menu belongs.
           setSpot(placeId, here.spot);
           setHereAt(null);
-        } else if (mode !== 'known' && scanned.source !== 'demo' && scanned.place && getState().pinPlaces && !getState().spots[placeId]) {
-          locatePlace(scanned.place).then((spot) => spot && setSpot(placeId, spot));
+        } else if (mode !== 'known' && scanned.source !== 'demo' && scanned.place) {
+          // Otherwise, look the menu's name up nearby. A clear match ties the menu to that real
+          // place on the server and pins it; no clear match, and it stays filed by name.
+          const pin = getState().pinPlaces && !getState().spots[placeId];
+          currentSpot()
+            .then((spot) => matchPlace(scanned.place, spot))
+            .then((match) => {
+              if (match) {
+                if (pin) setSpot(placeId, { lat: match.lat, lng: match.lng });
+                if (scanned.scanId && !scanned.linked) menuService.link(scanned.scanId, match);
+              } else if (pin) locatePlace(scanned.place).then((spot) => spot && setSpot(placeId, spot));
+            })
+            .catch(() => {});
         }
         router.replace(startVisit(menu) ? '/reveal' : '/paywall');
       } catch (e) {

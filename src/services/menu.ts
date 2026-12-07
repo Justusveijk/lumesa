@@ -10,8 +10,13 @@ export class MenuError extends Error {
 
 export interface MenuService {
   /** Reads a menu from one photo per page. Each is a base64 JPEG without the data-URL prefix. */
-  read(input: { images: string[]; pdf?: string | null }): Promise<Menu>;
+  read(input: { images: string[]; pdf?: string | null; place?: PlaceRef | null }): Promise<Menu>;
+  /** Tells the server which real place a menu that was just scanned belongs to. Quietly does nothing on failure. */
+  link(scanId: string, place: PlaceRef): Promise<void>;
 }
+
+/** A real place from Apple Maps: what the server needs to file a menu under it. */
+export type PlaceRef = { id: string; name: string; address: string; lat: number; lng: number };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -21,6 +26,7 @@ export const demoMenuService: MenuService = {
     await wait(1200);
     return { ...cafeLinde, scannedAt: new Date().toISOString(), firstScan: true };
   },
+  async link() {},
 };
 
 const SECTIONS = ['starter', 'main', 'side', 'dessert', 'drink'] as const;
@@ -66,13 +72,13 @@ export function cleanMenu(raw: unknown): Menu {
 }
 
 export const remoteMenuService: MenuService = {
-  async read({ images, pdf }) {
+  async read({ images, pdf, place }) {
     let res: Response;
     try {
       res = await fetch(`${config.apiUrl}/read-menu`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) },
-        body: JSON.stringify(pdf ? { pdf } : { images }),
+        body: JSON.stringify({ ...(pdf ? { pdf } : { images }), ...(place ? { place } : {}) }),
       });
     } catch {
       throw new MenuError('offline');
@@ -80,7 +86,22 @@ export const remoteMenuService: MenuService = {
     if (res.status === 422) throw new MenuError('not-a-menu');
     if (res.status === 413) throw new MenuError('too-big');
     if (!res.ok) throw new MenuError('unreadable');
-    return cleanMenu(await res.json());
+    const raw = (await res.json()) as { menuId?: unknown; linked?: unknown };
+    const menu = cleanMenu(raw);
+    if (typeof raw.menuId === 'string') menu.scanId = raw.menuId;
+    menu.linked = raw.linked === true;
+    return menu;
+  },
+  async link(scanId, place) {
+    try {
+      await fetch(`${config.apiUrl}/read-menu`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) },
+        body: JSON.stringify({ link: { menuId: scanId, place } }),
+      });
+    } catch {
+      // The menu stays filed by name; nothing the person needs to know.
+    }
   },
 };
 

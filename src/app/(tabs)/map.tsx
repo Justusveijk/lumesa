@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Feature } from '../../components/Feature';
+import { Intro } from '../../components/Sheet';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
-import { canPick, removeSpot, setPinPlaces, setSpot, useStore } from '../../state/store';
+import { placesIn, type Place } from '../../services/places';
+import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 import { WHITE, WINE } from '../../theme/colors';
 
@@ -34,6 +36,20 @@ function PlaceMap() {
   const [full, setFull] = useState(false);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const maps = useMemo(loadMaps, []);
+  const toTry = useStore((s) => s.toTry);
+  // Real restaurants in the area on screen, so any of them can be tapped.
+  const [nearby, setNearby] = useState<Place[]>([]);
+  const [picked, setPicked] = useState<Place | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const onRegion = (r: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }) => {
+    if (timer.current) clearTimeout(timer.current);
+    // Zoomed out past a neighbourhood there would be too many: wait until they zoom in.
+    if (r.latitudeDelta > 0.06) return setNearby([]);
+    timer.current = setTimeout(() => {
+      placesIn({ north: r.latitude + r.latitudeDelta / 2, south: r.latitude - r.latitudeDelta / 2, east: r.longitude + r.longitudeDelta / 2, west: r.longitude - r.longitudeDelta / 2 }).then(setNearby);
+    }, 600);
+  };
   const c = copy.map;
 
   const known = Object.values(menus).filter((m) => m.place && m.source !== 'demo');
@@ -88,6 +104,34 @@ function PlaceMap() {
   const place = pinned.find((m) => m.id === selected) ?? null;
   const last = place ? lastDish(place.id) : undefined;
 
+  // To try places with a known spot: unlit lamps on the map.
+  const wishes = toTry.filter((t): t is typeof t & { spot: { lat: number; lng: number } } => !!t.spot);
+  const close = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.abs(a.lat - b.lat) < 0.00025 && Math.abs(a.lng - b.lng) < 0.0004;
+  // A restaurant that already has a lamp (lit or not) doesn't also get a dot.
+  const fresh = (p: Place) => !pinned.some((m) => close(spots[m.id], p)) && !wishes.some((t) => close(t.spot, p));
+  const saved = picked ? toTry.find((t) => (t.place || t.name).toLowerCase() === picked.name.toLowerCase()) : undefined;
+  const pickedCard = picked ? (
+    <Box>
+      <H2>{picked.name}</H2>
+      {picked.address ? <Fine>{picked.address}</Fine> : null}
+      <Row wrap>
+        <Pill
+          label={c.imHere}
+          onPress={() => {
+            setHereAt({ name: picked.name, spot: { lat: picked.lat, lng: picked.lng } });
+            setFull(false);
+            router.replace('/scan');
+          }}
+        />
+        <Pill
+          label={saved ? c.onList : c.toTry}
+          onPress={() => (saved ? removeToTry(saved.id) : toggleToTry({ name: picked.name, place: picked.name, address: picked.address, spot: { lat: picked.lat, lng: picked.lng } }))}
+        />
+        <Pill label={c.directions} onPress={() => Linking.openURL(directionsUrl(picked, picked.name)).catch(() => {})} />
+      </Row>
+    </Box>
+  ) : null;
+
   // The map itself, used inline and full screen. Only one is mounted at a time.
   const lamps = () =>
     maps && first ? (
@@ -95,12 +139,57 @@ function PlaceMap() {
         style={StyleSheet.absoluteFill}
         userInterfaceStyle={theme.mode === 'day' ? 'light' : 'dark'}
         showsUserLocation
-        initialRegion={{ latitude: first.lat, longitude: first.lng, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
+        initialRegion={{ latitude: first.lat, longitude: first.lng, latitudeDelta: 0.02, longitudeDelta: 0.02 }}
+        onRegionChangeComplete={onRegion}
+        onPress={(e: { nativeEvent?: { action?: string } }) => {
+          // A tap on a marker also reaches the map on iOS: only a tap on empty map closes the card.
+          if (e.nativeEvent?.action === 'marker-press') return;
+          setPicked(null);
+          setSelected(null);
+        }}
       >
+        {nearby.filter(fresh).map((p) => (
+          <maps.Marker
+            key={p.id}
+            coordinate={{ latitude: p.lat, longitude: p.lng }}
+            tracksViewChanges={false}
+            onPress={(e: { stopPropagation?: () => void }) => {
+              e.stopPropagation?.();
+              setSelected(null);
+              setPicked(p);
+            }}
+          >
+            <View style={styles.hit}>
+              <View style={[styles.dot, { backgroundColor: theme.text, borderColor: theme.bg }, picked?.id === p.id && { width: 16, height: 16, borderRadius: 8 }]} />
+            </View>
+          </maps.Marker>
+        ))}
+        {wishes.map((t) => (
+          <maps.Marker
+            key={t.id}
+            coordinate={{ latitude: t.spot.lat, longitude: t.spot.lng }}
+            tracksViewChanges={false}
+            onPress={(e: { stopPropagation?: () => void }) => {
+              e.stopPropagation?.();
+              setSelected(null);
+              setPicked({ id: t.id, name: t.place || t.name, address: t.address ?? '', lat: t.spot.lat, lng: t.spot.lng });
+            }}
+          >
+            <View style={[styles.wish, { borderColor: theme.lamp, backgroundColor: theme.bg }]} />
+          </maps.Marker>
+        ))}
         {pinned.map((m) => {
           const size = Math.min(44, 22 + count(m.id) * 5);
           return (
-            <maps.Marker key={m.id} coordinate={{ latitude: spots[m.id].lat, longitude: spots[m.id].lng }} title={m.place} onPress={() => setSelected(m.id)}>
+            <maps.Marker
+              key={m.id}
+              coordinate={{ latitude: spots[m.id].lat, longitude: spots[m.id].lng }}
+              onPress={(e: { stopPropagation?: () => void }) => {
+                e.stopPropagation?.();
+                setPicked(null);
+                setSelected(m.id);
+              }}
+            >
               <View style={[styles.lamp, { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.lamp, shadowColor: theme.lamp }, selected === m.id && styles.lampOn]} />
             </maps.Marker>
           );
@@ -111,7 +200,6 @@ function PlaceMap() {
   return (
     <>
       <H1>{c.title}</H1>
-      {pinned.length === 0 ? <Body>{c.empty}</Body> : null}
       {first ? (
         maps ? (
           <View style={styles.map}>
@@ -134,6 +222,11 @@ function PlaceMap() {
                 <Pill label={c.close} onPress={() => setFull(false)} />
               </View>
             </SafeAreaView>
+            {pickedCard ? (
+              <SafeAreaView edges={['bottom']} style={styles.fullCard}>
+                {pickedCard}
+              </SafeAreaView>
+            ) : null}
             {place ? (
               <SafeAreaView edges={['bottom']} style={styles.fullCard}>
                 <Box>
@@ -150,6 +243,7 @@ function PlaceMap() {
         </Modal>
       ) : null}
 
+      {pickedCard}
       {place ? (
         <Box>
           <H2>{place.place}</H2>
@@ -192,11 +286,14 @@ function PlaceMap() {
 }
 
 export default function MapTab() {
+  const on = useStore((s) => s.features.map !== 'off');
+  const pinPlaces = useStore((s) => s.pinPlaces);
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="map">
         <PlaceMap />
       </Feature>
+      {on && pinPlaces ? <Intro id="map" label={copy.intro.map.label} title={copy.intro.map.title} text={copy.intro.map.text} cta={copy.intro.cta} /> : null}
     </Screen>
   );
 }
@@ -208,5 +305,8 @@ const styles = StyleSheet.create({
   fullTop: { position: 'absolute', top: 0, left: 16, right: 16 },
   fullCard: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   lamp: { backgroundColor: WINE, borderWidth: 2, borderColor: WHITE, shadowColor: '#CD465C', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
+  hit: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 11, height: 11, borderRadius: 5.5, borderWidth: 2, opacity: 0.85 },
+  wish: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5 },
   lampOn: { backgroundColor: WHITE, borderColor: WINE },
 });

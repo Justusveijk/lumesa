@@ -307,6 +307,7 @@ export const copy = {
   intro: {
     cta: 'Got it',
     friends: { label: 'Friends', title: 'A table for every group you eat with.', text: 'Tap a dark spot to set a table. Tap a table to invite people and vote on where, when and what.' },
+    map: { label: 'Map', title: 'Your places, lit up.', text: 'Every place I picked for you glows here. Tap any restaurant to say you’re there, or save it for later.' },
     toTry: { label: 'To try', title: 'The places you keep meaning to go.', text: 'Add a place and it waits here as an unlit lamp. It lights up once you’ve eaten there.' },
   },
 
@@ -446,6 +447,9 @@ export const copy = {
     sample: 'The sample menu has no real place, so it isn’t on the map.',
     found: (place: string) => `Found ${place} nearby and pinned it.`,
     lookUp: (place: string) => `Find ${place} nearby`,
+    imHere: 'I’m here',
+    toTry: 'Add to To try',
+    onList: 'On your list',
     notFound: (place: string) => `I couldn’t find ${place} near you. Pin it when you’re there.`,
   },
 

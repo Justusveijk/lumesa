@@ -78,7 +78,7 @@ type Saved = {
   seen: string[];
 };
 
-export type ToTry = { id: string; name: string; place?: string; menuId?: string; addedAt: string };
+export type ToTry = { id: string; name: string; place?: string; menuId?: string; addedAt: string; /** Set when it was picked from the place search or the map. */ address?: string; spot?: Spot };
 export type Spot = { lat: number; lng: number };
 
 export type State = Saved & {
@@ -87,6 +87,8 @@ export type State = Saved & {
   session: { menu: Menu; picks: Pick[]; visitId: string | null } | null;
   /** Tonight's vibe, from the reading screen. Not saved; shapes the next picks only. */
   tonight: Mood | null;
+  /** "I'm here", tapped on the map: the next menu scanned belongs to this place. Not saved. */
+  hereAt: { name: string; spot: Spot; at: number } | null;
 };
 
 const KEY = 'mesa.v1';
@@ -109,7 +111,7 @@ const fresh = (): Saved => ({
   seen: [],
 });
 
-let state: State = { ...fresh(), hydrated: false, session: null, tonight: null };
+let state: State = { ...fresh(), hydrated: false, session: null, tonight: null, hereAt: null };
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -119,7 +121,7 @@ function set(patch: Partial<State>) {
   if (!state.hydrated) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const { hydrated: _h, session: _s, tonight: _t, ...saved } = state;
+    const { hydrated: _h, session: _s, tonight: _t, hereAt: _here, ...saved } = state;
     AsyncStorage.setItem(KEY, JSON.stringify(saved)).catch(() => {});
   }, 150);
 }
@@ -372,7 +374,7 @@ export function markPalate(cuisine: string) {
 const sameToTry = (a: { name: string; menuId?: string }, b: { name: string; menuId?: string }) => a.name === b.name && a.menuId === b.menuId;
 
 /** Saves a dish or a place for next time, or takes it off the list if it is already there. */
-export function toggleToTry(item: { name: string; place?: string; menuId?: string }) {
+export function toggleToTry(item: { name: string; place?: string; menuId?: string; address?: string; spot?: Spot }) {
   const name = item.name.trim();
   if (!name) return;
   const entry = { ...item, name };
@@ -493,3 +495,9 @@ export function wrapped(visits: Visit[], year = new Date().getFullYear()) {
 export function markSeen(key: string) {
   if (!state.seen.includes(key)) set({ seen: [...state.seen, key] });
 }
+
+/** Remembers the place tapped on the map as where you are, for the next scan (up to an hour). */
+export function setHereAt(place: { name: string; spot: Spot } | null) {
+  set({ hereAt: place ? { ...place, at: Date.now() } : null });
+}
+export const hereNow = () => (state.hereAt && Date.now() - state.hereAt.at < 3600_000 ? state.hereAt : null);

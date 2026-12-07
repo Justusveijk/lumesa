@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feature, useFeature } from '../../components/Feature';
 import { Lamp } from '../../components/Lamp';
@@ -9,6 +9,8 @@ import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
 import { crews, refreshCrews, useCrews } from '../../services/crews';
+import { currentSpot } from '../../services/location';
+import { searchPlaces, type Place } from '../../services/places';
 import { removeToTry, toggleToTry, useStore, type ToTry, type Visit } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 
@@ -40,6 +42,26 @@ function Shelf() {
     }, [canTable]),
   );
 
+  // As you type, real restaurants near you come up, so a place is saved with its address and its spot on the map.
+  const [hits, setHits] = useState<Place[]>([]);
+  useEffect(() => {
+    const q = text.trim();
+    if (q.length < 3) return setHits([]);
+    let live = true;
+    const timer = setTimeout(async () => {
+      const found = await searchPlaces(q, await currentSpot());
+      if (live) setHits(found.slice(0, 4));
+    }, 450);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [text]);
+  const addPlace = (p: Place) => {
+    if (!toTry.some((t) => (t.place || t.name).toLowerCase() === p.name.toLowerCase())) toggleToTry({ name: p.name, place: p.name, address: p.address, spot: { lat: p.lat, lng: p.lng } });
+    setText('');
+  };
+
   const add = () => {
     if (!text.trim()) return;
     toggleToTry({ name: text.trim() });
@@ -65,7 +87,18 @@ function Shelf() {
         <Pill label={c.add} onPress={add} disabled={text.trim() === ''} />
       </Row>
 
-      {toTry.length === 0 ? <Fine>{c.empty}</Fine> : null}
+      {hits.length > 0 ? (
+        <Box style={{ gap: 0, paddingVertical: 6 }}>
+          {hits.map((p) => (
+            <Pressable key={p.id} onPress={() => addPlace(p)} accessibilityRole="button" accessibilityLabel={`${p.name}, ${p.address}`} style={styles.hit}>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[styles.name, { color: theme.text, textAlign: 'left' }]}>{p.name}</Text>
+              {p.address ? <Text maxFontSizeMultiplier={1.2} numberOfLines={1} style={[styles.place, { color: theme.dim, textAlign: 'left' }]}>{p.address}</Text> : null}
+            </Pressable>
+          ))}
+        </Box>
+      ) : null}
+
+      {toTry.length === 0 && hits.length === 0 ? <Fine>{c.empty}</Fine> : null}
 
       <View style={styles.shelf}>
         {toTry.map((t) => {
@@ -100,7 +133,7 @@ function Shelf() {
       {item ? (
         <Box>
           <H2>{item.name}</H2>
-          <Fine>{[item.place && item.place !== item.name ? c.at(item.place) : '', beenThere(item, visits) ? c.lit : c.unlit].filter(Boolean).join(' · ')}</Fine>
+          <Fine>{[item.place && item.place !== item.name ? c.at(item.place) : '', item.address, beenThere(item, visits) ? c.lit : c.unlit].filter(Boolean).join(' · ')}</Fine>
           <Row wrap>
             <Pill label={c.shareOne} onPress={() => Share.share({ message: `${c.shareTitle}\n• ${line(item)}` }).catch(() => {})} />
             <Pill
@@ -157,6 +190,7 @@ export default function ToTryTab() {
 
 const styles = StyleSheet.create({
   input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  hit: { minHeight: 48, justifyContent: 'center', paddingVertical: 8, gap: 2 },
   shelf: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   spot: { width: '33.33%', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 6, borderRadius: 20, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 14, textAlign: 'center' },

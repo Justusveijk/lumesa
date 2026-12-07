@@ -9,6 +9,24 @@ In the Supabase SQL editor, paste and run `server/supabase/migrations/0005_table
 It adds tables, seats, invite codes and votes, all reachable only through functions that check
 the caller sits at the table. Safe to run more than once. Invite links look like `lumesa://join?code=ABC123`.
 
+## 0b. Real restaurants on the map and in To try (ten minutes)
+
+This lets people tap any restaurant on the map ("I'm here", "Add to To try") and find places by
+name in To try. It uses Apple's Maps Server API: free, 25,000 calls a day.
+
+1. developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+**. Name it "Lumesa Maps",
+   tick **MapKit JS**, Continue, Register. Download the `.p8` file (only possible once) and note the **Key ID**.
+2. In Terminal, from the `server` folder (your Team ID is under Membership on developer.apple.com):
+
+   ```
+   supabase secrets set APPLE_TEAM_ID=XXXXXXXXXX APPLE_MAPS_KEY_ID=YYYYYYYYYY
+   supabase secrets set APPLE_MAPS_PRIVATE_KEY="$(cat ~/Downloads/AuthKey_YYYYYYYYYY.p8)"
+   supabase functions deploy places
+   ```
+
+Until this is done the app simply shows no restaurant dots and no search suggestions.
+If dots don't appear afterwards, look at Edge Functions → places → Logs in Supabase.
+
 ## 1. Real menu reading (about an hour)
 
 Needs: a free Supabase account and an Anthropic API key.

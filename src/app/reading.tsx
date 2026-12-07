@@ -8,7 +8,7 @@ import type { Menu } from '../engine/types';
 import { pending } from '../nav';
 import { locatePlace } from '../services/location';
 import { MenuError, menuService } from '../services/menu';
-import { getState, sameMenu, setSpot, setTonight, startVisit } from '../state/store';
+import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit } from '../state/store';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
@@ -60,6 +60,7 @@ export default function Reading() {
         pending.images = [];
         pending.pdf = null;
         clearInterval(tick);
+        if (!menu.place && hereNow()) menu.place = hereNow()!.name; // a menu with no name printed, scanned from the map's "I'm here"
         setPlace(menu.place);
         const known = sameMenu(getState().menus, menu);
         const placeId = known?.id ?? menu.id;
@@ -73,7 +74,12 @@ export default function Reading() {
         // Pin the place for the map by looking its name up nearby. Never holds up the reveal,
         // and never uses where the phone is: menus get scanned at home too.
         const scanned = menu;
-        if (mode !== 'known' && scanned.source !== 'demo' && scanned.place && getState().pinPlaces && !getState().spots[placeId]) {
+        const here = hereNow();
+        if (mode !== 'known' && scanned.source !== 'demo' && here) {
+          // "I'm here" was tapped on the map: that's exactly where this menu belongs.
+          setSpot(placeId, here.spot);
+          setHereAt(null);
+        } else if (mode !== 'known' && scanned.source !== 'demo' && scanned.place && getState().pinPlaces && !getState().spots[placeId]) {
           locatePlace(scanned.place).then((spot) => spot && setSpot(placeId, spot));
         }
         router.replace(startVisit(menu) ? '/reveal' : '/paywall');

@@ -17,3 +17,7 @@ verify_jwt = true
 # Finds restaurants through Apple Maps. Called with the app's own key, like read-menu.
 [functions.places]
 verify_jwt = false
+
+# Table news. Called with the person's own login token.
+[functions.notify]
+verify_jwt = true

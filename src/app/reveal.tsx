@@ -12,6 +12,7 @@ import { lineFor, pairingLine, warningWords } from '../engine/lines';
 import { useFeature } from '../components/Feature';
 import { demoMode } from '../services/config';
 import { crews, refreshCrews, useCrews } from '../services/crews';
+import { allowNotifications, remindVerdict } from '../services/push';
 import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { reveal as revealPalette, WINE } from '../theme/colors';
@@ -75,6 +76,13 @@ export default function Reveal() {
   const hasDrinks = menu.dishes.some((d) => d.section === 'drink');
 
   const close = () => {
+    // Tomorrow: "How was the …?" The first time, this is also when the phone asks about notifications.
+    const dish = (picks[chosen] ?? picks[0])?.dish.name;
+    if (visitId && dish && menu.source !== 'demo') {
+      allowNotifications().then((ok) => {
+        if (ok) remindVerdict(visitId, copy.push.verdictTitle(dish), copy.push.verdictBody(menu.place));
+      });
+    }
     endVisit();
     if (router.canGoBack()) router.back();
     else router.replace('/scan');

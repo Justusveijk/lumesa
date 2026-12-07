@@ -72,7 +72,8 @@
         {
           "calendarPermission": "Lumesa adds the dinner your table planned to your calendar."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": false

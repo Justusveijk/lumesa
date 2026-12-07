@@ -1,8 +1,9 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { onNotificationTap, registerForTableNews, setUpNotifications } from '../services/push';
 import { purchases } from '../services/purchases';
 import { startSync } from '../services/sync';
 import { hydrate, setSubscribed, useStore } from '../state/store';
@@ -50,6 +51,20 @@ export default function RootLayout() {
         if (active !== null) setSubscribed(active);
       })
       .catch(() => {});
+  }, [hydrated, accountId]);
+
+  // Notifications: show them while the app is open, keep this phone tied to the account
+  // (only if they were already allowed: the question itself is asked at a table), and open the
+  // right page when one is tapped.
+  useEffect(() => {
+    setUpNotifications();
+    return onNotificationTap((data) => {
+      if (data.crewId) router.push({ pathname: '/crew', params: { id: data.crewId } });
+      else if (data.open === 'you') router.push('/you');
+    });
+  }, []);
+  useEffect(() => {
+    if (hydrated && accountId) registerForTableNews(false);
   }, [hydrated, accountId]);
 
   const ready = (fontsLoaded || !!fontError) && hydrated;

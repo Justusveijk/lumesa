@@ -314,6 +314,11 @@ export const copy = {
     putUp: (table: string) => `Up for a vote at ${table}.`,
   },
 
+  push: {
+    verdictTitle: (dish: string) => `How was the ${dish}?`,
+    verdictBody: (place: string) => (place ? `Tell me if I chose right at ${place}. It takes ten seconds.` : 'Tell me if I chose right. It takes ten seconds.'),
+  },
+
   intro: {
     cta: 'Got it',
     friends: { label: 'Friends', title: 'A table for every group you eat with.', text: 'Tap a dark spot to set a table. Tap a table to invite people and vote on where, when and what.' },
@@ -595,6 +600,8 @@ export const copy = {
     account: 'Account',
     taste: 'Your taste',
     deleteFailed: 'Couldn’t reach the server, so nothing was deleted. Try again in a minute.',
+    deletingTitle: 'Clearing your table.',
+    deletingSub: 'Removing your account and everything I know about you.',
     guest: 'You’re a guest on this phone.',
     signedIn: (how: string) => `Signed in with ${how}.`,
     logIn: 'Log in',

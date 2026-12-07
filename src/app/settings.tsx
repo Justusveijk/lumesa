@@ -1,11 +1,13 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, TextInput } from 'react-native';
+import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
+import { Lamp } from '../components/Lamp';
 import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
+import { forgetPushToken } from '../services/push';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
@@ -49,11 +51,13 @@ export default function Settings() {
 
   const logOut = async () => {
     await auth.signOut().catch(() => {});
+    await forgetPushToken();
     setAccount(null);
     clearCrews();
   };
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */
+  const [deleting, setDeleting] = useState(false);
   const restart = () => {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/');
@@ -67,12 +71,18 @@ export default function Settings() {
       return;
     }
     if (confirm === 'delete' && account) {
+      // A calm full-screen "clearing" page covers the app while everything is removed,
+      // so nothing flickers underneath. It stays up until the welcome screen has taken over.
+      setDeleting(true);
       try {
-        await auth.deleteAccount(account);
+        await Promise.all([auth.deleteAccount(account), new Promise((r) => setTimeout(r, 1400))]);
         wipeAfterDelete();
+        clearCrews();
         setConfirm(null);
         restart();
+        setTimeout(() => setDeleting(false), 600);
       } catch {
+        setDeleting(false);
         setConfirm(null);
         setMessage(c.deleteFailed);
       }
@@ -81,6 +91,13 @@ export default function Settings() {
 
   return (
     <Screen scroll>
+      <Modal visible={deleting} animationType="fade" statusBarTranslucent>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 32, backgroundColor: theme.bg }}>
+          <Lamp size={96} mood="think" />
+          <H1 center>{c.deletingTitle}</H1>
+          <Body center>{c.deletingSub}</Body>
+        </View>
+      </Modal>
       <TopBar left={copy.brand} right={<Pill label={c.back} onPress={() => router.back()} />} />
       <H1>{c.title}</H1>
 

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
+import { cancelVerdictReminder } from '../services/push';
 import { giveVerdict, reopenVisit, type Visit } from '../state/store';
 import { useTheme } from '../theme';
 import type { LampMood } from './Lamp';
@@ -20,6 +21,7 @@ export function Feedback({ visit, onMood }: { visit: Visit; onMood?: (mood: Lamp
   const finish = (took?: boolean) => {
     const { right, reason } = answer.current;
     setStage(right ? 'yes' : 'no');
+    cancelVerdictReminder(visit.id);
     setTimeout(() => giveVerdict(visit.id, right, reason, took), 1400);
   };
   const judged = (right: boolean, reason?: string) => {

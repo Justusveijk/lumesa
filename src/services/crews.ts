@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { demoMode } from './config';
+import { registerForTableNews, tellTable } from './push';
 import { supabase } from './supabase';
 
 /**
@@ -129,22 +130,34 @@ async function change(run: () => Promise<unknown>) {
 }
 
 export const crews = {
-  create: (name: string) => change(() => api.create(name.trim())),
+  create: async (name: string) => {
+    await change(() => api.create(name.trim()));
+    // A table is where notifications earn their place: ask now.
+    registerForTableNews(true);
+  },
   join: async (code: string): Promise<string | undefined> => {
     let id: string | undefined;
     await change(async () => {
       const joined = await api.join(code.trim().toUpperCase());
       id = (joined as { id?: string } | undefined)?.id;
     });
+    if (id) tellTable(id, 'joined');
+    registerForTableNews(true);
     return id;
   },
   leave: (id: string) => change(() => api.leave(id)),
   rename: (id: string, name: string) => change(() => api.rename(id, name.trim())),
-  suggest: (id: string, place: string) => change(() => api.suggest(id, place.trim())),
+  suggest: async (id: string, place: string) => {
+    await change(() => api.suggest(id, place.trim()));
+    tellTable(id, 'place', place.trim());
+  },
   vote: (placeId: string) => change(() => api.vote(placeId)),
   removePlace: (placeId: string) => change(() => api.removePlace(placeId)),
   setSeats: (id: string, n: number) => change(() => api.setSeats(id, n)),
-  suggestDay: (id: string, day: string, part: Day['part']) => change(() => api.suggestDay(id, day, part)),
+  suggestDay: async (id: string, day: string, part: Day['part']) => {
+    await change(() => api.suggestDay(id, day, part));
+    tellTable(id, 'day', `${dayLabel(day)}, ${part}`);
+  },
   voteDay: (dayId: string) => change(() => api.voteDay(dayId)),
 };
 

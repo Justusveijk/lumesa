@@ -28,6 +28,20 @@ name in To try. It uses Apple's Maps Server API: free, 25,000 calls a day.
 Until this is done the app simply shows no restaurant dots and no search suggestions.
 If dots don't appear afterwards, look at Edge Functions → places → Logs in Supabase.
 
+## 0c. Notifications (ten minutes)
+
+Two kinds: table news (someone sat down, a place or a day was put up), sent by the server, and
+"How was the …?" the day after a meal, which the phone sets for itself.
+
+1. Supabase SQL editor: run `server/supabase/migrations/0008_push.sql`.
+2. `cd server && supabase functions deploy notify`
+3. Apple needs a push key on the Expo side. Run `eas credentials`, choose iOS, production, then
+   "Push Notifications: Manage your Apple Push Notifications Key" and let it create one (it asks for
+   your Apple login). If that login fails, make the key by hand: developer.apple.com > Keys > **+**,
+   tick **Apple Push Notifications service (APNs)**, download the `.p8`, and upload it in the same
+   `eas credentials` menu ("Upload an existing key").
+4. Build. The phone asks about notifications the first time someone closes a pick or sets or joins a table.
+
 ## 1. Real menu reading (about an hour)
 
 Needs: a free Supabase account and an Anthropic API key.

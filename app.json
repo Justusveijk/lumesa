@@ -66,7 +66,13 @@
           "locationWhenInUsePermission": "Lumesa pins the restaurants it picks for you on your map."
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Lumesa adds the dinner your table planned to your calendar."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

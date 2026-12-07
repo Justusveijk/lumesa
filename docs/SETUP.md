@@ -5,7 +5,7 @@ Each one is behind a single file, so the screens don't change.
 
 ## 0. Friends tables (two minutes)
 
-In the Supabase SQL editor, paste and run `server/supabase/migrations/0005_tables.sql`.
+In the Supabase SQL editor, paste and run `server/supabase/migrations/0005_tables.sql`, then `0006_table_plans.sql` (chairs, and the vote on when).
 It adds tables, seats, invite codes and votes, all reachable only through functions that check
 the caller sits at the table. Safe to run more than once. Invite links look like `lumesa://join?code=ABC123`.
 

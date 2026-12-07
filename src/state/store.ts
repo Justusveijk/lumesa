@@ -74,6 +74,8 @@ type Saved = {
   spots: Record<string, Spot>;
   /** True once the person has said yes to pinning places on the map. */
   pinPlaces: boolean;
+  /** First-open explanations already shown, by key ("friends", "map"…). */
+  seen: string[];
 };
 
 export type ToTry = { id: string; name: string; place?: string; menuId?: string; addedAt: string };
@@ -104,6 +106,7 @@ const fresh = (): Saved => ({
   toTry: [],
   spots: {},
   pinPlaces: false,
+  seen: [],
 });
 
 let state: State = { ...fresh(), hydrated: false, session: null, tonight: null };
@@ -484,4 +487,9 @@ export function wrapped(visits: Visit[], year = new Date().getFullYear()) {
     drinksTaken: mine.filter((v) => v.tookDrink === true).length,
     best: judged.find((v) => v.verdict === 'right') ?? null,
   };
+}
+
+/** Marks a first-open explanation as read, so it shows once. */
+export function markSeen(key: string) {
+  if (!state.seen.includes(key)) set({ seen: [...state.seen, key] });
 }

@@ -3,16 +3,18 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 import { Feature } from '../../components/Feature';
 import { Floor } from '../../components/Floor';
-import { Body, Fine, H1, Pill, Row, Screen, Stack } from '../../components/ui';
+import { Intro, Sheet } from '../../components/Sheet';
+import { Body, Chip, Cta, Fine, H1, H2, Pill, Row, Screen } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
-import { CrewError, crews, refreshCrews, useCrews } from '../../services/crews';
+import { CrewError, crews, refreshCrews, statusOf, useCrews } from '../../services/crews';
 import { useStore } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 
 type Open = null | 'new' | 'join';
 
+/** Your tables on a dark floor in the fog. Tap one to sit down, tap a dark spot to set a new one. */
 function Tables() {
   const theme = useTheme();
   const account = useStore((s) => s.account);
@@ -31,10 +33,11 @@ function Tables() {
   );
 
   const show = (what: Open) => {
-    setOpen((o) => (o === what ? null : what));
+    setOpen(what);
     setText('');
     setNote('');
   };
+  const logIn = () => router.push({ pathname: '/remember', params: { from: 'friends' } });
 
   const submit = async () => {
     const value = text.trim();
@@ -45,72 +48,71 @@ function Tables() {
         const id = await crews.join(value);
         if (id) router.push({ pathname: '/crew', params: { id } });
       }
-      setOpen(null);
-      setText('');
-      setNote('');
+      show(null);
     } catch (e) {
       setNote(c.errors[e instanceof CrewError ? e.kind : 'offline']);
     }
   };
 
-  if (!signedIn) {
-    return (
-      <>
-        <H1>{c.title}</H1>
-        <Body>{c.loggedOutSub}</Body>
-        <Floor crews={[]} you={you} onOpen={() => {}} onNew={() => router.push({ pathname: '/remember', params: { from: 'friends' } })} newLabel={c.newTable} />
-        <Row>
-          <Pill label={c.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'friends' } })} />
-        </Row>
-      </>
-    );
-  }
-
   return (
     <>
-      <H1>{c.title}</H1>
-      <Body>{c.sub}</Body>
-      {open ? (
-        <Stack gap={10}>
-          <Row gap={8}>
-            <TextInput
-              autoFocus
-              value={text}
-              onChangeText={setText}
-              onSubmitEditing={submit}
-              placeholder={open === 'new' ? c.namePlaceholder : c.codePlaceholder}
-              placeholderTextColor={theme.dim}
-              accessibilityLabel={open === 'new' ? c.newTable : c.join}
-              autoCapitalize={open === 'join' ? 'characters' : 'sentences'}
-              autoCorrect={false}
-              returnKeyType="done"
-              maxLength={open === 'new' ? 40 : 6}
-              style={[styles.input, { borderColor: theme.line, color: theme.text }]}
-            />
-            <Pill label={open === 'new' ? c.set : c.joinGo} onPress={submit} disabled={text.trim() === '' || busy} />
-          </Row>
-          {note ? <Fine>{note}</Fine> : null}
-        </Stack>
-      ) : null}
-      <Row wrap>
-        {open !== 'new' ? <Pill label={c.newTable} onPress={() => show('new')} /> : null}
-        {open !== 'join' ? <Pill label={c.join} onPress={() => show('join')} /> : null}
+      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <H1 style={{ flex: 1 }}>{c.title}</H1>
+        <Pill label={c.join} onPress={signedIn ? () => show('join') : logIn} />
       </Row>
-      <Floor crews={list} you={you} onOpen={(crew) => router.push({ pathname: '/crew', params: { id: crew.id } })} onNew={() => show('new')} newLabel={c.newTable} />
+      {signedIn ? null : <Body>{c.loggedOutSub}</Body>}
+      <Floor
+        crews={signedIn ? list : []}
+        you={you}
+        status={(crew) => statusOf(crew, c.status)}
+        onOpen={(crew) => router.push({ pathname: '/crew', params: { id: crew.id } })}
+        onNew={signedIn ? () => show('new') : logIn}
+        setLabel={c.set}
+      />
+      {signedIn ? null : <Cta label={c.logIn} onPress={logIn} />}
+
+      <Sheet open={open !== null} onClose={() => show(null)}>
+        <H2 style={{ fontSize: 26, lineHeight: 29 }}>{open === 'join' ? c.joinTitle : c.nameTitle}</H2>
+        <TextInput
+          autoFocus
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={submit}
+          placeholder={open === 'join' ? c.codePlaceholder : c.namePlaceholder}
+          placeholderTextColor={theme.dim}
+          accessibilityLabel={open === 'join' ? c.joinTitle : c.nameTitle}
+          autoCapitalize={open === 'join' ? 'characters' : 'sentences'}
+          autoCorrect={false}
+          returnKeyType="done"
+          maxLength={open === 'join' ? 6 : 40}
+          style={[styles.input, { borderColor: theme.line, color: theme.text, backgroundColor: theme.bg }]}
+        />
+        {open === 'new' ? (
+          <Row wrap gap={8}>
+            {c.ideas.map((idea) => (
+              <Chip key={idea} small label={idea} on={text === idea} onPress={() => setText(idea)} />
+            ))}
+          </Row>
+        ) : null}
+        {note ? <Fine>{note}</Fine> : null}
+        <Cta tone="inverse" label={open === 'join' ? c.joinGo : c.light} onPress={submit} disabled={text.trim() === '' || busy} />
+      </Sheet>
     </>
   );
 }
 
 export default function FriendsTab() {
+  const on = useStore((s) => s.features.friends !== 'off');
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="friends">
         <Tables />
       </Feature>
+      {on ? <Intro id="friends" label={copy.intro.friends.label} title={copy.intro.friends.title} text={copy.intro.friends.text} cta={copy.intro.cta} /> : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  input: { height: 52, borderWidth: 1, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
 });

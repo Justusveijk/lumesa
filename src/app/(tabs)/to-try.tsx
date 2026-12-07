@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Feature, useFeature } from '../../components/Feature';
 import { Lamp } from '../../components/Lamp';
-import { Body, Box, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
+import { Intro } from '../../components/Sheet';
+import { Box, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
@@ -49,7 +50,6 @@ function Shelf() {
   return (
     <>
       <H1>{c.title}</H1>
-      <Body>{c.sub}</Body>
       <Row gap={8}>
         <TextInput
           value={text}
@@ -144,11 +144,13 @@ function Shelf() {
 }
 
 export default function ToTryTab() {
+  const on = useStore((s) => s.features.toTry !== 'off');
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="toTry">
         <Shelf />
       </Feature>
+      {on ? <Intro id="toTry" label={copy.intro.toTry.label} title={copy.intro.toTry.title} text={copy.intro.toTry.text} cta={copy.intro.cta} /> : null}
     </Screen>
   );
 }

@@ -14,7 +14,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 function Screens() {
   const theme = useTheme();
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: theme.bg } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'default', contentStyle: { backgroundColor: theme.bg } }}>
+      {/* Pages slide in like any iPhone app, and you can swipe back. Only the big moments fade. */}
+      <Stack.Screen name="index" options={{ animation: 'fade' }} />
+      <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+      <Stack.Screen name="reading" options={{ animation: 'fade', gestureEnabled: false }} />
       <Stack.Screen name="reveal" options={{ gestureEnabled: false, animation: 'none' }} />
       <Stack.Screen name="paywall" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>

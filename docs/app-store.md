@@ -57,10 +57,11 @@ First release.
 
 ## 3. Screenshots
 
-Drafts are in `brand/app-store/`. Sizes are right for the 6.9-inch slot (1290 × 2796).
-`1-your-pick.png` and `2-vibe-check.png` are usable as they are.
-`3-…` and `4-…` are placeholders: replace them with real ones from your phone
-(a real menu with a "Tell me more" answer, and a table with friends sitting at it), then I'll put the captions on.
+Seven connected screenshots are in `brand/app-store/` (`lumesa-1.png` to `lumesa-7.png`, 1290 × 2796, the 6.9-inch slot).
+Upload them in that order: the phone in 1 continues into 2, and the one in 6 continues into 7.
+The camera view in 1-2 is drawn (a sample menu), the other screens are real.
+`brand/lumesa-walkthrough.mp4` is a 19-second walkthrough for social media. It is not an App Store "App Preview":
+Apple wants those recorded from the real app.
 
 ## 4. Age rating answers
 
@@ -155,3 +156,27 @@ Sender name: Supabase → Authentication → SMTP settings → Sender name: `Lum
 2. Set the switch to `beta` (see "Lumesa+ switch" in docs/SETUP.md) and let testers buy in the sandbox.
 3. Submit an update that includes the in-app purchases for review.
 4. Once approved, set the switch to `on`.
+
+## 10. Payments with Apple (when you want Lumesa+ on)
+
+Apple pays straight into your bank account, once a month. Stripe is not involved and not needed.
+
+1. App Store Connect → Business (Agreements, Tax and Banking): accept the **Paid Apps** agreement, add your bank account (IBAN) and fill in the tax forms. Apple can take a few days to approve this, so start early.
+2. App Store Connect → Lumesa → Subscriptions: create a group "Lumesa+" with `lumesa_plus_month` (€5.99) and `lumesa_plus_year` (€39.99, 7-day free trial). Under In-App Purchases: a consumable `lumesa_pack_3` (€3.99).
+3. RevenueCat (free): new project → add the iOS app (`app.numinalabs.lumesa`) → connect it to App Store Connect → make an entitlement `plus` and an offering with the three products (the pack's identifier must be `pack`).
+4. Put RevenueCat's public iOS key (starts with `appl_`) in the EAS production environment as `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, then build.
+5. Set the Lumesa+ switch to `beta`, test a purchase with a sandbox account, submit the build with the purchases attached, and set the switch to `on` once Apple approves.
+
+Details: docs/SETUP.md, "Payments".
+
+## 11. Google sign-in (about 20 minutes)
+
+1. console.cloud.google.com → new project "Lumesa" → APIs & Services → OAuth consent screen: External, app name Lumesa, your email.
+2. Credentials → Create credentials → OAuth client ID, twice:
+   - **iOS**, bundle id `app.numinalabs.lumesa`
+   - **Web application** (no extra settings)
+3. Supabase → Authentication → Sign In / Providers → Google: turn on, paste the **web** client ID and secret, and add the **iOS** client ID under "Authorized Client IDs".
+4. EAS → production environment variables: `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (the iOS id) and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (the web id).
+5. Build. The Google button appears by itself once the ids are there.
+
+Details: docs/SETUP.md, "Sign in with Google".

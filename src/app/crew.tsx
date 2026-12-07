@@ -155,7 +155,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
       </Box>
 
       <View accessibilityRole="tablist" style={[styles.tabs, { backgroundColor: theme.soft }]}>
-        {(['where', 'when', 'what'] as Tab[]).map((t) => (
+        {(['where', 'when'] as Tab[]).map((t) => (
           <Pressable key={t} onPress={() => setTab(t)} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} style={[styles.tab, tab === t && { backgroundColor: WINE }]}>
             <Text maxFontSizeMultiplier={1.2} style={[styles.tabText, { color: tab === t ? WHITE : theme.dim }]}>{c.tabs[t]}</Text>
           </Pressable>

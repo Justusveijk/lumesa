@@ -9,7 +9,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
-import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../../components/ui';
+import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { prepareMenuPhoto } from '../../services/photo';
@@ -113,6 +113,7 @@ export default function Scan() {
   };
 
   const beta = useStore((s) => s.beta);
+  const compact = useCompact();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const picksLabel = plan.sub || beta ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
@@ -127,7 +128,7 @@ export default function Scan() {
 
       {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
 
-      <View style={[styles.camera, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
+      <View style={[styles.camera, compact && { aspectRatio: 1.2 }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
             {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}

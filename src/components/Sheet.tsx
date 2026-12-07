@@ -21,7 +21,7 @@ function Panel({ onClose, children }: { onClose: () => void; children: React.Rea
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={styles.shade} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
-      <View style={[styles.panel, { backgroundColor: theme.soft, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>{children}</View>
+      <View style={[styles.panel, { backgroundColor: theme.soft.startsWith('rgba') ? '#7B2231' : theme.soft, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>{children}</View>
     </KeyboardAvoidingView>
   );
 }

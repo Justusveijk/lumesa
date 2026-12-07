@@ -24,7 +24,7 @@ export default function Join() {
   }, [hydrated, signedIn, code]);
 
   return (
-    <Screen>
+    <Screen fit>
       <TopBar left={copy.brand} right={<Pill label={copy.common.close} onPress={() => router.replace('/friends')} />} />
       <Stack gap={20}>
         <Lamp size={90} mood={note ? 'sad' : 'think'} />

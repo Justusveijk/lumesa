@@ -40,11 +40,13 @@ function PlaceMap() {
   // Real restaurants in the area on screen, so any of them can be tapped.
   const [nearby, setNearby] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Place | null>(null);
+  const [far, setFar] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   const onRegion = (r: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }) => {
     if (timer.current) clearTimeout(timer.current);
     // Zoomed out past a neighbourhood there would be too many: wait until they zoom in.
+    setFar(r.latitudeDelta > 0.03);
     if (r.latitudeDelta > 0.06) return setNearby([]);
     timer.current = setTimeout(() => {
       placesIn({ north: r.latitude + r.latitudeDelta / 2, south: r.latitude - r.latitudeDelta / 2, east: r.longitude + r.longitudeDelta / 2, west: r.longitude - r.longitudeDelta / 2 }).then(setNearby);
@@ -187,7 +189,8 @@ function PlaceMap() {
           </maps.Marker>
         ))}
         {pinned.map((m) => {
-          const size = Math.min(44, 22 + count(m.id) * 5);
+          // Grows a little with each visit, never past 30, and shrinks when zoomed out so a busy street stays readable.
+          const size = Math.round(Math.min(30, 20 + count(m.id) * 2) * (far ? 0.6 : 1));
           return (
             <maps.Marker
               key={m.id}

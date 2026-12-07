@@ -15,7 +15,7 @@ export default function Rules() {
     else router.replace('/anything-else');
   };
   return (
-    <Screen>
+    <Screen fit>
       <TopBar left={copy.brand} right={edit ? copy.rules.editStep : copy.rules.step} />
       <Stack>
         <H1>{copy.rules.title}</H1>

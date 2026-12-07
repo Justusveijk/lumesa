@@ -15,7 +15,7 @@ export default function AnythingElse() {
   };
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
+      <Screen fit>
         <TopBar left={copy.brand} right={copy.anythingElse.step} />
         <Stack>
           <H1>{copy.anythingElse.title}</H1>

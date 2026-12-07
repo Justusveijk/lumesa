@@ -13,7 +13,7 @@ export default function Name() {
   const input = [styles.input, { borderColor: theme.text, color: theme.text }];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen>
+      <Screen fit>
         <TopBar left={copy.brand} right={<Pill label={copy.name.back} onPress={() => router.back()} />} />
         <Stack>
           <H1>{copy.name.title}</H1>

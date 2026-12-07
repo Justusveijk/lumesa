@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { fonts, useTheme } from '../theme';
@@ -10,9 +10,16 @@ type T = TextProps & { style?: StyleProp<TextStyle>; center?: boolean };
 /** Respect the phone's text-size setting, but only so far that the layout still holds. */
 export const FONT_CAP = 1.15;
 
+/** True on short or narrow screens: an iPhone SE, a 14 held small, the outside of a foldable. */
+export function useCompact() {
+  const { width, height } = useWindowDimensions();
+  return height < 720 || width < 380;
+}
+
 export function H1({ style, center, ...p }: T) {
   const t = useTheme();
-  return <Text maxFontSizeMultiplier={FONT_CAP} accessibilityRole="header" {...p} style={[styles.h1, { color: t.text }, center && styles.center, style]} />;
+  const compact = useCompact();
+  return <Text maxFontSizeMultiplier={FONT_CAP} accessibilityRole="header" {...p} style={[styles.h1, compact && styles.h1Compact, { color: t.text }, center && styles.center, style]} />;
 }
 export function H2({ style, center, ...p }: T) {
   const t = useTheme();
@@ -42,6 +49,7 @@ export function Screen({
   edges = ['top', 'bottom'],
   style,
   spread = true,
+  fit,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
@@ -49,6 +57,8 @@ export function Screen({
   style?: StyleProp<ViewStyle>;
   /** Push the first and last blocks to the top and bottom, like the designs. */
   spread?: boolean;
+  /** For a page that isn't a scroller: lets it scroll only when the phone is too short to show it all. */
+  fit?: boolean;
 }) {
   const t = useTheme();
   const inner = [styles.screen, spread && !scroll && styles.spread, style];
@@ -57,6 +67,15 @@ export function Screen({
       <StatusBar style={t.mode === 'day' ? 'dark' : 'light'} />
       {scroll ? (
         <ScrollView contentContainerStyle={[styles.screen, styles.scroll, style]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      ) : fit ? (
+        <ScrollView
+          contentContainerStyle={[styles.screen, { flex: 0, flexGrow: 1, gap: 20 }, spread && styles.spread, style]}
+          showsVerticalScrollIndicator={false}
+          alwaysBounceVertical={false}
+          keyboardShouldPersistTaps="handled"
+        >
           {children}
         </ScrollView>
       ) : (
@@ -185,6 +204,7 @@ export function Stat({ value, label }: { value: string; label: string }) {
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   h1: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.2 },
+  h1Compact: { fontSize: 32, lineHeight: 34, letterSpacing: -1 },
   h2: { fontFamily: fonts.display, fontSize: 22, lineHeight: 25, letterSpacing: -0.4 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
   strong: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },

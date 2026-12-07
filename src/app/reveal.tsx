@@ -92,6 +92,10 @@ export default function Reveal() {
     router.push('/friends');
   };
 
+  // Every pick's name is set in the same size: the longest name decides it.
+  const longest = Math.max(0, ...(session?.picks ?? []).map((p) => p.dish.name.length));
+  const dishSize = longest <= 16 ? 42 : longest <= 28 ? 34 : longest <= 44 ? 28 : 24;
+
   const openTables = () => {
     setTabled('');
     setTabling(true);
@@ -132,19 +136,20 @@ export default function Reveal() {
                 {picks.map((p, i) => {
                   // Everything scales with the room on this phone, from a 14 Pro Max down to an SE.
                   const k = Math.max(0.66, Math.min(1, pageHeight / 600));
+                  const lampSize = Math.round(140 * k);
                   const warn = warningWords(p.warnings);
                   const pair = pairingLine(p);
                   const anim = i === 0;
                   return (
                     <View key={p.dish.id} style={[styles.page, { height: pageHeight, paddingTop: Math.round(72 * k * k), gap: Math.round(16 * k) }]}>
                       <Animated.View style={anim ? { opacity: steps[0], transform: [{ scale: steps[0].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] } : undefined}>
-                        <Lamp size={Math.round(140 * k)} halo={0.6} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={Math.round(48 * k)} />
+                        <Lamp size={lampSize} halo={0.6} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={Math.round(lampSize * 0.32)} />
                       </Animated.View>
                       <Animated.View style={[{ gap: 6 }, anim ? rise(steps[1]) : undefined]}>
                         {i === 0 && lastDish ? <Caps>{copy.reveal.backAgain(lastDish)}</Caps> : null}
                         {i === 0 && !lastDish && menu.sharing && picks.length > 1 ? <Caps>{copy.reveal.sharing}</Caps> : null}
                         {p.dish.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
-                        <H1 numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.55} style={{ fontSize: Math.round(42 * k), lineHeight: Math.round(44 * k) }}>
+                        <H1 numberOfLines={3} style={{ fontSize: Math.round(dishSize * k), lineHeight: Math.round((dishSize + 2) * k) }}>
                           {p.dish.name}
                         </H1>
                         {p.dish.price ? <Strong style={{ fontSize: 15 }}>{p.dish.price}</Strong> : null}

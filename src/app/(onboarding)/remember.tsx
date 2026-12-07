@@ -39,7 +39,7 @@ export default function Remember() {
   };
 
   return (
-    <Screen>
+    <Screen fit>
       <TopBar left={copy.brand} />
       <Stack>
         <H1>{copy.remember.title}</H1>

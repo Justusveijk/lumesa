@@ -1,16 +1,17 @@
 import { Lamp } from '../../components/Lamp';
 import { router } from 'expo-router';
-import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../../components/ui';
+import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar, useCompact } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { pulseTo } from '../../nav';
 import { finishOnboarding } from '../../state/store';
 
 export default function Welcome() {
+  const compact = useCompact();
   return (
-    <Screen>
+    <Screen fit>
       <TopBar left={copy.brand} />
-      <Stack gap={26}>
-        <Lamp size={170} label={copy.brand} labelSize={40} style={{ marginLeft: 6 }} />
+      <Stack gap={compact ? 16 : 26}>
+        <Lamp size={compact ? 116 : 170} label={copy.brand} labelSize={compact ? 20 : 30} style={{ marginLeft: 6, marginTop: compact ? 18 : 0 }} />
         <H1>{copy.welcome.title}</H1>
         <Body>{copy.welcome.sub}</Body>
       </Stack>

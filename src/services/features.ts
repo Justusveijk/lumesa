@@ -19,9 +19,9 @@ export const defaultFlags: FeatureFlags = {
   // Built and working on the phone: in beta until launch, then part of Lumesa+.
   map: 'beta',
   toTry: 'beta',
-  whereWhat: 'beta',
-  palate: 'beta',
-  wrapped: 'beta',
+  whereWhat: 'off',
+  palate: 'off',
+  wrapped: 'off',
   // Tables need accounts (server: migrations/0005_tables.sql).
   friends: 'beta',
   // These need accounts on the server.

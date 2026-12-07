@@ -19,6 +19,30 @@ function load(): Module | null {
   }
 }
 
+let muted = false;
+/** Settings switch. While muted nothing is registered or scheduled. */
+export function muteNotifications(off: boolean) {
+  muted = off;
+}
+
+/** Switching off: forget this phone on the server and drop reminders that were already set. */
+export async function turnOffNotifications(): Promise<void> {
+  muted = true;
+  const N = load();
+  await N?.cancelAllScheduledNotificationsAsync().catch(() => {});
+  if (!saved && N && supabase && !demoMode) {
+    try {
+      if ((await N.getPermissionsAsync()).granted) {
+        const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
+        saved = (await N.getExpoPushTokenAsync(projectId ? { projectId } : undefined)).data ?? '';
+      }
+    } catch {
+      // No token to forget.
+    }
+  }
+  await forgetPushToken();
+}
+
 let ready = false;
 /** Show a notification as a banner even while the app is open. Call once at start-up. */
 export function setUpNotifications() {
@@ -48,7 +72,7 @@ let saved = '';
 /** Ties this phone to the signed-in account, so table news can reach it. Asks for permission if needed. */
 export async function registerForTableNews(ask = true): Promise<void> {
   const N = load();
-  if (!N || demoMode || !supabase || Platform.OS === 'web') return;
+  if (!N || muted || demoMode || !supabase || Platform.OS === 'web') return;
   try {
     const allowed = ask ? await allowNotifications() : (await N.getPermissionsAsync()).granted;
     if (!allowed) return;
@@ -95,7 +119,7 @@ const verdictId = (visitId: string) => `verdict-${visitId}`;
 /** The day after a meal: "How was the …?" Only if notifications are already allowed. */
 export async function remindVerdict(visitId: string, title: string, body: string, hours = 20): Promise<void> {
   const N = load();
-  if (!N) return;
+  if (!N || muted) return;
   try {
     if (!(await N.getPermissionsAsync()).granted) return;
     await N.cancelScheduledNotificationAsync(verdictId(visitId)).catch(() => {});

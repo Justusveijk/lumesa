@@ -7,11 +7,11 @@ import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar 
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
-import { forgetPushToken } from '../services/push';
+import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotifications, muteNotifications } from '../services/push';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -58,6 +58,20 @@ export default function Settings() {
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */
   const shareStats = useStore((st) => st.shareStats !== false);
+  const notify = useStore((st) => st.notify !== false);
+  const [blocked, setBlocked] = useState(false);
+  const notifyOn = async () => {
+    setNotify(true);
+    muteNotifications(false);
+    const ok = await allowNotifications();
+    setBlocked(!ok);
+    if (ok) registerForTableNews(false);
+  };
+  const notifyOff = () => {
+    setNotify(false);
+    setBlocked(false);
+    turnOffNotifications();
+  };
   const [deleting, setDeleting] = useState(false);
   const restart = () => {
     if (router.canDismiss()) router.dismissAll();
@@ -174,6 +188,23 @@ export default function Settings() {
           </Row>
         )}
         {betaNote ? <Fine>{betaNote}</Fine> : null}
+      </Stack>
+
+      <Stack>
+        <Caps>{c.notifyLabel}</Caps>
+        <Fine>{c.notifySub}</Fine>
+        <Row wrap>
+          <Chip label={c.notifyOn} on={notify} onPress={notifyOn} />
+          <Chip label={c.notifyOff} on={!notify} onPress={notifyOff} />
+        </Row>
+        {blocked ? (
+          <>
+            <Fine>{c.notifyBlocked}</Fine>
+            <Row>
+              <Pill label={c.notifyOpen} onPress={() => Linking.openSettings().catch(() => {})} />
+            </Row>
+          </>
+        ) : null}
       </Stack>
 
       <Stack>

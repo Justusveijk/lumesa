@@ -3,7 +3,7 @@ import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { onNotificationTap, registerForTableNews, setUpNotifications } from '../services/push';
+import { muteNotifications, onNotificationTap, registerForTableNews, setUpNotifications } from '../services/push';
 import { purchases } from '../services/purchases';
 import { startSync } from '../services/sync';
 import { hydrate, setSubscribed, useStore } from '../state/store';
@@ -63,9 +63,12 @@ export default function RootLayout() {
       else if (data.open === 'you') router.push('/you');
     });
   }, []);
+  const notify = useStore((st) => st.notify !== false);
   useEffect(() => {
-    if (hydrated && accountId) registerForTableNews(false);
-  }, [hydrated, accountId]);
+    if (!hydrated) return;
+    muteNotifications(!notify);
+    if (accountId && notify) registerForTableNews(false);
+  }, [hydrated, accountId, notify]);
 
   const ready = (fontsLoaded || !!fontError) && hydrated;
   useEffect(() => {

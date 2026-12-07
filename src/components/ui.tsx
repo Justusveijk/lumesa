@@ -66,7 +66,7 @@ export function Screen({
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.bg }}>
       <StatusBar style={t.mode === 'day' ? 'dark' : 'light'} />
       {scroll ? (
-        <ScrollView contentContainerStyle={[styles.screen, styles.scroll, style]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.screen, styles.scroll, style]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive">
           {children}
         </ScrollView>
       ) : fit ? (
@@ -75,6 +75,8 @@ export function Screen({
           showsVerticalScrollIndicator={false}
           alwaysBounceVertical={false}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          keyboardDismissMode="interactive"
         >
           {children}
         </ScrollView>

@@ -58,6 +58,8 @@ type Saved = {
   appearance: Appearance;
   /** May this person's picks be counted in the anonymous statistics restaurants see? On unless switched off. */
   shareStats: boolean;
+  /** False once the person has switched Lumesa's notifications off in Settings. */
+  notify: boolean;
   /** The last feature switches the server sent, kept so the app opens the same way offline. */
   features: FeatureFlags;
   /** True once this phone has entered a valid beta code. */
@@ -99,6 +101,7 @@ const fresh = (): Saved => ({
   onboarded: false,
   appearance: 'auto',
   shareStats: true,
+  notify: true,
   features: defaultFlags,
   beta: false,
   profile: emptyProfile(),
@@ -346,6 +349,10 @@ export function setAppearance(appearance: Appearance) {
   set({ appearance });
 }
 
+export function setNotify(notify: boolean) {
+  set({ notify });
+}
+
 export function setShareStats(shareStats: boolean) {
   set({ shareStats });
 }
@@ -415,7 +422,7 @@ export function forgetTaste() {
 
 /** After the account is deleted on the server: wipe this phone too. This month's free picks are not handed out again. */
 export function wipeAfterDelete() {
-  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: state.beta, plan: { ...currentPlan(state.plan), sub: false }, session: null, tonight: null });
+  set({ ...fresh(), appearance: state.appearance, features: state.features, beta: false, plan: { ...currentPlan(state.plan), sub: false }, session: null, tonight: null });
 }
 
 // ---------- derived ----------

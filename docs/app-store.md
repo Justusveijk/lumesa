@@ -57,11 +57,10 @@ First release.
 
 ## 3. Screenshots
 
-Seven connected screenshots are in `brand/app-store/` (`lumesa-1.png` to `lumesa-7.png`, 1290 × 2796, the 6.9-inch slot).
-Upload them in that order: the phone in 1 continues into 2, and the one in 6 continues into 7.
-The camera view in 1-2 is drawn (a sample menu), the other screens are real.
-`brand/lumesa-walkthrough.mp4` is a 19-second walkthrough for social media. It is not an App Store "App Preview":
-Apple wants those recorded from the real app.
+Eight connected screenshots are in `brand/app-store/` (`lumesa-1.png` to `lumesa-8.png`, 1290 × 2796, the 6.9-inch slot).
+Upload them in that order: the phone in 1 continues into 2, and the one in 7 continues into 8.
+They show only what is in the first release (no Friends, Map or To try), all with the sample restaurant Café Linde.
+The camera view in 1-2 is drawn; the other screens come from the app itself.
 
 ## 4. Age rating answers
 

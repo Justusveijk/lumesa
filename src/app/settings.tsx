@@ -11,7 +11,7 @@ import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotif
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -58,6 +58,7 @@ export default function Settings() {
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */
   const shareStats = useStore((st) => st.shareStats !== false);
+  const selling = useStore((st) => paywallOn(st));
   const notify = useStore((st) => st.notify !== false);
   const [blocked, setBlocked] = useState(false);
   const notifyOn = async () => {
@@ -143,6 +144,7 @@ export default function Settings() {
         </Row>
       </Stack>
 
+      {selling ? (
       <Stack>
         <Caps>{c.plan}</Caps>
         <Body>{plan.sub || beta ? c.planSub : picksAvailable(plan) > 0 ? c.planPack(picksAvailable(plan)) : c.planNone}</Body>
@@ -151,6 +153,7 @@ export default function Settings() {
           <Pill label={c.restore} onPress={restore} />
         </Row>
       </Stack>
+      ) : null}
 
       <Stack>
         <Caps>{c.appearance}</Caps>

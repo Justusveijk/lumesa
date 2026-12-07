@@ -557,6 +557,7 @@ export const copy = {
     palate: { title: 'Teach me more.', sub: 'Deeper taste tests, one cuisine at a time, are in the kitchen.' },
     wrapped: { title: 'Your year at the table.', sub: 'I\u2019m keeping notes. You\u2019ll see them in December.' },
     invite: { title: 'Bring a friend.', sub: 'Soon you\u2019ll both get a free pick when they join.' },
+    paywall: { title: 'Lumesa+ is coming.', sub: 'For now, every pick is on the house.' },
     label: 'Coming soon',
   },
   beta: {

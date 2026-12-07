@@ -13,7 +13,7 @@ import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar, us
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { prepareMenuPhoto } from '../../services/photo';
-import { canPick, knownPlaces, picksAvailable, useStore } from '../../state/store';
+import { canPick, knownPlaces, paywallOn, picksAvailable, useStore } from '../../state/store';
 import { ThemeProvider, useTheme } from '../../theme';
 import { night } from '../../theme/colors';
 
@@ -116,11 +116,12 @@ export default function Scan() {
   const compact = useCompact();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
+  const selling = useStore((s) => paywallOn(s));
   const picksLabel = plan.sub || beta ? copy.home.unlimited : copy.home.freePicks(picksAvailable(plan));
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
-      <TopBar left={copy.brand} right={<Pill label={picksLabel} onPress={() => router.push('/paywall')} />} />
+      <TopBar left={copy.brand} right={selling ? <Pill label={picksLabel} onPress={() => router.push('/paywall')} /> : undefined} />
       <Stack gap={8} center>
         <H1 center>{`${greeting()} ${copy.home.title}`}</H1>
         <Body center>{copy.home.sub}</Body>

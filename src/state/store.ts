@@ -222,12 +222,15 @@ export function finishOnboarding() {
 /** Subscribers, and phones with a beta code (testers), have no pick limit. */
 export const hasPlus = (s: { plan: Plan; beta: boolean } = state) => s.plan.sub || s.beta;
 
-export const canPick = (plan: Plan = state.plan) => plan.sub || state.beta || picksAvailable(plan) > 0;
+/** Whether Lumesa+ is for sale on this phone. While it isn't, picks are unlimited and nothing mentions paying. */
+export const paywallOn = (s: { features: FeatureFlags; beta: boolean } = state) => s.features.paywall === 'on' || (s.features.paywall === 'beta' && s.beta);
+
+export const canPick = (plan: Plan = state.plan) => !paywallOn() || plan.sub || state.beta || picksAvailable(plan) > 0;
 
 /** Uses a free pick first, then a bought one. Subscribers spend nothing. */
 function spend(plan: Plan): Plan {
   const p = currentPlan(plan);
-  if (p.sub || state.beta) return p;
+  if (p.sub || state.beta || !paywallOn()) return p;
   return p.freeLeft > 0 ? { ...p, freeLeft: p.freeLeft - 1 } : { ...p, picksLeft: Math.max(0, p.picksLeft - 1) };
 }
 

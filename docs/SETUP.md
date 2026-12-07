@@ -200,3 +200,17 @@ Expo Go is for quick testing. TestFlight and the App Store need a real build, ma
 
 To keep testing in Expo Go, start with `npm start` or `npm run go` (the project now includes
 `expo-dev-client`, so plain `npx expo start` would look for a development build instead).
+
+## Lumesa+ switch (the pick limit and the paywall)
+
+The app ships with Lumesa+ **off**: everyone picks freely and nothing in the app mentions paying.
+Change it in Supabase (SQL editor) without a new build:
+
+```sql
+-- only beta testers see the Lumesa+ page (to test buying):
+insert into features (key, state) values ('paywall', 'beta') on conflict (key) do update set state = 'beta';
+-- everyone: 2 free picks a month, then the paywall (only after payments are connected and approved by Apple):
+insert into features (key, state) values ('paywall', 'on') on conflict (key) do update set state = 'on';
+-- back to free for everyone:
+update features set state = 'off' where key = 'paywall';
+```

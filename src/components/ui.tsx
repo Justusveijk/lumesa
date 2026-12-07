@@ -131,7 +131,7 @@ export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?
 }
 
 /** A quiet secondary action: a small rounded pill, never underlined text. */
-export function Pill({ label, onPress, disabled, accessibilityLabel }: Press) {
+export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Press & { tone?: 'danger' }) {
   const t = useTheme();
   return (
     <Pressable
@@ -140,9 +140,35 @@ export function Pill({ label, onPress, disabled, accessibilityLabel }: Press) {
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={6}
-      style={({ pressed }) => [styles.pill, { borderColor: t.line, opacity: disabled ? 0.45 : pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [styles.pill, { backgroundColor: t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.pillText, { color: t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.pillText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A group of rows, like the iPhone's own Settings. For lists of places to go, not for actions on a page. */
+export function Rows({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[styles.rows, { backgroundColor: t.soft }]}>
+      {items.map((child, i) => (
+        <View key={i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** One row: a label, an optional note on the right, and an arrow when it leads somewhere. */
+export function RowItem({ label, note, onPress, tone, arrow = true }: { label: string; note?: string; onPress: () => void; tone?: 'danger'; arrow?: boolean }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.rowItem, pressed && { backgroundColor: t.tint }]}>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.rowText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.rowNote, { color: t.dim }]}>{note ?? (arrow && tone !== 'danger' ? '›' : '')}</Text>
     </Pressable>
   );
 }
@@ -155,9 +181,9 @@ export function Chip({ label, on, onPress, small }: Press & { on?: boolean; smal
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
-      style={[styles.chip, small && styles.chipSmall, { borderColor: on ? WINE : t.text, backgroundColor: on ? WINE : 'transparent' }]}
+      style={({ pressed }) => [styles.chip, small && styles.chipSmall, { backgroundColor: on ? t.inverseBg : t.tint, opacity: pressed ? 0.7 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.chipText, small && { fontSize: 14 }, { color: on ? WHITE : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.chipText, small && { fontSize: 14 }, { color: on ? t.inverseText : t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -218,9 +244,13 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36 },
   cta: { height: 52, borderRadius: 26, borderWidth: 2, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', paddingHorizontal: 20 },
   ctaText: { fontFamily: fonts.bold, fontSize: 16 },
-  pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pill: { height: 36, paddingHorizontal: 15, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  rows: { borderRadius: 20, overflow: 'hidden' },
+  rowItem: { minHeight: 52, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  rowText: { fontFamily: fonts.body, fontSize: 16, flexShrink: 1 },
+  rowNote: { fontFamily: fonts.body, fontSize: 14 },
   pillText: { fontFamily: fonts.semi, fontSize: 13 },
-  chip: { height: 44, paddingHorizontal: 18, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  chip: { height: 44, paddingHorizontal: 18, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chipSmall: { height: 44, paddingHorizontal: 14 },
   chipText: { fontFamily: fonts.semi, fontSize: 15 },
   option: { minHeight: 60, borderRadius: 18, borderWidth: 2, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },

@@ -74,9 +74,9 @@ export function MoodCheck({ onProgress }: { onProgress?: (answered: number, fini
                       onPress={() => answer(steps[step], value)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
-                      style={[styles.option, { borderColor: on ? WINE : theme.line, backgroundColor: on ? WINE : 'transparent' }]}
+                      style={[styles.option, { backgroundColor: on ? theme.inverseBg : theme.tint }]}
                     >
-                      <Text maxFontSizeMultiplier={1.15} style={[styles.optionText, { color: on ? WHITE : theme.text }]}>
+                      <Text maxFontSizeMultiplier={1.15} style={[styles.optionText, { color: on ? theme.inverseText : theme.text }]}>
                         {on ? `✓ ${label}` : label}
                       </Text>
                     </Pressable>
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 18, height: 6, borderRadius: 3 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  option: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 2, justifyContent: 'center' },
+  option: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center' },
   optionText: { fontFamily: fonts.semi, fontSize: 15 },
 });

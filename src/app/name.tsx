@@ -10,7 +10,7 @@ export default function Name() {
   const theme = useTheme();
   const [name, setName] = useState(() => getState().person.name);
   const [handle, setHandle] = useState(() => (getState().person.handle ? `@${getState().person.handle}` : ''));
-  const input = [styles.input, { borderColor: theme.text, color: theme.text }];
+  const input = [styles.input, { backgroundColor: theme.tint, color: theme.text }];
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen fit>
@@ -41,5 +41,5 @@ export default function Name() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 56, borderWidth: 2, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
+  input: { height: 56, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
 });

@@ -31,7 +31,7 @@ export default function AnythingElse() {
             accessibilityLabelledBy="noteLabel"
             placeholder={copy.anythingElse.placeholder}
             placeholderTextColor={theme.dim}
-            style={[styles.input, { borderColor: theme.text, color: theme.text }]}
+            style={[styles.input, { backgroundColor: theme.tint, color: theme.text }]}
           />
         </Stack>
         <Stack center>
@@ -44,5 +44,5 @@ export default function AnythingElse() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 150, borderWidth: 2, borderRadius: 20, padding: 18, fontFamily: fonts.body, fontSize: 16, lineHeight: 23, letterSpacing: 0, textAlignVertical: 'top' },
+  input: { height: 150, borderRadius: 20, padding: 18, fontFamily: fonts.body, fontSize: 16, lineHeight: 23, letterSpacing: 0, textAlignVertical: 'top' },
 });

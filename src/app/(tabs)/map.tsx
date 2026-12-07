@@ -41,6 +41,8 @@ function PlaceMap() {
   const [nearby, setNearby] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Place | null>(null);
   const [far, setFar] = useState(false);
+  // Must stay above the early return below: hooks may not change in number between renders (that crashed the map).
+  const [choices, setChoices] = useState<{ menuId: string; name: string; hits: Place[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   const onRegion = (r: { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number }) => {
@@ -93,7 +95,6 @@ function PlaceMap() {
     } else setNote(c.pinFailed);
   };
 
-  const [choices, setChoices] = useState<{ menuId: string; name: string; hits: Place[] } | null>(null);
   const lookUp = async (menuId: string, place: string) => {
     // Real places with that name near you: one or several, the person says which.
     const hits = await searchPlaces(place, await currentSpot());

@@ -97,7 +97,7 @@ function Shelf() {
           accessibilityLabel={c.placeholder}
           returnKeyType="done"
           maxLength={60}
-          style={[styles.input, { borderColor: theme.line, color: theme.text }]}
+          style={[styles.input, { backgroundColor: theme.tint, color: theme.text }]}
         />
         <Pill label={c.add} onPress={add} disabled={text.trim() === ''} />
       </Row>
@@ -206,7 +206,7 @@ export default function ToTryTab() {
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  input: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
   hit: { minHeight: 48, justifyContent: 'center', paddingVertical: 8, gap: 2 },
   shelf: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
   spot: { width: '33.33%', alignItems: 'center', paddingVertical: 14, overflow: 'hidden', paddingHorizontal: 6, borderRadius: 20, gap: 2 },

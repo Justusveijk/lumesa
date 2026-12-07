@@ -16,6 +16,10 @@ export type Palette = {
   lamp: string;
   /** Text and marks drawn on the lamp. */
   lampInk: string;
+  /** The soft tint small buttons sit on. Works on the page and on a box. */
+  tint: string;
+  /** Only for things that can't be undone. */
+  danger: string;
 };
 
 export const night: Palette = {
@@ -31,6 +35,8 @@ export const night: Palette = {
   link: '#F0A3AE',
   lamp: '#FFF3EA',
   lampInk: '#1C1113',
+  tint: 'rgba(245,237,232,0.10)',
+  danger: '#FF7B7F',
 };
 
 export const day: Palette = {
@@ -46,6 +52,8 @@ export const day: Palette = {
   link: WINE,
   lamp: WINE,
   lampInk: WHITE,
+  tint: 'rgba(26,14,12,0.07)',
+  danger: '#D93B41',
 };
 
 /** The reveal is the only full-colour screen. */
@@ -62,4 +70,6 @@ export const reveal: Palette = {
   link: WHITE,
   lamp: WHITE,
   lampInk: WINE,
+  tint: 'rgba(255,255,255,0.16)',
+  danger: WHITE,
 };

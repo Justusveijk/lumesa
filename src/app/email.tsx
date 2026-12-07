@@ -58,7 +58,7 @@ export default function Email() {
     }
   };
 
-  const input = [styles.input, { borderColor: theme.line, color: theme.text }];
+  const input = [styles.input, { backgroundColor: theme.tint, color: theme.text }];
 
   return (
     <Screen spread={false}>
@@ -130,6 +130,6 @@ export default function Email() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 56, borderWidth: 2, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 17, letterSpacing: 0 },
+  input: { height: 56, borderRadius: 18, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 17, letterSpacing: 0 },
   code: { fontSize: 24, letterSpacing: 6, textAlign: 'center' },
 });

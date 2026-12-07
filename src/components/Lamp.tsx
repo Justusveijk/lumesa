@@ -73,8 +73,8 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, halo = 1, 
       run(
         Animated.loop(
           Animated.parallel([
-            Animated.sequence([to(scale, 1.05, 1200), to(scale, 1, 1200)]),
-            Animated.sequence([to(glow, 1.25, 1200), to(glow, 1, 1200)]),
+            Animated.sequence([Animated.delay(200), to(scale, 1.05, 1400, Easing.inOut(Easing.sin)), to(scale, 1, 1400, Easing.inOut(Easing.sin))]),
+            Animated.sequence([Animated.delay(200), to(glow, 1.25, 1400, Easing.inOut(Easing.sin)), to(glow, 1, 1400, Easing.inOut(Easing.sin))]),
           ]),
         ),
       );
@@ -82,11 +82,14 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, halo = 1, 
       run(Animated.loop(Animated.sequence([Animated.delay(5200), to(dim, 0.55, 110), to(dim, 1, 160), Animated.delay(1500)])));
     } else if (mood === 'glow') {
       settle();
-      run(Animated.loop(Animated.sequence([to(glow, 1.18, 3200), to(glow, 1, 3200)])));
+      run(Animated.loop(Animated.sequence([Animated.delay(200), to(glow, 1.18, 3200, Easing.inOut(Easing.sin)), to(glow, 1, 3200, Easing.inOut(Easing.sin))])));
     } else if (mood === 'think') {
-      const steps = [0.7, 1, 0.8, 1, 0.62, 1, 0.9, 1];
-      run(Animated.loop(Animated.sequence(steps.map((v, i) => to(dim, v, 110 + (i % 3) * 70)))));
-      run(Animated.loop(Animated.sequence([to(glow, 1.3, 700), to(glow, 0.95, 700)])));
+      // Every loop ends on the value it started from (1), so nothing snaps when it repeats.
+      settle();
+      const sine = Easing.inOut(Easing.sin);
+      run(Animated.loop(Animated.sequence([Animated.delay(200), to(glow, 1.3, 850, sine), to(glow, 1, 850, sine)])));
+      run(Animated.loop(Animated.sequence([Animated.delay(200), to(scale, 1.04, 850, sine), to(scale, 1, 850, sine)])));
+      run(Animated.loop(Animated.sequence([Animated.delay(200), to(dim, 0.78, 420, sine), to(dim, 1, 430, sine), to(dim, 0.88, 420, sine), to(dim, 1, 430, sine)])));
     } else if (mood === 'flare') {
       run(
         Animated.parallel([

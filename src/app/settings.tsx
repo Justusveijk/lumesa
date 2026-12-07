@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
 import { Lamp } from '../components/Lamp';
-import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, RowItem, Rows, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
@@ -120,28 +120,28 @@ export default function Settings() {
       <Stack>
         <Caps>{c.account}</Caps>
         <Body>{account ? c.signedIn(providerName[account.provider]) : c.guest}</Body>
-        <Row wrap>
-          {account ? <Pill label={person.name || person.handle ? copy.you.editName : copy.you.addName} onPress={() => router.push('/name')} /> : null}
+        <Rows>
+          {account ? <RowItem label={person.name || person.handle ? copy.you.editName : copy.you.addName} onPress={() => router.push('/name')} /> : null}
           {account ? (
-            <Pill label={c.logOut} onPress={logOut} />
+            <RowItem label={c.logOut} arrow={false} onPress={logOut} />
           ) : (
-            <Pill label={c.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'settings' } })} />
+            <RowItem label={c.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'settings' } })} />
           )}
-        </Row>
+        </Rows>
       </Stack>
 
       <Stack>
         <Caps>{c.taste}</Caps>
-        <Row wrap>
-          <Pill
+        <Rows>
+          <RowItem
             label={copy.you.redoTaste}
             onPress={() => {
               resetTaste();
               router.push({ pathname: '/swipes', params: { redo: '1' } });
             }}
           />
-          <Pill label={copy.you.editRules} onPress={() => router.push({ pathname: '/rules', params: { edit: '1' } })} />
-        </Row>
+          <RowItem label={copy.you.editRules} onPress={() => router.push({ pathname: '/rules', params: { edit: '1' } })} />
+        </Rows>
       </Stack>
 
       {selling ? (
@@ -185,7 +185,7 @@ export default function Settings() {
               placeholder={c.betaPlaceholder}
               placeholderTextColor={theme.dim}
               onSubmitEditing={joinBeta}
-              style={[styles.code, { borderColor: theme.line, color: theme.text }]}
+              style={[styles.code, { backgroundColor: theme.tint, color: theme.text }]}
             />
             <Pill label={c.betaJoin} onPress={joinBeta} />
           </Row>
@@ -221,11 +221,11 @@ export default function Settings() {
 
       <Stack>
         <Caps>{c.about}</Caps>
-        <Row wrap>
-          <Pill label={c.terms} onPress={() => open(config.termsUrl)} />
-          <Pill label={c.privacy} onPress={() => open(config.privacyUrl)} />
-          <Pill label={c.contact} onPress={() => open(config.contactEmail ? `mailto:${config.contactEmail}` : '')} />
-        </Row>
+        <Rows>
+          <RowItem label={c.terms} onPress={() => open(config.termsUrl)} />
+          <RowItem label={c.privacy} onPress={() => open(config.privacyUrl)} />
+          <RowItem label={c.contact} onPress={() => open(config.contactEmail ? `mailto:${config.contactEmail}` : '')} />
+        </Rows>
         {message ? <Fine>{message}</Fine> : null}
       </Stack>
 
@@ -240,10 +240,10 @@ export default function Settings() {
             </Row>
           </Box>
         ) : (
-          <Row wrap>
-            <Pill label={c.reset} onPress={() => setConfirm('reset')} />
-            {account ? <Pill label={c.delete} onPress={() => setConfirm('delete')} /> : null}
-          </Row>
+          <Rows>
+            <RowItem label={c.reset} onPress={() => setConfirm('reset')} />
+            {account ? <RowItem label={c.delete} tone="danger" onPress={() => setConfirm('delete')} /> : null}
+          </Rows>
         )}
       </Stack>
 
@@ -253,5 +253,5 @@ export default function Settings() {
 }
 
 const styles = StyleSheet.create({
-  code: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  code: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
 });

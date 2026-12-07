@@ -83,7 +83,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
   // The next two weeks, minus days already up for this part of the day.
   const taken = new Set(crew.days.filter((d) => d.part === part).map((d) => d.day));
   const nextDays = Array.from({ length: 14 }, (_, i) => isoDay(new Date(Date.now() + i * 86400000))).filter((d) => !taken.has(d));
-  const input = [styles.input, { borderColor: theme.line, color: theme.text }];
+  const input = [styles.input, { backgroundColor: theme.tint, color: theme.text }];
   const voteRow = (key: string, title: string, votes: number, label: string, mine: boolean, cta: [string, string], onVote: () => void) => (
     <View key={key}>
       <Divider />
@@ -102,7 +102,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ selected: mine }}
-          style={[styles.voteBtn, mine ? { backgroundColor: theme.lamp, borderColor: theme.lamp } : { borderColor: theme.line }]}
+          style={[styles.voteBtn, mine ? { backgroundColor: theme.lamp } : { backgroundColor: theme.tint }]}
         >
           <Text maxFontSizeMultiplier={1.2} style={[styles.voteText, { color: mine ? theme.lampInk : theme.text }]}>{mine ? cta[1] : cta[0]}</Text>
         </Pressable>
@@ -218,7 +218,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
 
       <Sheet open={sheet === 'rename'} onClose={() => setSheet(null)}>
         <H2 style={{ fontSize: 26, lineHeight: 29 }}>{copy.friends.renameTitle}</H2>
-        <TextInput autoFocus value={name} onChangeText={setName} maxLength={40} returnKeyType="done" accessibilityLabel={c.rename} style={[styles.sheetInput, { borderColor: theme.line, color: theme.text, backgroundColor: theme.bg }]} />
+        <TextInput autoFocus value={name} onChangeText={setName} maxLength={40} returnKeyType="done" accessibilityLabel={c.rename} style={[styles.sheetInput, { color: theme.text, backgroundColor: theme.bg }]} />
         <Cta tone="inverse" label={copy.friends.save} disabled={!name.trim() || busy} onPress={() => run(() => crews.rename(crew.id, name)).then(() => setSheet(null))} />
       </Sheet>
 
@@ -239,10 +239,10 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
-  sheetInput: { height: 52, borderWidth: 1, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
+  input: { flex: 1, height: 44, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
+  sheetInput: { height: 52, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
   vote: { width: 9, height: 9, borderRadius: 4.5, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
-  voteBtn: { height: 44, minWidth: 84, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  voteBtn: { height: 44, minWidth: 84, paddingHorizontal: 16, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   voteText: { fontFamily: fonts.bold, fontSize: 14 },
   tabs: { flexDirection: 'row', padding: 4, borderRadius: 26, gap: 4 },
   tab: { flex: 1, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },

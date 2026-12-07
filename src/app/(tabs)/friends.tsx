@@ -92,7 +92,7 @@ function Tables() {
           autoCorrect={false}
           returnKeyType="done"
           maxLength={open === 'join' ? 6 : 40}
-          style={[styles.input, { borderColor: theme.line, color: theme.text, backgroundColor: theme.bg }]}
+          style={[styles.input, { color: theme.text, backgroundColor: theme.bg }]}
         />
         {open === 'new' ? (
           <Row wrap gap={8}>
@@ -121,5 +121,5 @@ export default function FriendsTab() {
 }
 
 const styles = StyleSheet.create({
-  input: { height: 52, borderWidth: 1, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
+  input: { height: 52, borderRadius: 26, paddingHorizontal: 18, fontFamily: fonts.semi, fontSize: 16, letterSpacing: 0 },
 });

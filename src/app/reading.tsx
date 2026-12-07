@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { Lamp } from '../components/Lamp';
 import { MoodCheck } from '../components/MoodCheck';
 import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
@@ -28,6 +29,7 @@ export default function Reading() {
   const [failed, setFailed] = useState<null | MenuError['kind']>(null);
   const [attempt, setAttempt] = useState(0);
   const mood = useRef({ answered: 0, finished: false });
+  const autoRetries = useRef(0);
   const [moodDone, setMoodDone] = useState(false);
   const isPdf = !!pending.pdf;
   const lines = copy.reading.lines;
@@ -38,6 +40,11 @@ export default function Reading() {
 
   useEffect(() => {
     let alive = true;
+    // iOS cuts the connection when the app is left mid-read. Remember that, and read again on return.
+    let away = AppState.currentState !== 'active';
+    const watch = AppState.addEventListener('change', (st) => {
+      if (st !== 'active') away = true;
+    });
     setFailed(null);
     setFound(false);
     setLine(0);
@@ -101,12 +108,21 @@ export default function Reading() {
       } catch (e) {
         if (!alive) return;
         clearInterval(tick);
-        setFailed(e instanceof MenuError ? e.kind : 'unreadable');
+        const kind = e instanceof MenuError ? e.kind : 'unreadable';
+        const hasMenu = pending.images.length > 0 || !!pending.pdf;
+        if (away && hasMenu && kind !== 'not-a-menu' && kind !== 'too-big' && autoRetries.current < 2) {
+          autoRetries.current += 1;
+          while (alive && AppState.currentState !== 'active') await wait(300);
+          if (alive) setAttempt((a) => a + 1);
+          return;
+        }
+        setFailed(kind);
       }
     })();
 
     return () => {
       alive = false;
+      watch.remove();
       clearInterval(tick);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

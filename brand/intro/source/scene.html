@@ -1,0 +1,193 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1080), H = +(q.get('h') || 1920);
+const NIGHT = (q.get('theme') || 'wine') === 'night';
+const TABLE = NIGHT ? 0x1f1315 : 0x9E2B3C;
+const P = {               // tuning knobs, overridable from the URL for quick tests
+  lamp: +(q.get('lamp') || 2.0),
+  lampEnd: +(q.get('lampEnd') || 0.2),
+  fill: +(q.get('fill') || 2.2),
+  glow: +(q.get('glow') || 2.4),
+  glowEnd: +(q.get('glowEnd') || 2.0),
+  expoEnd: +(q.get('expoEnd') || 1.0),
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070404);
+scene.fog = new THREE.FogExp2(0x070404, 0.08);
+
+// ---- room: warm dark wooden floor
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x4a3226, roughness: 0.7, dithering: true });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---- the round table
+const TOP_Y = 0.76, R = 0.7;
+const topMat = new THREE.MeshPhysicalMaterial({ color: TABLE, roughness: 0.45, clearcoat: 0.18, clearcoatRoughness: 0.4, dithering: true });
+const legMat = new THREE.MeshStandardMaterial({ color: NIGHT ? 0x120a0b : 0x5a1621, roughness: 0.5 });
+const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.04, 128), topMat);
+top.position.y = TOP_Y - 0.02; top.castShadow = true; top.receiveShadow = true; scene.add(top);
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, TOP_Y - 0.06, 48), legMat);
+leg.position.y = (TOP_Y - 0.06) / 2 + 0.02; leg.castShadow = true; scene.add(leg);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.03, 64), legMat);
+base.position.y = 0.015; base.castShadow = true; base.receiveShadow = true; scene.add(base);
+
+// ---- the rest of the restaurant: other tables with a candle each, chairs everywhere
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.55, dithering: true });
+const chairMat = new THREE.MeshStandardMaterial({ color: 0x2a1a14, roughness: 0.6 });
+function chair(x, z, faceX, faceZ) {     // a bentwood bistro chair
+  const g = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.035, 40), chairMat); seat.position.y = 0.46; g.add(seat);
+  for (const [lx, lz] of [[-0.13,-0.13],[0.13,-0.13],[-0.13,0.13],[0.13,0.13]]) {
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.47, 10), chairMat);
+    l.position.set(lx * 1.08, 0.23, lz * 1.08); l.rotation.set(lz * 0.35, 0, -lx * 0.35); g.add(l);
+  }
+  const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 10, 40, Math.PI), chairMat);
+  hoop.position.set(0, 0.62, -0.17); g.add(hoop);
+  for (const sx of [-0.17, 0.17]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), chairMat); p.position.set(sx, 0.55, -0.17); g.add(p); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.008, 8, 40), chairMat); ring.rotation.x = Math.PI / 2; ring.position.y = 0.2; g.add(ring);
+  g.position.set(x, 0, z); g.lookAt(faceX, 0, faceZ);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(g); return g;
+}
+function chairsAround(cx, cz, r, n, start) {
+  for (let i = 0; i < n; i++) { const a = start + i * Math.PI * 2 / n; chair(cx + Math.cos(a) * r, cz + Math.sin(a) * r, cx, cz); }
+}
+const candles = [];
+function otherTable(x, z, rr, nChairs) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 0.04, 64), woodMat); t.position.set(x, TOP_Y - 0.02, z); t.castShadow = t.receiveShadow = true; scene.add(t);
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, TOP_Y - 0.04, 24), woodMat); l.position.set(x, (TOP_Y - 0.04) / 2, z); l.castShadow = true; scene.add(l);
+  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.07, 16), new THREE.MeshStandardMaterial({ color: 0xe8ddd0, roughness: 0.8 }));
+  wax.position.set(x, TOP_Y + 0.035, z); scene.add(wax);
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xffb46a });
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 8), flameMat); flame.scale.y = 1.8; flame.position.set(x, TOP_Y + 0.09, z); scene.add(flame);
+  const light = new THREE.PointLight(0xff9a4a, 0, 4, 2); light.position.set(x, TOP_Y + 0.12, z); scene.add(light);
+  candles.push({ flame, flameMat, light, seed: x * 7.1 + z * 3.3 });
+}
+otherTable(-2.7, -2.3, 0.45, 2);
+otherTable(2.5, -3.1, 0.5, 3);
+otherTable(-3.4, 1.3, 0.45, 2);
+otherTable(3.1, 0.9, 0.45, 2);
+otherTable(0.4, -5.6, 0.5, 3);
+otherTable(-1.2, -7.4, 0.45, 2);
+// no chairs: just the tables, the candles and your lamp  // your own table: three chairs, one place still free
+
+// ---- the lamp on the table: an opal glass globe on a small brass foot
+const GR = 0.14;                         // from straight above it covers ~49% of the frame width, like the icon
+const G_Y = TOP_Y + 0.035 + GR;
+const globeMat = new THREE.MeshStandardMaterial({ color: 0x6b5f58, roughness: 0.35, emissive: 0xfff3ea, emissiveIntensity: 0 });
+const globe = new THREE.Mesh(new THREE.SphereGeometry(GR, 96, 64), globeMat);
+globe.position.y = G_Y; scene.add(globe);
+const footMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.35, metalness: 0.7 });
+const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.04, 48), footMat);
+foot.position.y = TOP_Y + 0.02; foot.castShadow = true; scene.add(foot);
+const bulb = new THREE.PointLight(0xffdcc2, 0, 12, 2);
+bulb.position.y = G_Y; bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.bias = -0.002; bulb.shadow.radius = 6;
+scene.add(bulb);
+
+// ---- warm light from a window behind: the only light at first, throws the table's shadow toward us
+const win = new THREE.SpotLight(0xff9a55, 75, 30, 0.34, 0.9, 1.6);
+win.position.set(-1.0, 2.2, -9); win.target.position.set(0, 0, 0.5);
+win.castShadow = true; win.shadow.mapSize.set(2048, 2048); win.shadow.radius = 4; win.shadow.bias = -0.0004;
+scene.add(win, win.target);
+// the window itself, glowing softly at the back of the room
+const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.1), new THREE.MeshBasicMaterial({ color: 0x7a4a2a }));
+pane.position.set(-1.2, 1.55, -10.5); scene.add(pane);
+const bars = new THREE.MeshBasicMaterial({ color: 0x0a0605 });
+for (const [w, h, x, y] of [[0.05, 2.1, -1.2, 1.55], [1.5, 0.05, -1.2, 1.55]]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), bars); b.position.set(x, y, -10.49); scene.add(b); }
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 8), new THREE.MeshStandardMaterial({ color: 0x24160f, roughness: 0.9 }));
+wall.position.set(0, 4, -10.52); wall.receiveShadow = true; scene.add(wall);
+// even light from above, only for the last settle, so the whole table reads in the logo's red
+const fill = new THREE.DirectionalLight(0xffefe6, 0); fill.position.set(6, 10, -4); scene.add(fill);
+
+// ---- camera and post
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 60);
+const target = new THREE.Vector3(0, TOP_Y, 0);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.0, 0.6, 0.9);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---- timeline helpers
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const easeSine = t => -(Math.cos(Math.PI * t) - 1) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+// flicker: uneven on/off pulses, then it catches and stays on
+const PULSES = [[0.00,0.06,0.7],[0.12,0.15,0.35],[0.24,0.33,0.9],[0.40,0.43,0.5],[0.52,0.56,0.25],[0.62,9,1.0]];
+function flicker(u) {
+  if (u < 0) return 0;
+  for (const [a, b, lvl] of PULSES) if (u >= a && u < b) return b === 9 ? lvl * easeOut(clamp((u - a) / 0.08)) : lvl;
+  return 0.03;
+}
+
+const T = { dark: 0.8, flick: 1.0, arc: 2.6, dim: 0.7, hold: 2.0 };
+const t1 = T.dark, t2 = t1 + T.flick, t3 = t2 + T.arc, t4 = t3 + T.dim, END = t4 + T.hold;
+window.DURATION = END;
+window.T4 = t4;
+
+// one bow, from far away at the side to straight above, ending where the table fills the screen; no zoom after
+const START_R = 6.2, END_R = 1.55;
+
+window.renderAt = function (t) {
+  const L = flicker(t - t1);
+  const d = easeSine(seg(t, t3 - 0.9, t4));           // the light settles into the logo's colours
+  bulb.intensity = lerp(P.lamp, P.lampEnd, d) * L;
+  globeMat.emissiveIntensity = lerp(P.glow, P.glowEnd, d) * L;
+  win.intensity = lerp(75, 30, seg(t, t2, t3));
+  fill.intensity = P.fill * d * L;
+  // the other tables' candles flutter, then the room falls away as your light takes over
+  const room = 1 - easeSine(seg(t, t2 - 0.2, t2 + 1.6));
+  for (const c of candles) {
+    const f = 0.85 + 0.15 * Math.sin(t * 13 + c.seed) * Math.sin(t * 7.3 + c.seed * 2);
+    c.light.intensity = 1.1 * f * room;
+    c.flameMat.color.setRGB(1.0 * f * room * 2.2, 0.62 * f * room * 2.2, 0.3 * f * room * 2.2);
+    c.flame.visible = room > 0.01;
+  }
+
+  const a = ease(seg(t, t2, t3));
+  const elev = lerp(THREE.MathUtils.degToRad(9), THREE.MathUtils.degToRad(89.7), a);
+  const azim = lerp(THREE.MathUtils.degToRad(-14), THREE.MathUtils.degToRad(28), a);
+  const rad = lerp(START_R - 0.25 * seg(t, 0, t2), END_R, a);
+  const pos = new THREE.Vector3(Math.sin(azim) * Math.cos(elev), Math.sin(elev), Math.cos(azim) * Math.cos(elev)).multiplyScalar(rad).add(target);
+  const up = new THREE.Vector3(-Math.sin(azim) * Math.sin(elev), Math.cos(elev), -Math.cos(azim) * Math.sin(elev));
+  cam.position.copy(pos); cam.up.copy(up); cam.lookAt(target);
+
+  bloom.strength = lerp(0.55, 0.12, d) * L;
+  renderer.toneMappingExposure = lerp(1.0, P.expoEnd, d);
+  scene.fog.density = lerp(0.08, 0.0, seg(t, t2 + 0.5, t3));
+  composer.render();
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>

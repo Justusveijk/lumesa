@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">
+{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1080), H = +(q.get('h') || 1920);
+const THEME = q.get('theme') || 'wine';
+const TABLE = THEME === 'night' ? 0x241619 : 0x9E2B3C;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050304);
+scene.fog = new THREE.FogExp2(0x050304, 0.09);
+
+// ---- room: floor and a far back wall, both nearly black
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x3a3032, roughness: 0.85, dithering: true });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---- the round table
+const TOP_Y = 0.76, R = 0.7;
+const topMat = new THREE.MeshPhysicalMaterial({ color: TABLE, roughness: 0.42, clearcoat: 0.18, clearcoatRoughness: 0.35, dithering: true });
+const legMat = new THREE.MeshStandardMaterial({ color: THEME === 'night' ? 0x150c0e : 0x5a1621, roughness: 0.5 });
+const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.04, 128), topMat);
+top.position.y = TOP_Y - 0.02; top.castShadow = true; top.receiveShadow = true; scene.add(top);
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, TOP_Y - 0.06, 48), legMat);
+leg.position.y = (TOP_Y - 0.06) / 2 + 0.02; leg.castShadow = true; scene.add(leg);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.03, 64), legMat);
+base.position.y = 0.015; base.castShadow = true; base.receiveShadow = true; scene.add(base);
+
+// ---- moonlight from behind: the only light at first, throws the table's shadow toward us
+const moon = new THREE.SpotLight(0x9fb4ff, 70, 30, 0.34, 0.9, 1.6);
+moon.position.set(-1.0, 2.2, -9); moon.target.position.set(0, 0, 0.5);
+moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); moon.shadow.radius = 4; moon.shadow.bias = -0.0004;
+scene.add(moon, moon.target);
+
+// ---- the lamp: a narrow warm spot straight down onto the table, plus a soft wide halo
+const LAMP_Y = 4.0;
+const core = new THREE.SpotLight(0xffe9d8, 0, 10, Math.atan(0.155 / (LAMP_Y - TOP_Y)), 0.12, 0);
+core.position.set(0, LAMP_Y, 0); core.target.position.set(0, 0, 0);
+core.castShadow = true; core.shadow.mapSize.set(1024, 1024); core.shadow.bias = -0.0004;
+const halo = new THREE.SpotLight(0xffd9c4, 0, 10, Math.atan(0.42 / (LAMP_Y - TOP_Y)), 1.0, 0);
+halo.position.copy(core.position); halo.target.position.set(0, 0, 0);
+const spill = new THREE.PointLight(0xffd6c0, 0, 6, 1.5); // light bouncing off the table into the room
+spill.position.set(0, TOP_Y + 0.25, 0);
+const wash = new THREE.SpotLight(0xffe2d2, 0, 10, Math.atan(0.95 / (LAMP_Y - TOP_Y)), 0.55, 0);
+wash.position.copy(core.position); wash.target.position.set(0, 0, 0); wash.castShadow = true; wash.shadow.mapSize.set(1024,1024);
+scene.add(core, core.target, halo, halo.target, spill, wash, wash.target);
+
+// visible beam in the haze
+const beamGeo = new THREE.CylinderGeometry(0.03, 0.2, LAMP_Y - TOP_Y, 64, 1, true);
+beamGeo.translate(0, (LAMP_Y - TOP_Y) / 2 + TOP_Y, 0);
+const beamMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { k: { value: 0 } },
+  vertexShader: `varying float vy; varying vec3 vN; varying vec3 vV;
+    void main(){ vy = position.y; vec4 mv = modelViewMatrix*vec4(position,1.0);
+      vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float k; varying float vy; varying vec3 vN; varying vec3 vV;
+    void main(){ float edge = pow(abs(dot(vN, vV)), 1.6);
+      float h = smoothstep(${(LAMP_Y).toFixed(2)}, ${(TOP_Y).toFixed(2)}, vy);
+      float a = k * edge * (0.15 + 0.85*h) * 0.07;
+      gl_FragColor = vec4(vec3(1.0,0.93,0.86)*a, 1.0); }`,
+});
+const beam = new THREE.Mesh(beamGeo, beamMat); scene.add(beam);
+
+// ---- camera
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 60);
+const target = new THREE.Vector3(0, TOP_Y, 0);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.0, 0.55, 0.92);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---- timeline helpers
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;   // in-out cubic
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+// flicker: on/off pulses with uneven gaps, then settles. returns 0..1
+const PULSES = [[0.00,0.06,0.7],[0.12,0.15,0.35],[0.24,0.33,0.9],[0.40,0.43,0.5],[0.52,0.56,0.25],[0.62,1.00,1.0]];
+function flicker(u) { // u = seconds since the flicker starts
+  if (u < 0) return 0;
+  for (const [a, b, lvl] of PULSES) if (u >= a && u < b) {
+    if (b === 1.00) return lvl * easeOut(clamp((u - a) / 0.08)) ;
+    return lvl;
+  }
+  return u >= 1 ? 1 : 0.02;
+}
+
+export const T = { dark: 0.8, flick: 1.0, arc: 2.0, push: 0.7, hold: 0.5 };
+const t1 = T.dark, t2 = t1 + T.flick, t3 = t2 + T.arc, t4 = t3 + T.push, END = t4 + T.hold;
+window.DURATION = END;
+
+window.renderAt = function (t) {
+  const L = flicker(t - t1);
+  core.intensity = 11 * L; halo.intensity = 0.9 * L; wash.intensity = 2.6 * L; spill.intensity = 0;
+  beamMat.uniforms.k.value = L * (1 - seg(t, t2 + 0.3, t2 + 1.3));
+  // moonlight dims a little once the lamp takes over, so the room falls back into black
+  moon.intensity = lerp(70, 25, seg(t, t2, t3));
+
+  // camera: a bow from the side up and over, always looking at the table, then a slow push down
+  const a = ease(seg(t, t2, t3));
+  const elev = lerp(THREE.MathUtils.degToRad(9), THREE.MathUtils.degToRad(89.6), a);
+  const azim = lerp(THREE.MathUtils.degToRad(-14), THREE.MathUtils.degToRad(28), a);
+  let rad = lerp(6.2, 2.7, a) - 0.25 * seg(t, 0, t2); // a slight creep forward in the dark
+  const p = ease(seg(t, t3, t4));
+  rad = lerp(rad, 1.55, p);
+  const pos = new THREE.Vector3(Math.sin(azim) * Math.cos(elev), Math.sin(elev), Math.cos(azim) * Math.cos(elev)).multiplyScalar(rad).add(target);
+  // up = direction of travel over the bow, so the frame never spins at the top
+  const up = new THREE.Vector3(-Math.sin(azim) * Math.sin(elev), Math.cos(elev), -Math.cos(azim) * Math.sin(elev));
+  cam.position.copy(pos); cam.up.copy(up); cam.lookAt(target);
+
+  bloom.strength = lerp(0.5, 0.35, seg(t, t2, t4)) * L;
+  scene.fog.density = lerp(0.09, 0.0, seg(t, t2 + 0.5, t3));
+  composer.render();
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>

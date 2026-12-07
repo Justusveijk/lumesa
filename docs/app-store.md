@@ -8,7 +8,7 @@ Written 7 December 2026 for the first release, with Lumesa+ switched off (free f
 | Field | Paste this |
 | --- | --- |
 | Name | Lumesa |
-| Subtitle (30 max) | Scan the menu, get your pick |
+| Subtitle (30 max) | Stop reading. Start eating. |
 | Primary category | Food & Drink |
 | Secondary category | Lifestyle |
 | Support URL | https://numinalabs.app/lumesa |
@@ -21,7 +21,7 @@ Written 7 December 2026 for the first release, with Lumesa+ switched off (free f
 
 **Promotional text (170 max)**
 
-Too busy having a good time to read the menu? Point Lumesa at it and get your pick in ten seconds, with a drink to match.
+Skip the menu. Keep the conversation. Point Lumesa at it and get your pick in ten seconds, with a drink to match.
 
 **Description**
 
@@ -79,7 +79,6 @@ With the food rule "No alcohol", Lumesa only suggests drinks without it.
 | --- | --- | --- | --- |
 | Email address | Yes (only if they log in) | Yes | App functionality |
 | Name | Yes (first name, optional) | Yes | App functionality |
-| Photos (menu photos) | Yes | No | App functionality |
 | Precise location | Yes (only if allowed) | No | App functionality |
 | User content: other (taste, food rules, picks, feedback) | Yes | Yes | App functionality, Product personalisation |
 | Product interaction (which dishes were picked) | Yes | Yes | Analytics, App functionality |
@@ -87,7 +86,7 @@ With the food rule "No alcohol", Lumesa only suggests drinks without it.
 | User ID | Yes | Yes | App functionality |
 | Device ID (push notification token) | Yes | Yes | App functionality |
 
-Not collected: contacts, health, financial info, browsing history, search history, purchases (until Lumesa+ is on), diagnostics.
+Not collected: photos (menu photos are read and not kept), contacts, health, financial info, browsing history, search history, purchases (until Lumesa+ is on), diagnostics.
 
 ## 6. App Review information
 

@@ -10,7 +10,7 @@ import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
 import { crews, refreshCrews, useCrews } from '../../services/crews';
 import { currentSpot } from '../../services/location';
-import { searchPlaces, type Place } from '../../services/places';
+import { placesOff, searchPlaces, type Place } from '../../services/places';
 import { removeToTry, toggleToTry, useStore, type ToTry, type Visit } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 
@@ -44,27 +44,39 @@ function Shelf() {
 
   // As you type, real restaurants near you come up, so a place is saved with its address and its spot on the map.
   const [hits, setHits] = useState<Place[]>([]);
+  const [searched, setSearched] = useState('');
   useEffect(() => {
     const q = text.trim();
-    if (q.length < 3) return setHits([]);
+    if (q.length < 3) {
+      setHits([]);
+      setSearched('');
+      return;
+    }
     let live = true;
     const timer = setTimeout(async () => {
       const found = await searchPlaces(q, await currentSpot());
-      if (live) setHits(found.slice(0, 4));
+      if (!live) return;
+      setHits(found.slice(0, 4));
+      setSearched(q);
     }, 450);
     return () => {
       live = false;
       clearTimeout(timer);
     };
   }, [text]);
+  const has = (name: string) => toTry.some((t) => key(t.place || t.name) === key(name) || key(t.name) === key(name));
   const addPlace = (p: Place) => {
-    if (!toTry.some((t) => (t.place || t.name).toLowerCase() === p.name.toLowerCase())) toggleToTry({ name: p.name, place: p.name, address: p.address, spot: { lat: p.lat, lng: p.lng } });
+    if (has(p.name)) setNote(c.already(p.name));
+    else toggleToTry({ name: p.name, place: p.name, address: p.address, spot: { lat: p.lat, lng: p.lng } });
     setText('');
   };
 
   const add = () => {
-    if (!text.trim()) return;
-    toggleToTry({ name: text.trim() });
+    const name = text.trim();
+    if (!name) return;
+    // Adding twice never removes: it just says so.
+    if (has(name)) setNote(c.already(name));
+    else toggleToTry({ name });
     setText('');
   };
   const item = toTry.find((t) => t.id === selected) ?? null;
@@ -75,7 +87,10 @@ function Shelf() {
       <Row gap={8}>
         <TextInput
           value={text}
-          onChangeText={setText}
+          onChangeText={(t) => {
+            setText(t);
+            setNote('');
+          }}
           onSubmitEditing={add}
           placeholder={c.placeholder}
           placeholderTextColor={theme.dim}
@@ -98,7 +113,9 @@ function Shelf() {
         </Box>
       ) : null}
 
-      {toTry.length === 0 && hits.length === 0 ? <Fine>{c.empty}</Fine> : null}
+      {hits.length === 0 && searched && searched === text.trim() && !placesOff() ? <Fine>{c.noHits(searched)}</Fine> : null}
+      {note && !item ? <Fine>{note}</Fine> : null}
+      {toTry.length === 0 && hits.length === 0 && !searched ? <Fine>{c.empty}</Fine> : null}
 
       <View style={styles.shelf}>
         {toTry.map((t) => {
@@ -116,7 +133,7 @@ function Shelf() {
               accessibilityLabel={`${line(t)}, ${lit ? c.lit : c.unlit}`}
               style={[styles.spot, on && { backgroundColor: theme.soft }]}
             >
-              <Lamp size={44} tone={lit ? 'wine' : 'off'} mood={lit ? 'glow' : 'still'} style={{ margin: 10 }} />
+              <Lamp size={44} halo={0.45} tone={lit ? 'wine' : 'off'} mood="still" style={{ margin: 6 }} />
               <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.name, { color: theme.text }]}>
                 {t.name}
               </Text>
@@ -192,7 +209,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, height: 44, borderWidth: 1, borderRadius: 22, paddingHorizontal: 16, fontFamily: fonts.semi, fontSize: 15, letterSpacing: 0 },
   hit: { minHeight: 48, justifyContent: 'center', paddingVertical: 8, gap: 2 },
   shelf: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
-  spot: { width: '33.33%', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 6, borderRadius: 20, gap: 2 },
+  spot: { width: '33.33%', alignItems: 'center', paddingVertical: 14, overflow: 'hidden', paddingHorizontal: 6, borderRadius: 20, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 14, textAlign: 'center' },
   place: { fontFamily: fonts.semi, fontSize: 12, textAlign: 'center' },
 });

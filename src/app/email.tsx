@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View
 import { Body, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, BadCode } from '../services/auth';
-import { finishOnboarding, setAccount } from '../state/store';
+import { finishOnboarding, getState, setAccount } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 /** Supabase sends 6 to 10 digits, depending on the project's 'Email OTP length' setting. */
@@ -48,7 +48,9 @@ export default function Email() {
       // Back to wherever they came from: the paywall, You, or the end of onboarding.
       if (router.canDismiss()) router.dismissAll();
       if (!from) router.replace('/scan');
-      else router.replace(from === 'paywall' ? '/paywall' : '/you');
+      else router.replace(from === 'paywall' ? '/paywall' : from === 'friends' || from === 'join' ? '/friends' : '/you');
+      // Friends see your first letter at the table: ask for a name while they're here.
+      if (!getState().person.name) router.push('/name');
     } catch (e) {
       setProblem(e instanceof BadCode ? c.badCode : c.failed);
     } finally {

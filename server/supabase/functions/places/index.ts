@@ -91,7 +91,18 @@ Deno.serve(async (req) => {
     return json({ error: "places unavailable" }, 502);
   }
   const data = await res.json();
-  const places = (Array.isArray(data.results) ? data.results : [])
+  let results: any[] = Array.isArray(data.results) ? data.results : [];
+  // Half-typed names ("le sma") often find nothing as a search: ask for completions instead.
+  if (results.length === 0 && !body.region) {
+    const auto = await fetch(`https://maps-api.apple.com/v1/searchAutocomplete?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (auto.ok) {
+      const found = await auto.json();
+      results = (Array.isArray(found.results) ? found.results : [])
+        .filter((r: any) => typeof r?.location?.latitude === "number" && Array.isArray(r.displayLines) && r.displayLines.length > 0)
+        .map((r: any) => ({ name: r.displayLines[0], formattedAddressLines: r.displayLines.slice(1), coordinate: r.location }));
+    } else console.error("apple maps autocomplete failed", auto.status, (await auto.text()).slice(0, 200));
+  }
+  const places = results
     .filter((r: any) => typeof r?.name === "string" && typeof r?.coordinate?.latitude === "number" && typeof r?.coordinate?.longitude === "number")
     .slice(0, 25)
     .map((r: any) => ({

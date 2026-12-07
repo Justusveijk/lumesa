@@ -16,6 +16,7 @@ export const copy = {
     title: 'Too busy having a good time to read the menu?',
     sub: 'Good. That’s my job.',
     cta: 'Let’s go',
+    skip: 'Skip the taste test',
   },
 
   pulse: {
@@ -207,7 +208,14 @@ export const copy = {
     scrollHint: (n: number) => (n > 2 ? 'Swipe up for N°2 and N°3' : 'Swipe up for N°2'),
     share: 'Show the table',
     sharePick: 'Share my pick',
-    whatsIn: 'What’s in it?',
+    more: 'Tell me more',
+    noInfo: 'The menu keeps this one a secret, and I won’t guess. Your waiter knows.',
+    gotIt: 'Got it',
+    tableTitle: 'Show which table?',
+    tableSub: (place: string) => `I’ll put ${place} up for a vote there.`,
+    backToPicks: 'Back to my picks',
+    noTables: 'You don’t have a table yet. Set one for the people you’re eating with.',
+    setTable: 'Set a table',
     menu: 'Whole menu',
     whatIsIt: (drink: string) => `What’s ${/^[aeiou]/i.test(drink) ? 'an' : 'a'} ${drink}?`,
     chooseThis: 'I’m having this one',
@@ -289,6 +297,8 @@ export const copy = {
     sub: 'Every place you keep meaning to go. It lights up once you’ve eaten there.',
     empty: 'Nothing here yet. Add a place, or save a dish from any menu.',
     placeholder: 'A place or a dish',
+    already: (name: string) => `${name} is already on your list.`,
+    noHits: (text: string) => `No “${text}” near you that I know of. Tap Add and I’ll keep it anyway.`,
     add: 'Add',
     done: 'Remove',
     at: (place: string) => `At ${place}`,
@@ -327,6 +337,8 @@ export const copy = {
     notNow: 'Not now',
     logIn: 'Log in to set a table',
     loggedOutSub: 'Tables live on your account, so your friends can sit with you.',
+    noName: 'Your friends see a “?” at the table until you add your name.',
+    addName: 'Add my name',
     status: {
       alone: 'Just you. Tap to invite',
       noVotes: 'Where to? No votes yet',
@@ -347,8 +359,8 @@ export const copy = {
     chairs: (taken: number, all: number) => `${taken} of ${all} chairs taken`,
     addChair: 'Add a chair',
     removeChair: 'Remove a chair',
-    inviteMessage: (table: string, code: string, link: string) =>
-      `Come sit at my table “${table}” on Lumesa. Open ${link} or enter the code ${code} under Friends.`,
+    inviteMessage: (table: string, code: string) =>
+      `Come sit at my table “${table}” on Lumesa. In the app, open Friends, tap “Join with a code” and enter ${code}.`,
     code: (code: string) => `Code ${code}`,
     plan: 'The plan',
     planOpen: 'Once a place and a day lead the vote, it becomes a plan you can add to your calendar.',
@@ -446,11 +458,13 @@ export const copy = {
     close: 'Done',
     sample: 'The sample menu has no real place, so it isn’t on the map.',
     found: (place: string) => `Found ${place} nearby and pinned it.`,
-    lookUp: (place: string) => `Find ${place} nearby`,
+    lookUp: (place: string) => `Where is ${place}?`,
+    which: (place: string) => `Which ${place}?`,
+    noneOfThese: 'None of these',
     imHere: 'I’m here',
     toTry: 'Add to To try',
     onList: 'On your list',
-    notFound: (place: string) => `I couldn’t find ${place} near you. Pin it when you’re there.`,
+    notFound: (place: string) => `There’s no ${place} near you that I can find. Tell me if I’m wrong: pin it when you’re there.`,
   },
 
   you: {

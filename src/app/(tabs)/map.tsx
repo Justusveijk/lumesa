@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Feature } from '../../components/Feature';
-import { Intro } from '../../components/Sheet';
+import { Intro, Sheet } from '../../components/Sheet';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
-import { placesIn, type Place } from '../../services/places';
+import { placesIn, searchPlaces, type Place } from '../../services/places';
 import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 import { WHITE, WINE } from '../../theme/colors';
@@ -91,7 +91,11 @@ function PlaceMap() {
     } else setNote(c.pinFailed);
   };
 
+  const [choices, setChoices] = useState<{ menuId: string; name: string; hits: Place[] } | null>(null);
   const lookUp = async (menuId: string, place: string) => {
+    // Real places with that name near you: one or several, the person says which.
+    const hits = await searchPlaces(place, await currentSpot());
+    if (hits.length > 0) return setChoices({ menuId, name: place, hits: hits.slice(0, 6) });
     const spot = await locatePlace(place);
     if (spot) {
       setSpot(menuId, spot);
@@ -158,9 +162,13 @@ function PlaceMap() {
               setSelected(null);
               setPicked(p);
             }}
+            onSelect={() => {
+              setSelected(null);
+              setPicked(p);
+            }}
           >
             <View style={styles.hit}>
-              <View style={[styles.dot, { backgroundColor: theme.text, borderColor: theme.bg }, picked?.id === p.id && { width: 16, height: 16, borderRadius: 8 }]} />
+              <View style={[styles.dot, { backgroundColor: theme.text, borderColor: theme.bg }, picked?.id === p.id && { width: 20, height: 20, borderRadius: 10, backgroundColor: theme.lamp, opacity: 1 }]} />
             </View>
           </maps.Marker>
         ))}
@@ -207,6 +215,7 @@ function PlaceMap() {
             <View style={[styles.expand, styles.scrim, { backgroundColor: theme.bg }]}>
               <Pill label={c.full} onPress={() => setFull(true)} />
             </View>
+            {pickedCard && !full ? <View style={styles.inCard}>{pickedCard}</View> : null}
           </View>
         ) : (
           <Fine>{c.unavailable}</Fine>
@@ -243,7 +252,6 @@ function PlaceMap() {
         </Modal>
       ) : null}
 
-      {pickedCard}
       {place ? (
         <Box>
           <H2>{place.place}</H2>
@@ -276,6 +284,28 @@ function PlaceMap() {
           ))}
         </Stack>
       ) : null}
+      <Sheet open={choices !== null} onClose={() => setChoices(null)}>
+        <H2 style={{ fontSize: 26, lineHeight: 29 }}>{choices ? c.which(choices.name) : ''}</H2>
+        {choices?.hits.map((p) => (
+          <Pill
+            key={p.id}
+            label={p.address ? `${p.name} · ${p.address}` : p.name}
+            onPress={() => {
+              setSpot(choices.menuId, { lat: p.lat, lng: p.lng });
+              setSelected(choices.menuId);
+              setNote(c.found(choices.name));
+              setChoices(null);
+            }}
+          />
+        ))}
+        <Pill
+          label={c.noneOfThese}
+          onPress={() => {
+            if (choices) setNote(c.notFound(choices.name));
+            setChoices(null);
+          }}
+        />
+      </Sheet>
       {note ? <Fine>{note}</Fine> : null}
       {hasSample ? <Fine>{c.sample}</Fine> : null}
       <Row>
@@ -305,8 +335,9 @@ const styles = StyleSheet.create({
   fullTop: { position: 'absolute', top: 0, left: 16, right: 16 },
   fullCard: { position: 'absolute', left: 16, right: 16, bottom: 16 },
   lamp: { backgroundColor: WINE, borderWidth: 2, borderColor: WHITE, shadowColor: '#CD465C', shadowOpacity: 0.9, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
-  hit: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 11, height: 11, borderRadius: 5.5, borderWidth: 2, opacity: 0.85 },
+  hit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, opacity: 0.9 },
+  inCard: { position: 'absolute', left: 10, right: 10, bottom: 10 },
   wish: { width: 22, height: 22, borderRadius: 11, borderWidth: 2.5 },
   lampOn: { backgroundColor: WHITE, borderColor: WINE },
 });

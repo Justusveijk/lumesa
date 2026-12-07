@@ -52,9 +52,11 @@ Rules:
 - "drinkKind" is only for drinks, one of: ${DRINK_KINDS.join(", ")}. Leave it out for food.
 - "drinkStyle" is only for drinks, and only when you are confident. One of: ${Object.keys(DRINK_STYLES).join(", ")}.
   It must belong to the drinkKind (for example Syrah is red-bold, Pinot Noir red-light, IPA beer-hoppy, alcohol-free beer zero). Leave it out when unsure.
-- "about" is for food: what is in the dish, from the menu's own description, in the menu's language. At most 100 characters,
-  plain, no price. When the menu prints no description, write a short English line of what the dish usually is
-  (for example "Beef patty, cheddar, pickles, brioche bun"). Leave it out when the name already says it all.
+- "about" is for food, and every dish gets one: what someone should know before ordering it, in English, at most 120
+  characters, plain, no price. Use the menu's own description when it prints one. When it doesn't, explain the dish
+  from its name: what it is and any word a guest may not know (for "Pasta con 'nduja": "'Nduja is a soft, spicy
+  pork sausage from Calabria, melted into the sauce"). Only say what the name really tells you: never invent
+  ingredients. Leave "about" out only when you truly cannot tell what the dish is.
 - "note" is only for drinks whose name does not explain itself to someone who knows little about drinks
   (a grape such as Syrah, a beer style such as IPA, a house cocktail). One plain sentence of at most 90 characters,
   in English, saying what it is and how it tastes. Leave it out for cola, water, lemonade, "house red" and the like, and for food.`;

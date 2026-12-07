@@ -29,6 +29,7 @@ export default function Remember() {
       setAccount(account);
       if (account.name && !getState().person.name) setPerson(account.name, getState().person.handle);
       leave();
+      if (!getState().person.name) router.push('/name');
     } catch (e) {
       // Closing Apple's sheet isn't a problem worth a message.
       if (!(e instanceof Cancelled) && (e as { code?: string })?.code !== 'ERR_REQUEST_CANCELED') setProblem(true);

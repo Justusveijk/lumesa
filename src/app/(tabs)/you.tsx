@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SoonBadge, useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
-import { Lamp } from '../../components/Lamp';
+import { Lamp, type LampMood } from '../../components/Lamp';
 import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { tasteTitle } from '../../engine/lines';
@@ -23,6 +23,7 @@ export default function You() {
   const palateOn = useFeature('palate');
   const account = useStore((s) => s.account);
   const person = useStore((s) => s.person);
+  const [lampMood, setLampMood] = useState<LampMood>('idle');
   const [help, setHelp] = useState(false);
   const level = lampLevel(profile);
   const st = stats(visits);
@@ -45,7 +46,7 @@ export default function You() {
 
       {/* Who you are at the table: the lamp, your taste, and how often I've been right. */}
       <Row gap={18}>
-        <Lamp size={56} level={level} style={{ margin: 8 }} />
+        <Lamp size={56} level={level} mood={toJudge ? lampMood : 'idle'} style={{ margin: 8 }} />
         <View style={{ flex: 1, gap: 2 }}>
           <Caps>{copy.you.tasteLabel}</Caps>
           <H1 style={{ fontSize: 34, lineHeight: 36 }}>{tasteTitle(profile)}</H1>
@@ -71,7 +72,7 @@ export default function You() {
         </Box>
       ) : null}
 
-      {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
+      {toJudge ? <Feedback key={toJudge.id} visit={toJudge} onMood={setLampMood} /> : null}
 
       {visits.length > 0 ? (
         <View>
@@ -92,16 +93,16 @@ export default function You() {
       ) : null}
 
       <Box>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
-          <Pill label={liked.length ? copy.you.drinksEdit : copy.you.drinksCta} onPress={() => router.push('/drinks')} />
-        </Row>
+        <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
         {liked.length ? (
           <Row wrap gap={8}>
             {liked.slice(0, SHOW).map(tag)}
             {liked.length > SHOW ? tag(copy.you.drinksMore(liked.length - SHOW)) : null}
           </Row>
         ) : null}
+        <Row>
+          <Pill label={liked.length ? copy.you.drinksEdit : copy.you.drinksCta} onPress={() => router.push('/drinks')} />
+        </Row>
       </Box>
 
       {palateOn ? (

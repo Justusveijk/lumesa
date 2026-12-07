@@ -18,6 +18,7 @@ type Open = null | 'new' | 'join';
 function Tables() {
   const theme = useTheme();
   const account = useStore((s) => s.account);
+  const hasName = useStore((s) => !!s.person.name);
   const you = useStore((s) => s.person.name) || 'You';
   const { crews: list, busy } = useCrews();
   const [open, setOpen] = useState<Open>(null);
@@ -61,6 +62,12 @@ function Tables() {
         <Pill label={c.join} onPress={signedIn ? () => show('join') : logIn} />
       </Row>
       {signedIn ? null : <Body>{c.loggedOutSub}</Body>}
+      {signedIn && !hasName ? (
+        <Row wrap>
+          <Fine style={{ flex: 1 }}>{c.noName}</Fine>
+          <Pill label={c.addName} onPress={() => router.push('/name')} />
+        </Row>
+      ) : null}
       <Floor
         crews={signedIn ? list : []}
         you={you}

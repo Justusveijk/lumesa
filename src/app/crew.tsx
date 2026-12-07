@@ -5,7 +5,7 @@ import { TableRing } from '../components/Floor';
 import { Sheet } from '../components/Sheet';
 import { Body, Box, Caps, Chip, Cta, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
-import { CrewError, crews, dayLabel, dayTimes, inviteLink, isoDay, leader, leaderDay, MAX_SEATS, refreshCrews, seatName, useCrews, type Crew, type Day } from '../services/crews';
+import { CrewError, crews, dayLabel, dayTimes, isoDay, leader, leaderDay, MAX_SEATS, refreshCrews, seatName, useCrews, type Crew, type Day } from '../services/crews';
 import { useStore } from '../state/store';
 import { fonts, useTheme } from '../theme';
 import { WHITE, WINE } from '../theme/colors';
@@ -70,7 +70,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
     }
   };
 
-  const invite = () => Share.share({ message: c.inviteMessage(crew.name, crew.code, inviteLink(crew)) }).catch(() => {});
+  const invite = () => Share.share({ message: c.inviteMessage(crew.name, crew.code) }).catch(() => {});
   const add = (place: string) => run(() => crews.suggest(crew.id, place)).then(() => setText(''));
 
   const places = [...crew.places].sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));

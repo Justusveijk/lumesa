@@ -5,10 +5,13 @@ import { Animated, Easing, ScrollView, Share, StyleSheet, Text, View, type Layou
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Lamp } from '../components/Lamp';
+import { Sheet } from '../components/Sheet';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { lineFor, pairingLine, warningWords } from '../engine/lines';
 import { useFeature } from '../components/Feature';
+import { demoMode } from '../services/config';
+import { crews, refreshCrews, useCrews } from '../services/crews';
 import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { reveal as revealPalette, WINE } from '../theme/colors';
@@ -28,9 +31,13 @@ export default function Reveal() {
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
   const [page, setPage] = useState(0);
-  // Which pick's drink is being explained.
-  const [opened, setOpened] = useState<string | null>(null);
-  const [explained, setExplained] = useState<string | null>(null);
+  // "Tell me more" and "What's a …?" open in a sheet, so a pick never grows past its page.
+  const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
+  // "Show the table": pick which table gets this place put up for a vote.
+  const [tabling, setTabling] = useState(false);
+  const [tabled, setTabled] = useState('');
+  const account = useStore((s) => s.account);
+  const { crews: tables, busy } = useCrews();
   // 'Something new this time': offered once, then replaced by what happened.
   const [renewed, setRenewed] = useState<'no' | 'yes' | 'nothing'>('no');
   const nudge = useRef(new Animated.Value(0)).current;
@@ -81,9 +88,14 @@ export default function Reveal() {
 
   // "Show the table" goes to your tables, where you tap a seat to invite. Without Friends it shares the pick.
   const toTable = () => {
-    endVisit();
-    if (router.canDismiss()) router.dismissAll();
-    router.replace('/friends');
+    setTabling(false);
+    router.push('/friends');
+  };
+
+  const openTables = () => {
+    setTabled('');
+    setTabling(true);
+    if (demoMode || account) refreshCrews();
   };
 
   const rise = (v: Animated.Value) => ({ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }] });
@@ -118,44 +130,38 @@ export default function Reveal() {
                   </View>
                 ) : null}
                 {picks.map((p, i) => {
+                  // Everything scales with the room on this phone, from a 14 Pro Max down to an SE.
+                  const k = Math.max(0.66, Math.min(1, pageHeight / 600));
                   const warn = warningWords(p.warnings);
                   const pair = pairingLine(p);
                   const anim = i === 0;
                   return (
-                    <View key={p.dish.id} style={[styles.page, { height: pageHeight }]}>
+                    <View key={p.dish.id} style={[styles.page, { height: pageHeight, paddingTop: Math.round(72 * k * k), gap: Math.round(16 * k) }]}>
                       <Animated.View style={anim ? { opacity: steps[0], transform: [{ scale: steps[0].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }] } : undefined}>
-                        <Lamp size={140} halo={0.6} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={48} />
+                        <Lamp size={Math.round(140 * k)} halo={0.6} tone="white" mood="idle" label={`N°${i + 1}`} labelSize={Math.round(48 * k)} />
                       </Animated.View>
                       <Animated.View style={[{ gap: 6 }, anim ? rise(steps[1]) : undefined]}>
                         {i === 0 && lastDish ? <Caps>{copy.reveal.backAgain(lastDish)}</Caps> : null}
                         {i === 0 && !lastDish && menu.sharing && picks.length > 1 ? <Caps>{copy.reveal.sharing}</Caps> : null}
                         {p.dish.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
-                        <H1 style={styles.dish}>{p.dish.name}</H1>
+                        <H1 numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.55} style={{ fontSize: Math.round(42 * k), lineHeight: Math.round(44 * k) }}>
+                          {p.dish.name}
+                        </H1>
                         {p.dish.price ? <Strong style={{ fontSize: 15 }}>{p.dish.price}</Strong> : null}
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[2]) : undefined]}>
-                        <Body>{lineFor(p)}</Body>
-                        {p.dish.about ? (
-                          opened === p.dish.id ? (
-                            <Fine style={{ fontSize: 14, lineHeight: 20 }}>{p.dish.about}</Fine>
-                          ) : (
-                            <Row>
-                              <Pill label={copy.reveal.whatsIn} onPress={() => setOpened(p.dish.id)} />
-                            </Row>
-                          )
-                        ) : null}
+                        <Body numberOfLines={3}>{lineFor(p)}</Body>
+                        <Row>
+                          <Pill label={copy.reveal.more} onPress={() => setInfo({ title: p.dish.name, text: p.dish.about || copy.reveal.noInfo })} />
+                        </Row>
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
                         {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
                         {i === 0 && !pair && !hasDrinks ? <Fine>{copy.reveal.noDrinks}</Fine> : null}
                         {p.pairing?.note ? (
-                          explained === p.dish.id ? (
-                            <Fine style={{ fontSize: 14, lineHeight: 20 }}>{p.pairing.note}</Fine>
-                          ) : (
-                            <Row>
-                              <Pill label={copy.reveal.whatIsIt(p.pairing.name)} onPress={() => setExplained(p.dish.id)} />
-                            </Row>
-                          )
+                          <Row>
+                            <Pill label={copy.reveal.whatIsIt(p.pairing.name)} onPress={() => setInfo({ title: p.pairing!.name, text: p.pairing!.note! })} />
+                          </Row>
                         ) : null}
                         {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
                         {i === 0 && lastDish && visitId && renewed === 'no' ? (
@@ -204,7 +210,7 @@ export default function Reveal() {
           </View>
 
           <Animated.View style={[styles.pad, { gap: 12, alignItems: 'center', paddingBottom: 8 }, rise(steps[4])]}>
-            {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={friendsOn ? toTable : share} /> : null}
+            {picks.length > 0 ? <Cta tone="white" label={copy.reveal.share} onPress={friendsOn ? openTables : share} /> : null}
             <Row wrap style={{ justifyContent: 'center' }}>
               {picks.length > 0 && friendsOn ? <Pill label={copy.reveal.sharePick} onPress={share} /> : null}
               <Pill label={copy.reveal.menu} onPress={() => router.push('/menu')} />
@@ -212,6 +218,45 @@ export default function Reveal() {
             <Fine center>{copy.reveal.allergens}</Fine>
           </Animated.View>
         </SafeAreaView>
+
+        <Sheet open={info !== null} onClose={() => setInfo(null)}>
+          <H1 style={{ fontSize: 26, lineHeight: 29 }}>{info?.title}</H1>
+          <Body>{info?.text}</Body>
+          <Cta tone="white" label={copy.reveal.gotIt} onPress={() => setInfo(null)} />
+        </Sheet>
+
+        <Sheet open={tabling} onClose={() => setTabling(false)}>
+          <H1 style={{ fontSize: 26, lineHeight: 29 }}>{copy.reveal.tableTitle}</H1>
+          {tables.length > 0 && menu.place ? (
+            <>
+              <Body>{tabled || copy.reveal.tableSub(menu.place)}</Body>
+              <Row wrap>
+                {tables.map((t) => (
+                  <Pill
+                    key={t.id}
+                    label={t.name}
+                    disabled={busy}
+                    onPress={() =>
+                      crews
+                        .suggest(t.id, menu.place)
+                        .then(() => setTabled(copy.toTry.putUp(t.name)))
+                        .catch(() => setTabled(copy.friends.errors.offline))
+                    }
+                  />
+                ))}
+              </Row>
+              <Cta tone="white" label={copy.reveal.backToPicks} onPress={() => setTabling(false)} />
+            </>
+          ) : (
+            <>
+              <Body>{copy.reveal.noTables}</Body>
+              <Cta tone="white" label={copy.reveal.setTable} onPress={toTable} />
+              <Row style={{ justifyContent: 'center' }}>
+                <Pill label={copy.reveal.sharePick} onPress={share} />
+              </Row>
+            </>
+          )}
+        </Sheet>
       </View>
     </ThemeProvider>
   );
@@ -221,7 +266,7 @@ const styles = StyleSheet.create({
   flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },
   pad: { paddingHorizontal: 24, paddingTop: 12 },
   // Starts low enough that the lamp's glow is never clipped by the top of the page.
-  page: { paddingHorizontal: 24, paddingTop: 72, justifyContent: 'flex-start', gap: 16 },
+  page: { paddingHorizontal: 24, justifyContent: 'flex-start', overflow: 'hidden' },
   dish: { fontSize: 42, lineHeight: 44 },
   hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
   arrow: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 22 },

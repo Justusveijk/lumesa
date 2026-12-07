@@ -1,7 +1,9 @@
 import { Lamp } from '../../components/Lamp';
-import { Body, Cta, Fine, H1, Screen, Stack, TopBar } from '../../components/ui';
+import { router } from 'expo-router';
+import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { pulseTo } from '../../nav';
+import { finishOnboarding } from '../../state/store';
 
 export default function Welcome() {
   return (
@@ -14,6 +16,13 @@ export default function Welcome() {
       </Stack>
       <Stack center>
         <Cta label={copy.welcome.cta} onPress={() => pulseTo(copy.pulse.start, '/swipes', 1)} />
+        <Pill
+          label={copy.welcome.skip}
+          onPress={() => {
+            finishOnboarding();
+            router.replace('/scan');
+          }}
+        />
         <Fine>{copy.byline}</Fine>
       </Stack>
     </Screen>

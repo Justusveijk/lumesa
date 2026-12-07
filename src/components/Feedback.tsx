@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { giveVerdict, reopenVisit, type Visit } from '../state/store';
 import { useTheme } from '../theme';
-import { Lamp, type LampMood } from './Lamp';
+import type { LampMood } from './Lamp';
 import { Body, Box, Chip, H2, Pill, Row, Stack, Strong } from './ui';
 
 /** "So, was I right?" Shown on You, and on the scan screen once the meal is probably over. */
-export function Feedback({ visit }: { visit: Visit }) {
+export function Feedback({ visit, onMood }: { visit: Visit; onMood?: (mood: LampMood) => void }) {
   const theme = useTheme();
   const [stage, setStage] = useState<'ask' | 'why' | 'drink' | 'yes' | 'no'>('ask');
   const answer = useRef<{ right: boolean; reason?: string }>({ right: true });
@@ -28,13 +28,12 @@ export function Feedback({ visit }: { visit: Visit }) {
     if (drink && reason !== c.whys[c.whys.length - 1]) setStage('drink');
     else finish();
   };
+  // The lamp at the top of the page reacts to the answer.
   const mood: LampMood = stage === 'yes' ? 'happy' : stage === 'why' ? 'sad' : stage === 'no' ? 'pop' : 'idle';
+  useEffect(() => onMood?.(mood), [mood, onMood]);
   return (
     <Box>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <H2 style={{ flex: 1 }}>{c.title}</H2>
-        <Lamp size={38} mood={mood} />
-      </Row>
+      <H2>{c.title}</H2>
       <Body>{visit.place ? c.about(dish.name, visit.place) : c.aboutNoPlace(dish.name)}</Body>
       {stage === 'ask' ? (
         <Stack gap={12}>

@@ -365,7 +365,7 @@ export const copy = {
     addChair: 'Add a chair',
     removeChair: 'Remove a chair',
     inviteMessage: (table: string, code: string) =>
-      `Come sit at my table “${table}” on Lumesa. In the app, open Friends, tap “Join with a code” and enter ${code}.`,
+      `Come sit at my table “${table}” on Lumesa. Tap to join: https://numinalabs.app/lumesa/join?code=${code}\n\nOr open Friends in the app, tap “Join with a code” and enter ${code}.`,
     code: (code: string) => `Code ${code}`,
     plan: 'The plan',
     planOpen: 'Once a place and a day lead the vote, it becomes a plan you can add to your calendar.',

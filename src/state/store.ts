@@ -56,6 +56,8 @@ type Saved = {
   onboarded: boolean;
   /** 'auto' follows the phone. */
   appearance: Appearance;
+  /** May this person's picks be counted in the anonymous statistics restaurants see? On unless switched off. */
+  shareStats: boolean;
   /** The last feature switches the server sent, kept so the app opens the same way offline. */
   features: FeatureFlags;
   /** True once this phone has entered a valid beta code. */
@@ -96,6 +98,7 @@ const KEY = 'mesa.v1';
 const fresh = (): Saved => ({
   onboarded: false,
   appearance: 'auto',
+  shareStats: true,
   features: defaultFlags,
   beta: false,
   profile: emptyProfile(),
@@ -341,6 +344,10 @@ export function giveVerdict(visitId: string, right: boolean, reason?: string, to
 
 export function setAppearance(appearance: Appearance) {
   set({ appearance });
+}
+
+export function setShareStats(shareStats: boolean) {
+  set({ shareStats });
 }
 
 // ---------- account and plan ----------

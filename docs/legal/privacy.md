@@ -1,6 +1,6 @@
 # Lumesa privacy policy
 
-*Draft, 4 December 2026. Not legal advice: have it checked before launch.*
+*Version of 7 December 2026.*
 
 Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Netherlands). Contact: justus@numinalabs.app.
 
@@ -22,16 +22,21 @@ Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Neth
 | Email address | If you sign in with email | To sign you in | Our server (Supabase) |
 | Apple ID sign-in | If you use Sign in with Apple | To sign you in. Apple may hide your real email | Our server |
 | Location | Only if you allow it, while the app is open | To pin restaurants on your map and to find restaurants near you by name | Your exact location stays on your phone. To find places near you, a rough position (rounded to about a kilometre) and the map area you're looking at are sent to our server and on to Apple Maps for the search. They aren't stored |
+| Notifications | If you allow them | To tell you when something happens at your table, and to ask how your pick was | A notification address for your phone is stored on our server and passed to Expo and Apple to deliver the message. Logging out removes it |
+| Tables: their names, who sits at them, the places and days put up, and the votes | If you use Friends | So the people at your table see the same thing | Our server. Only the people at a table can see it |
 | Payments | If you buy Lumesa+ | Handled by Apple. We only learn that you subscribed | Apple |
 
 ## Who else handles data
 - **Supabase** (database and sign-in), servers in the EU.
 - **Anthropic** (reads menu photos). Photos are sent only to read the menu.
 - **Resend** (sends sign-in codes).
-- **Apple** (App Store payments, Sign in with Apple, maps).
+- **Apple** (App Store payments, Sign in with Apple, maps and place search, notifications).
+- **Expo** (passes notifications on to Apple).
+- **Google** (only if you sign in with Google).
+- **RevenueCat** (keeps track of whether Lumesa+ is active).
 
 ## Statistics for restaurants
-Restaurants may see things like "how many people picked this dish" or "how often the suggested drink was ordered". These numbers are combined and only shown when at least 10 people are behind them. They never include your name, email or anything that identifies you.
+Restaurants may see things like "how many people picked this dish" or "how often the suggested drink was ordered". These numbers are combined and only shown when at least 10 people are behind them. They never include your name, email or anything that identifies you. You can switch this off for yourself in the app under Settings > Helping restaurants; your picks are then left out of these numbers.
 
 ## Your rights
 You can see, correct or delete your data. In the app: Settings > Delete account removes your account and everything stored with it. "Forget my taste" clears your taste on the phone. For anything else, email justus@numinalabs.app. You can also complain to the Dutch data protection authority (Autoriteit Persoonsgegevens).

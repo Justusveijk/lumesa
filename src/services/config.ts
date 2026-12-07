@@ -14,8 +14,8 @@ export const config = {
   supabaseUrl: (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/functions\/v1\/?$/, ''),
   /** The public 'anon' key from Supabase: Project Settings > API. Safe to ship in the app. */
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
-  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? '',
-  privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? '',
+  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL || 'https://numinalabs.app/lumesa/terms',
+  privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://numinalabs.app/lumesa/privacy',
   contactEmail: process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? '',
   /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
   freePicksPerMonth: 2,

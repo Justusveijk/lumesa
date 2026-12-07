@@ -21,3 +21,7 @@ verify_jwt = false
 # Table news. Called with the person's own login token.
 [functions.notify]
 verify_jwt = true
+
+# The restaurant form on the website. Public, so it has no login check.
+[functions.restaurant-lead]
+verify_jwt = false

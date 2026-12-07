@@ -11,7 +11,7 @@ import { forgetPushToken } from '../services/push';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, setAppearance, setBeta, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -57,6 +57,7 @@ export default function Settings() {
   };
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */
+  const shareStats = useStore((st) => st.shareStats !== false);
   const [deleting, setDeleting] = useState(false);
   const restart = () => {
     if (router.canDismiss()) router.dismissAll();
@@ -173,6 +174,15 @@ export default function Settings() {
           </Row>
         )}
         {betaNote ? <Fine>{betaNote}</Fine> : null}
+      </Stack>
+
+      <Stack>
+        <Caps>{c.statsLabel}</Caps>
+        <Fine>{c.statsSub}</Fine>
+        <Row wrap>
+          <Chip label={c.statsOn} on={shareStats} onPress={() => setShareStats(true)} />
+          <Chip label={c.statsOff} on={!shareStats} onPress={() => setShareStats(false)} />
+        </Row>
       </Stack>
 
       <Stack>

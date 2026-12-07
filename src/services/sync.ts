@@ -20,6 +20,7 @@ function profileRow(s: State, userId: string) {
     user_id: userId,
     name: s.person.name || null,
     handle: s.person.handle || null,
+    share_stats: s.shareStats !== false,
     taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {} },
     updated_at: new Date().toISOString(),
   };

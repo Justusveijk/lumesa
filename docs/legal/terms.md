@@ -1,6 +1,6 @@
 # Lumesa terms of use
 
-*Draft, 4 December 2026. Not legal advice: have it checked before launch.*
+*Version of 7 December 2026.*
 
 Lumesa is made by Numina Labs (Justus van Eijk, Amsterdam). By using Lumesa you agree to these terms.
 

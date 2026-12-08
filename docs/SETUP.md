@@ -227,3 +227,46 @@ update features set state = 'off' where key = 'paywall';
 4. In the Anthropic console, set a monthly spend limit on the workspace the key belongs to. That caps the damage whatever else happens.
 
 Limits (per caller unless noted): menu reads 40 an hour and 150 a day, 4,000 a day for everyone together; map searches 900 an hour; beta code tries 20 an hour; table notifications 30 an hour per person; restaurant sign-ups 6 a day.
+
+## Menus ready near you (nearby)
+
+Not live yet. Nothing here runs until you do the steps below, and the app part needs a new build.
+
+What it does: when someone opens Lumesa in an area nobody has been in before, the server picks a
+handful of restaurants there (Apple Maps) and looks each one's menu up online (Anthropic web search).
+What it finds is saved as a `web` menu. The Scan tab then shows "Ready near you". An area is a square
+of about 11 by 7 km around the person, not the nearest big city: in a city that is the centre, in a
+village it is the village and what's around it.
+
+Turning it on (after `0010_security.sql`, which holds the counter the budget uses):
+
+1. Run `server/supabase/migrations/0011_nearby.sql` in the SQL editor.
+2. `supabase functions deploy nearby read-menu places`
+3. In the Anthropic Console, check that web search is enabled for your organisation (Settings > Privacy).
+4. Switch it on for testers, later for everyone:
+
+```sql
+update features set state = 'beta' where key = 'nearby';   -- 'on' for everyone, 'off' to stop
+```
+
+Cost and the two caps (change with `supabase secrets set NAME=value`):
+
+- `WARM_PER_AREA` (default 5): restaurants looked up per new area. Each lookup is one model call with
+  up to 3 searches: roughly 5 to 15 cents, depending on the model.
+- `WARM_AREAS_PER_DAY` (default 10): new areas per day for everyone together. Set to 0 to pause
+  the looking-up while the list keeps working.
+
+With the defaults the worst case is about 50 lookups a day. Menus that aren't found cost too.
+
+Checking what it found:
+
+```sql
+select * from warm_areas order by asked_at desc;
+select r.name, m.source_url, jsonb_array_length(m.dishes) dishes, m.scanned_at
+  from menus m join restaurants r on r.id = m.restaurant_id where m.source = 'web' order by m.scanned_at desc;
+-- a wrong one: delete from menus where id = '...';
+```
+
+Know before turning it on for everyone: a menu from a website can be out of date or be the lunch
+menu only. The app says so on the row ("From their website. Dishes and prices may have changed.")
+and a real scan of that place always replaces it. Not yet run against the live project.

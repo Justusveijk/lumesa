@@ -23,6 +23,17 @@ export async function askLocation(): Promise<'granted' | 'denied' | 'blocked'> {
   }
 }
 
+/** Whether the phone may say where it is, without asking. */
+export async function locationAllowed(): Promise<boolean> {
+  const Location = load();
+  if (!Location) return false;
+  try {
+    return (await Location.getForegroundPermissionsAsync()).granted;
+  } catch {
+    return false;
+  }
+}
+
 /** Where the phone is now, or null when it can't or may not say. Never asks for permission itself. */
 export async function currentSpot(): Promise<Spot | null> {
   const Location = load();

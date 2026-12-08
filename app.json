@@ -63,7 +63,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Lumesa pins the restaurants it picks for you on your map."
+          "locationWhenInUsePermission": "Lumesa finds menus near you and pins the restaurants it picks for you on your map."
         }
       ],
       "expo-apple-authentication",

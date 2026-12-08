@@ -11,7 +11,8 @@ import { pending } from '../nav';
 import { currentSpot, locatePlace } from '../services/location';
 import { matchPlace } from '../services/places';
 import { MenuError, menuService } from '../services/menu';
-import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit } from '../state/store';
+import { sharedMenu } from '../services/nearby';
+import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit, type Spot } from '../state/store';
 
 const isPdfAtStart = () => !!pending.pdf;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -23,7 +24,7 @@ const LINE_EVERY = 2800;
  * Meanwhile, three quick questions about tonight's vibe.
  */
 export default function Reading() {
-  const { mode, menuId } = useLocalSearchParams<{ mode: 'scan' | 'known'; menuId?: string }>();
+  const { mode, menuId } = useLocalSearchParams<{ mode: 'scan' | 'known' | 'shared'; menuId?: string }>();
   const [line, setLine] = useState(0);
   const [found, setFound] = useState(false);
   const [first, setFirst] = useState(false);
@@ -35,7 +36,7 @@ export default function Reading() {
   const theme = useTheme();
   // A big menu takes a while. Say so up front, and show it moving.
   const [pagesAtStart] = useState(() => pending.images.length);
-  const [seconds] = useState(() => (mode === 'known' ? 0 : isPdfAtStart() ? 30 : pagesAtStart <= 2 ? 0 : Math.round((8 + pagesAtStart * 3.2) / 5) * 5));
+  const [seconds] = useState(() => (mode !== 'scan' ? 0 : isPdfAtStart() ? 30 : pagesAtStart <= 2 ? 0 : Math.round((8 + pagesAtStart * 3.2) / 5) * 5));
   const progress = useRef(new Animated.Value(0)).current;
   const [moodDone, setMoodDone] = useState(false);
   const isPdf = !!pending.pdf;
@@ -64,9 +65,16 @@ export default function Reading() {
     (async () => {
       try {
         let menu: Menu | undefined;
+        let sharedSpot: Spot | null = null;
         if (mode === 'known') {
           menu = menuId ? getState().menus[menuId] : undefined;
           await wait(1300);
+        } else if (mode === 'shared') {
+          // A menu Lumesa already has for this place: no scanning needed.
+          if (!menuId) throw new MenuError('unreadable');
+          const [got] = await Promise.all([sharedMenu(menuId), wait(1300)]);
+          menu = got.menu;
+          sharedSpot = got.spot;
         } else {
           const { images, pdf } = pending;
           if (images.length === 0 && !pdf) throw new MenuError('unreadable');
@@ -97,7 +105,10 @@ export default function Reading() {
         // and never uses where the phone is: menus get scanned at home too.
         const scanned = menu;
         const here = hereNow();
-        if (mode !== 'known' && scanned.source !== 'demo' && here) {
+        if (mode === 'shared') {
+          // The server knows exactly where this place is.
+          if (sharedSpot && getState().pinPlaces && !getState().spots[placeId]) setSpot(placeId, sharedSpot);
+        } else if (mode !== 'known' && scanned.source !== 'demo' && here) {
           // "I'm here" was tapped on the map: that's exactly where this menu belongs.
           setSpot(placeId, here.spot);
           setHereAt(null);
@@ -159,7 +170,7 @@ export default function Reading() {
       <TopBar left={place || copy.brand} right={<Pill label={copy.common.close} onPress={() => router.back()} />} />
       <Stack gap={20}>
         <Lamp size={96} halo={0.7} mood={found ? 'flare' : 'think'} accessibilityLabel={copy.reading.titleScan} style={{ marginLeft: 14, marginTop: 34 }} />
-        <H1>{mode === 'known' ? copy.reading.titleKnown : isPdf ? copy.reading.pdf : copy.reading.titleScan}</H1>
+        <H1>{mode !== 'scan' ? copy.reading.titleKnown : isPdf ? copy.reading.pdf : copy.reading.titleScan}</H1>
         <Body style={{ fontSize: 18 }} accessibilityLiveRegion="polite">
           {found && !moodDone ? copy.reading.waiting : lines[line]}
         </Body>

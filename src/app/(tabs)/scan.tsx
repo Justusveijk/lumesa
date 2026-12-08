@@ -12,6 +12,8 @@ import { Feedback } from '../../components/Feedback';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
+import { askLocation, currentSpot, locationAllowed } from '../../services/location';
+import { nearbyMenus, type NearbyMenu } from '../../services/nearby';
 import { prepareMenuPhoto } from '../../services/photo';
 import { canPick, knownPlaces, paywallOn, picksAvailable, useStore } from '../../state/store';
 import { ThemeProvider, useTheme } from '../../theme';
@@ -113,6 +115,29 @@ export default function Scan() {
   };
 
   const beta = useStore((s) => s.beta);
+  // Menus Lumesa already has for places around here. Never asks for location by itself.
+  const nearbyOn = useFeature('nearby');
+  const [near, setNear] = useState<{ menus: NearbyMenu[]; warming: boolean; allowed: boolean | null }>({ menus: [], warming: false, allowed: null });
+  const loadNear = useCallback(async () => {
+    if (!(await locationAllowed())) return setNear({ menus: [], warming: false, allowed: false });
+    const spot = await currentSpot();
+    const found = spot ? await nearbyMenus(spot) : { menus: [], warming: false };
+    setNear({ ...found, allowed: true });
+  }, []);
+  useEffect(() => {
+    if (nearbyOn) loadNear();
+  }, [nearbyOn, loadNear]);
+  const allowNear = async () => {
+    const res = await askLocation();
+    if (res === 'granted') loadNear();
+    else if (res === 'blocked') Linking.openSettings();
+  };
+  const have = new Set(Object.values(menus).map((m) => m.place.trim().toLowerCase()));
+  const nearList = near.menus.filter((m) => !menus[m.id] && !have.has(m.name.toLowerCase())).slice(0, 6);
+  const pickNear = (id: string) => {
+    if (!canPick()) return router.push('/paywall');
+    router.push({ pathname: '/reading', params: { mode: 'shared', menuId: id } });
+  };
   const compact = useCompact();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
@@ -203,6 +228,29 @@ export default function Scan() {
           {whereOn ? <Pill label={copy.where.entry} onPress={() => router.push('/where')} /> : null}
           {wrappedOn && visits.length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
         </Row>
+      ) : null}
+
+      {nearbyOn && near.allowed === false ? (
+        <Stack center gap={10}>
+          <Fine center>{copy.home.nearAsk}</Fine>
+          <Pill label={copy.home.nearAllow} onPress={allowNear} />
+        </Stack>
+      ) : null}
+      {nearbyOn && nearList.length > 0 ? (
+        <View>
+          <Caps style={{ paddingBottom: 6 }}>{copy.home.near}</Caps>
+          {nearList.map((m) => (
+            <Pressable key={m.id} onPress={() => pickNear(m.id)} accessibilityRole="button" style={[styles.place, { borderTopColor: theme.line }]}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Strong>{m.name}</Strong>
+                <Fine>{m.source === 'web' ? copy.home.nearWeb : copy.home.nearScan}</Fine>
+              </View>
+              <Caps>{copy.home.nearPick}</Caps>
+            </Pressable>
+          ))}
+        </View>
+      ) : nearbyOn && near.allowed && near.warming ? (
+        <Fine center>{copy.home.nearWarming}</Fine>
       ) : null}
 
       {places.length > 0 ? (

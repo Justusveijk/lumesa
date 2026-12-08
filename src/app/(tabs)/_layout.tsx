@@ -105,7 +105,9 @@ export default function TabsLayout() {
         // Only a clear sideways swipe counts, so scrolling a page up and down is never taken for one.
         // On the map only a swipe that starts at the very edge of the screen counts: the rest of it pans the map.
         onMoveShouldSetPanResponderCapture: (_e, g) => {
-          const edge = g.x0 < 26 || g.x0 > Dimensions.get('window').width - 26;
+          // Where the finger first touched. (g.x0 is still 0 at this point: it is only filled in once a swipe is accepted.)
+          const startX = g.moveX - g.dx;
+          const edge = startX < 26 || startX > Dimensions.get('window').width - 26;
           return (live.current.path !== '/map' || edge) && Math.abs(g.dx) > 28 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5;
         },
         onPanResponderRelease: (_e, g) => {

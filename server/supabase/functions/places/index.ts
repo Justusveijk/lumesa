@@ -14,6 +14,8 @@
 // Apple allows 25,000 calls a day per team. The app only asks when the map settles or typing pauses.
 
 import { importPKCS8, SignJWT } from "npm:jose@5";
+import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ip, overAny } from "../_shared/limit.ts";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 const configured = () => !!(env("APPLE_TEAM_ID") && env("APPLE_MAPS_KEY_ID") && env("APPLE_MAPS_PRIVATE_KEY"));
@@ -57,6 +59,13 @@ Deno.serve(async (req) => {
   const appKey = env("MESA_APP_KEY");
   if (appKey && req.headers.get("authorization") !== `Bearer ${appKey}`) return json({ error: "unauthorised" }, 401);
   if (!configured()) return json({ error: "places not configured" }, 501);
+  // Moving the map asks often, so the limit is roomy; it only stops scraping.
+  try {
+    const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+    if (await overAny(db, [[`places:${ip(req)}`, 900, 3600], ["places-all", 60000, 86400]])) return json({ error: "busy" }, 429);
+  } catch {
+    // No counter, no brake: the map keeps working.
+  }
 
   let body: { q?: unknown; near?: { lat?: unknown; lng?: unknown }; region?: { north?: unknown; east?: unknown; south?: unknown; west?: unknown } };
   try {

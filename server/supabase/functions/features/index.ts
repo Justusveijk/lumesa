@@ -6,6 +6,7 @@
 // Flip a switch by editing a row in the `features` table (Supabase dashboard > Table editor).
 // The app picks it up the next time it opens. Not yet run against a live project.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ip, over } from "../_shared/limit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -37,6 +38,8 @@ Deno.serve(async (req) => {
       return json({ ok: false }, 400);
     }
     if (!code) return json({ ok: false });
+    // Guessing codes gets slow quickly.
+    if (await over(db, `beta:${ip(req)}`, 20, 3600)) return json({ ok: false }, 429);
     const { data } = await db.from("beta_codes").select("code").eq("code", code).eq("active", true).maybeSingle();
     return json({ ok: !!data });
   }

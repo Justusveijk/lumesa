@@ -214,3 +214,16 @@ insert into features (key, state) values ('paywall', 'on') on conflict (key) do 
 -- back to free for everyone:
 update features set state = 'off' where key = 'paywall';
 ```
+
+
+## Security patch (8 December 2026)
+
+1. Supabase → SQL editor: run `server/supabase/migrations/0010_security.sql`. It closes two small leaks and adds the counter the server uses to slow down abuse. Safe to run at any time, more than once.
+2. Deploy the functions that use the counter (best done after Apple's review, so nothing changes under the reviewer):
+   ```
+   cd ~/mesa-v1/server && supabase functions deploy read-menu places features notify restaurant-lead
+   ```
+3. Check that the app key is set on the server: `supabase secrets list` must show `MESA_APP_KEY`. Without it the menu reader answers anyone.
+4. In the Anthropic console, set a monthly spend limit on the workspace the key belongs to. That caps the damage whatever else happens.
+
+Limits (per caller unless noted): menu reads 40 an hour and 150 a day, 4,000 a day for everyone together; map searches 900 an hour; beta code tries 20 an hour; table notifications 30 an hour per person; restaurant sign-ups 6 a day.

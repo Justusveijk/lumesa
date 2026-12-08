@@ -10,6 +10,7 @@
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ip, overAny } from "../_shared/limit.ts";
 
 const FEATURES = [
   "beef", "pork", "lamb", "poultry", "fish", "shellfish", "egg", "cheese", "plant", "pasta", "bread",
@@ -186,6 +187,12 @@ Deno.serve(async (req) => {
   const images = pdf ? [] : Array.isArray(body.images) ? body.images : body.image ? [body.image] : [];
   const valid = pdf ? pdf.length > 1000 : images.length > 0 && images.length <= 10 && images.every((i) => typeof i === "string" && i.length > 1000 && i.length < 8_000_000);
   if (!valid) return json({ error: "bad image" }, 400);
+  // A brake on cost: per caller, and for everyone together as a last line of defence.
+  const who = ip(req);
+  if (await overAny(database(), [[`read:${who}`, 40, 3600], [`read-day:${who}`, 150, 86400], ["read-all", 4000, 86400]])) {
+    console.error("read-menu rate limit", who);
+    return json({ error: "busy" }, 429);
+  }
   const pages = pdf
     ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }]
     : (images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: mediaType(data), data } }));
@@ -230,14 +237,15 @@ Deno.serve(async (req) => {
   if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);
 
   const dishes = parsed.dishes
+    .slice(0, 400)
     .filter((d) => typeof d.name === "string" && d.name.trim() !== "")
     .map((d, i) => {
       const section = SECTIONS.includes(d.section as string) ? d.section : "main";
       return {
         id: `d${i}`,
-        name: (d.name as string).trim(),
+        name: (d.name as string).trim().slice(0, 140),
         section,
-        price: typeof d.price === "string" && d.price ? d.price : undefined,
+        price: typeof d.price === "string" && d.price ? d.price.slice(0, 24) : undefined,
         features: only(d.features, FEATURES),
         contains: only(d.contains, CONTAINS),
         mayContain: only(d.mayContain, CONTAINS),

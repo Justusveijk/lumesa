@@ -6,6 +6,7 @@
 // hidden field catches simple bots. Needs migration 0009.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { ip, overAny } from "../_shared/limit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +40,8 @@ Deno.serve(async (req) => {
   if (!menuUrl && !pdf) return json({ error: "no menu" }, 400);
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // A public form: a few sign-ups a day per sender is plenty, and uploads can't fill the storage.
+  if (await overAny(db, [[`lead:${ip(req)}`, 6, 86400], ["lead-all", 200, 86400]])) return json({ error: "busy" }, 429);
   let menuPath: string | null = null;
   if (pdf) {
     await db.storage.createBucket("restaurant-menus", { public: false }).catch(() => {});

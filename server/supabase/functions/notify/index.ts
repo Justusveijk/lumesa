@@ -8,6 +8,7 @@
 // Needs migrations 0005 to 0008. No extra secrets.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { over } from "../_shared/limit.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -43,6 +44,8 @@ Deno.serve(async (req) => {
   const { data: members } = await admin.from("crew_members").select("user_id").eq("crew_id", crewId);
   const ids = (members ?? []).map((m) => m.user_id as string);
   if (!ids.includes(me)) return json({ error: "not at this table" }, 403);
+  // Nobody gets to flood their table mates.
+  if (await over(admin, `notify:${me}`, 30, 3600)) return json({ sent: 0, error: "slow down" }, 429);
   const others = ids.filter((id) => id !== me);
   if (others.length === 0) return json({ sent: 0 });
 

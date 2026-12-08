@@ -19,6 +19,9 @@ export const scanBus = {
 
 /** The menu photos waiting to be read, one per page. Kept in memory only; never saved. */
 /** What the scan screen hands to the reading screen: photos of the pages, or one PDF. */
+/** While true, a sideways swipe never changes tab. The map sets it while it is open full screen. */
+export const tabSwipe = { locked: false };
+
 export const pending: { images: string[]; pdf: string | null } = { images: [], pdf: null };
 
 /** A menu rarely needs more pages than this, and each one costs time and money to read. */

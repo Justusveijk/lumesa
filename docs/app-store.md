@@ -91,7 +91,7 @@ Not collected: photos (menu photos are read and not kept), contacts, health, fin
 ## 6. App Review information
 
 - **Sign-in required:** No.
-- **Contact:** Justus van Eijk, justus@numinalabs.app, +31 6 23716400.
+- **Contact:** Justus van Eijk, justus@numinalabs.app, +31 85 744 4846.
 - **Attachment:** add a photo or PDF of any restaurant menu, so the reviewer has one to scan.
 
 **Notes (paste this):**

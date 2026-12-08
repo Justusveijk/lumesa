@@ -139,6 +139,8 @@ export const copy = {
     waiting: 'Found it. Answer these, or skip, and I’ll pick.',
     titleScan: 'Reading the menu.',
     titleKnown: 'Picking for you.',
+    big: (pages: number, seconds: number) => `${pages} pages, so about ${seconds} seconds. I only read a menu once: next time here, your pick is instant.`,
+    bigPdf: (seconds: number) => `A PDF can take about ${seconds} seconds. I only read a menu once: next time here, your pick is instant.`,
     lines: [
       'Reading the starters.',
       'Squinting at the small print.',

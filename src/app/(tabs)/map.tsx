@@ -41,6 +41,7 @@ function PlaceMap() {
   const [nearby, setNearby] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Place | null>(null);
   const [far, setFar] = useState(false);
+  const [span, setSpan] = useState(0.02);
   // Must stay above the early return below: hooks may not change in number between renders (that crashed the map).
   const [choices, setChoices] = useState<{ menuId: string; name: string; hits: Place[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,6 +50,7 @@ function PlaceMap() {
     if (timer.current) clearTimeout(timer.current);
     // Zoomed out past a neighbourhood there would be too many: wait until they zoom in.
     setFar(r.latitudeDelta > 0.03);
+    setSpan(r.latitudeDelta);
     if (r.latitudeDelta > 0.06) return setNearby([]);
     timer.current = setTimeout(() => {
       placesIn({ north: r.latitude + r.latitudeDelta / 2, south: r.latitude - r.latitudeDelta / 2, east: r.longitude + r.longitudeDelta / 2, west: r.longitude - r.longitudeDelta / 2 }).then(setNearby);
@@ -116,6 +118,14 @@ function PlaceMap() {
   const close = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.abs(a.lat - b.lat) < 0.00025 && Math.abs(a.lng - b.lng) < 0.0004;
   // A restaurant that already has a lamp (lit or not) doesn't also get a dot.
   const fresh = (p: Place) => !pinned.some((m) => close(spots[m.id], p)) && !wishes.some((t) => close(t.spot, p));
+  // Dots keep their distance: of two that would touch on screen, only the first is shown until you zoom in.
+  const gap = span * 0.075;
+  const dots: Place[] = [];
+  for (const p of nearby) {
+    if (!fresh(p)) continue;
+    const crowded = dots.some((q) => Math.abs(q.lat - p.lat) < gap && Math.abs(q.lng - p.lng) < gap * 1.6);
+    if (!crowded || picked?.id === p.id) dots.push(p);
+  }
   const saved = picked ? toTry.find((t) => (t.place || t.name).toLowerCase() === picked.name.toLowerCase()) : undefined;
   const pickedCard = picked ? (
     <Box>
@@ -155,7 +165,7 @@ function PlaceMap() {
           setSelected(null);
         }}
       >
-        {nearby.filter(fresh).map((p) => (
+        {dots.map((p) => (
           <maps.Marker
             key={p.id}
             coordinate={{ latitude: p.lat, longitude: p.lng }}

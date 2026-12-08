@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { Animated, AppState, Easing, View } from 'react-native';
 import { Lamp } from '../components/Lamp';
 import { MoodCheck } from '../components/MoodCheck';
 import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
+import { useTheme } from '../theme';
 import { copy } from '../copy/en';
 import type { Menu } from '../engine/types';
 import { pending } from '../nav';
@@ -12,6 +13,7 @@ import { matchPlace } from '../services/places';
 import { MenuError, menuService } from '../services/menu';
 import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit } from '../state/store';
 
+const isPdfAtStart = () => !!pending.pdf;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
 const LINE_EVERY = 1500;
@@ -30,6 +32,11 @@ export default function Reading() {
   const [attempt, setAttempt] = useState(0);
   const mood = useRef({ answered: 0, finished: false });
   const autoRetries = useRef(0);
+  const theme = useTheme();
+  // A big menu takes a while. Say so up front, and show it moving.
+  const [pagesAtStart] = useState(() => pending.images.length);
+  const [seconds] = useState(() => (mode === 'known' ? 0 : isPdfAtStart() ? 30 : pagesAtStart <= 2 ? 0 : Math.round((8 + pagesAtStart * 3.2) / 5) * 5));
+  const progress = useRef(new Animated.Value(0)).current;
   const [moodDone, setMoodDone] = useState(false);
   const isPdf = !!pending.pdf;
   const lines = copy.reading.lines;
@@ -47,6 +54,8 @@ export default function Reading() {
     });
     setFailed(null);
     setFound(false);
+    progress.setValue(0);
+    if (seconds > 0) Animated.timing(progress, { toValue: 0.92, duration: seconds * 1000, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
     setLine(0);
     // Loop through the busy lines; "Got it." is kept for the end.
     const tick = setInterval(() => setLine((l) => (l + 1) % (lines.length - 1)), LINE_EVERY);
@@ -78,6 +87,7 @@ export default function Reading() {
         setFirst(menu.firstScan === true && !known);
         setLine(lines.length - 1);
         setFound(true);
+        Animated.timing(progress, { toValue: 1, duration: 250, useNativeDriver: false }).start();
         await wait(900);
         // The picks wait for the vibe check: answered in full, or skipped. Never cut off mid-read.
         while (alive && !mood.current.finished) await wait(150);
@@ -110,7 +120,7 @@ export default function Reading() {
         clearInterval(tick);
         const kind = e instanceof MenuError ? e.kind : 'unreadable';
         const hasMenu = pending.images.length > 0 || !!pending.pdf;
-        if (away && hasMenu && kind !== 'not-a-menu' && kind !== 'too-big' && autoRetries.current < 2) {
+        if (away && hasMenu && kind !== 'not-a-menu' && kind !== 'too-big' && autoRetries.current < 5) {
           autoRetries.current += 1;
           while (alive && AppState.currentState !== 'active') await wait(300);
           if (alive) setAttempt((a) => a + 1);
@@ -152,6 +162,14 @@ export default function Reading() {
         <Body style={{ fontSize: 18 }} accessibilityLiveRegion="polite">
           {found && !moodDone ? copy.reading.waiting : lines[line]}
         </Body>
+        {seconds > 0 && !found ? (
+          <View style={{ gap: 8 }}>
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.tint, overflow: 'hidden' }}>
+              <Animated.View style={{ height: 4, borderRadius: 2, backgroundColor: theme.lamp, width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
+            </View>
+            <Fine>{isPdf ? copy.reading.bigPdf(seconds) : copy.reading.big(pagesAtStart, seconds)}</Fine>
+          </View>
+        ) : null}
       </Stack>
       <MoodCheck
         onProgress={(answered, finished) => {

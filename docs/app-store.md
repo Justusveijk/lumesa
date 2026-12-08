@@ -100,7 +100,7 @@ Lumesa reads a restaurant menu and recommends three dishes with a drink.
 
 No account is needed. To try it:
 1. Open the app and tap "Skip the taste test" (or do the short taste test).
-2. On the login question, tap "Not now".
+2. If a login question appears, tap "Not now". (Skipping the taste test goes straight to the app.)
 3. On the Scan tab, point the camera at any menu, or tap "Use photos" / "Use a PDF" and choose the menu attached to this submission.
 4. Tap "Read it", then "Skip, just pick". The three picks appear in about ten seconds.
 

@@ -1,6 +1,6 @@
 import { Slot, router, usePathname } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { FONT_CAP } from '../../components/ui';
@@ -63,6 +63,58 @@ export default function TabsLayout() {
     Animated.timing(fade, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [path, fade]);
 
+  // Two more ways to move between tabs, next to tapping:
+  //  - slide a finger along the bar, and the light follows it from tab to tab;
+  //  - swipe the page sideways to go to the tab next door (not on the map, which needs sideways drags itself).
+  const live = useRef({ path, spots, barX: 0 });
+  live.current.path = path;
+  live.current.spots = spots;
+  const go = (to: string) => {
+    if (to !== live.current.path) {
+      live.current.path = to;
+      router.replace(to as (typeof TABS)[number]['path']);
+    }
+  };
+  const barDrag = useMemo(
+    () =>
+      PanResponder.create({
+        // Capture, so a slide that starts on a tab's own button still becomes a slide.
+        onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderMove: (_e, g) => {
+          const x = g.moveX - live.current.barX;
+          let best = '';
+          let bestGap = Infinity;
+          for (const tab of TABS) {
+            const s = live.current.spots[tab.path];
+            if (!s) continue;
+            const gap = Math.abs(s.x + s.width / 2 - x);
+            if (gap < bestGap) {
+              bestGap = gap;
+              best = tab.path;
+            }
+          }
+          if (best) go(best);
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const pageSwipe = useMemo(
+    () =>
+      PanResponder.create({
+        // Only a clear sideways swipe counts, so scrolling a page up and down is never taken for one.
+        onMoveShouldSetPanResponderCapture: (_e, g) => live.current.path !== '/map' && Math.abs(g.dx) > 28 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+        onPanResponderRelease: (_e, g) => {
+          if (Math.abs(g.dx) < 70 && Math.abs(g.vx) < 0.5) return;
+          const i = TABS.findIndex((t) => t.path === live.current.path);
+          const next = TABS[i + (g.dx < 0 ? 1 : -1)];
+          if (i >= 0 && next) go(next.path);
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
   const measure = (key: string) => (e: LayoutChangeEvent) => {
     const { x, width: w } = e.nativeEvent.layout;
     setSpots((s) => (s[key]?.x === x && s[key]?.width === w ? s : { ...s, [key]: { x, width: w } }));
@@ -70,10 +122,15 @@ export default function TabsLayout() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
-      <Animated.View style={{ flex: 1, opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
+      <Animated.View {...pageSwipe.panHandlers} style={{ flex: 1, opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
         <Slot />
       </Animated.View>
-      <View style={[styles.bar, { backgroundColor: theme.soft, bottom: Math.max(insets.bottom, 12) }]} accessibilityRole="tablist">
+      <View
+        {...barDrag.panHandlers}
+        onLayout={(e) => (live.current.barX = e.nativeEvent.layout.x)}
+        style={[styles.bar, { backgroundColor: theme.soft, bottom: Math.max(insets.bottom, 12) }]}
+        accessibilityRole="tablist"
+      >
         <Animated.View
           pointerEvents="none"
           style={[

@@ -23,7 +23,7 @@ export default function Name() {
           <Caps nativeID="firstLabel">{copy.name.first}</Caps>
           <TextInput value={name} onChangeText={setName} maxLength={30} autoCapitalize="words" accessibilityLabelledBy="firstLabel" placeholder={copy.name.firstPlaceholder} placeholderTextColor={theme.dim} style={input} />
           <Caps nativeID="handleLabel" style={{ marginTop: 8 }}>{copy.name.handle}</Caps>
-          <TextInput value={handle} onChangeText={setHandle} maxLength={24} autoCapitalize="none" autoCorrect={false} accessibilityLabelledBy="handleLabel" placeholder={copy.name.handlePlaceholder} placeholderTextColor={theme.dim} style={input} />
+          <TextInput value={handle} onChangeText={(t) => setHandle(t.replace(/[@\s]/g, '') ? `@${t.replace(/[@\s]/g, '').toLowerCase()}` : '')} maxLength={24} autoCapitalize="none" autoCorrect={false} accessibilityLabelledBy="handleLabel" placeholder={copy.name.handlePlaceholder} placeholderTextColor={theme.dim} style={input} />
         </Stack>
         <Stack center>
           <Cta

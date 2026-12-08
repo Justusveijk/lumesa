@@ -16,7 +16,7 @@ import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit
 const isPdfAtStart = () => !!pending.pdf;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
-const LINE_EVERY = 1500;
+const LINE_EVERY = 2800;
 
 /**
  * The lamp flickers while it thinks, then flares when it has found the dish.
@@ -57,6 +57,8 @@ export default function Reading() {
     progress.setValue(0);
     if (seconds > 0) Animated.timing(progress, { toValue: 0.94, duration: seconds * 2600, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     // Loop through the busy lines; "Got it." is kept for the end.
+    // Start somewhere new each time, so the same lines don't always open the wait.
+    setLine(Math.floor(Math.random() * (lines.length - 1)));
     const tick = setInterval(() => setLine((l) => (l + 1) % (lines.length - 1)), LINE_EVERY);
 
     (async () => {

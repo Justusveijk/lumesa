@@ -6,7 +6,7 @@ import { Feature } from '../../components/Feature';
 import { Intro, Sheet } from '../../components/Sheet';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { BAR_SPACE } from '../../nav';
+import { BAR_SPACE, tabSwipe } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
 import { placesIn, searchPlaces, type Place } from '../../services/places';
 import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
@@ -34,6 +34,13 @@ function PlaceMap() {
   const [selected, setSelected] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [full, setFull] = useState(false);
+  // Full screen, the whole screen belongs to the map: no tab swipes.
+  useEffect(() => {
+    tabSwipe.locked = full;
+    return () => {
+      tabSwipe.locked = false;
+    };
+  }, [full]);
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
   const maps = useMemo(loadMaps, []);
   const toTry = useStore((s) => s.toTry);

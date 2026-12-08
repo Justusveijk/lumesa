@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { scanBus } from '../../nav';
+import { scanBus, tabSwipe } from '../../nav';
 import { fonts, useTheme } from '../../theme';
 import { WHITE, WINE } from '../../theme/colors';
 
@@ -105,6 +105,7 @@ export default function TabsLayout() {
         // Only a clear sideways swipe counts, so scrolling a page up and down is never taken for one.
         // On the map only a swipe that starts at the very edge of the screen counts: the rest of it pans the map.
         onMoveShouldSetPanResponderCapture: (_e, g) => {
+          if (tabSwipe.locked) return false;
           // Where the finger first touched. (g.x0 is still 0 at this point: it is only filled in once a swipe is accepted.)
           const startX = g.moveX - g.dx;
           const edge = startX < 26 || startX > Dimensions.get('window').width - 26;

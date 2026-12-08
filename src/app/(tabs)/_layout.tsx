@@ -1,6 +1,6 @@
 import { Slot, router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { FONT_CAP } from '../../components/ui';
@@ -103,7 +103,11 @@ export default function TabsLayout() {
     () =>
       PanResponder.create({
         // Only a clear sideways swipe counts, so scrolling a page up and down is never taken for one.
-        onMoveShouldSetPanResponderCapture: (_e, g) => live.current.path !== '/map' && Math.abs(g.dx) > 28 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
+        // On the map only a swipe that starts at the very edge of the screen counts: the rest of it pans the map.
+        onMoveShouldSetPanResponderCapture: (_e, g) => {
+          const edge = g.x0 < 26 || g.x0 > Dimensions.get('window').width - 26;
+          return (live.current.path !== '/map' || edge) && Math.abs(g.dx) > 28 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5;
+        },
         onPanResponderRelease: (_e, g) => {
           if (Math.abs(g.dx) < 70 && Math.abs(g.vx) < 0.5) return;
           const i = TABS.findIndex((t) => t.path === live.current.path);

@@ -55,8 +55,7 @@ export default function Reading() {
     setFailed(null);
     setFound(false);
     progress.setValue(0);
-    if (seconds > 0) Animated.timing(progress, { toValue: 0.92, duration: seconds * 1000, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
-    setLine(0);
+    if (seconds > 0) Animated.timing(progress, { toValue: 0.94, duration: seconds * 2600, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     // Loop through the busy lines; "Got it." is kept for the end.
     const tick = setInterval(() => setLine((l) => (l + 1) % (lines.length - 1)), LINE_EVERY);
 
@@ -167,7 +166,7 @@ export default function Reading() {
             <View style={{ height: 4, borderRadius: 2, backgroundColor: theme.tint, overflow: 'hidden' }}>
               <Animated.View style={{ height: 4, borderRadius: 2, backgroundColor: theme.lamp, width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
             </View>
-            <Fine>{isPdf ? copy.reading.bigPdf(seconds) : copy.reading.big(pagesAtStart, seconds)}</Fine>
+            <Fine>{isPdf ? copy.reading.bigPdf : copy.reading.big(pagesAtStart)}</Fine>
           </View>
         ) : null}
       </Stack>

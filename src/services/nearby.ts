@@ -1,5 +1,6 @@
 import type { Menu } from '../engine/types';
 import type { Spot } from '../state/store';
+import type { Place } from './places';
 import { config, demoMode } from './config';
 import { cleanMenu, MenuError } from './menu';
 
@@ -64,4 +65,26 @@ export async function sharedMenu(id: string): Promise<{ menu: Menu; spot: Spot |
   // Someone else read it first, or it came from the web: never "you lit this first".
   menu.firstScan = false;
   return { menu, spot: typeof raw.lat === 'number' && typeof raw.lng === 'number' ? { lat: raw.lat, lng: raw.lng } : null };
+}
+
+/** A menu Lumesa has for a place on the map. `borrowed`: read at another branch with the same name. */
+export type ReadyMenu = { restaurant: string; borrowed: boolean };
+
+/** Which of these places have a menu ready, by place id. Quietly empty when the server can't say. */
+export async function menusFor(places: Place[]): Promise<Record<string, ReadyMenu>> {
+  if (demoMode || places.length === 0) return {};
+  try {
+    const have = places.slice(0, 40).map((p) => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng }));
+    const res = await fetch(`${config.apiUrl}/nearby`, { method: 'POST', headers: headers(), body: JSON.stringify({ have }) });
+    if (!res.ok) return {};
+    const data = (await res.json()) as { menus?: unknown };
+    const out: Record<string, ReadyMenu> = {};
+    for (const item of Array.isArray(data.menus) ? data.menus : []) {
+      const m = (item ?? {}) as Record<string, unknown>;
+      if (typeof m.id === 'string' && typeof m.restaurant === 'string') out[m.id] = { restaurant: m.restaurant, borrowed: m.borrowed === true };
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }

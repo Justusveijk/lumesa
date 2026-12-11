@@ -3,6 +3,9 @@
 // Two things, for the "Ready near you" list in the app:
 //   POST {"near": {"lat", "lng"}}  -> {"menus": [...]}   restaurants around there whose menu Lumesa already has
 //   POST {"menu": "<restaurant id>"} -> the menu itself, in the same shape read-menu answers with
+//   POST {"have": [{"id", "name", "lat", "lng"}]} -> {"menus": [{"id", "restaurant", "borrowed"}]}
+//        for places on the map: which have a menu. "borrowed" means it was read at another branch
+//        with the same name, so the app says so.
 //
 // The first call also warms the area up. When nobody has been in that area before, it picks a
 // handful of restaurants there (Apple Maps) and tries to find each one's menu online (Anthropic's
@@ -186,7 +189,7 @@ Deno.serve(async (req) => {
   const appKey = env("MESA_APP_KEY");
   if (appKey && req.headers.get("authorization") !== `Bearer ${appKey}`) return json({ error: "unauthorised" }, 401);
 
-  let body: { near?: { lat?: unknown; lng?: unknown }; menu?: unknown };
+  let body: { near?: { lat?: unknown; lng?: unknown }; menu?: unknown; have?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -206,6 +209,23 @@ Deno.serve(async (req) => {
     if (error) return json({ error: "unavailable" }, 500);
     if (!data) return json({ error: "no menu" }, 404);
     return json(data);
+  }
+
+  if (Array.isArray(body.have)) {
+    // Moving the map asks often, like the place search.
+    if (await overAny(db, [[`nearby-have:${who}`, 600, 3600]])) return json({ error: "busy" }, 429);
+    const places = (body.have as Record<string, unknown>[]).slice(0, 40).flatMap((p) => {
+      const pLat = num(p?.lat, -90, 90), pLng = num(p?.lng, -180, 180);
+      if (typeof p?.id !== "string" || typeof p?.name !== "string" || pLat === null || pLng === null) return [];
+      return [{ id: p.id.slice(0, 80), key: nameKey(p.name.slice(0, 140)), lat: pLat, lng: pLng }];
+    });
+    if (places.length === 0) return json({ menus: [] });
+    const { data, error } = await db.rpc("menus_for", { p_places: places });
+    if (error) {
+      console.error("nearby: menus_for failed", error.message);
+      return json({ error: "unavailable" }, 500);
+    }
+    return json({ menus: Array.isArray(data) ? data : [] });
   }
 
   const lat = num(body.near?.lat, -90, 90), lng = num(body.near?.lng, -180, 180);

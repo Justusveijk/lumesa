@@ -267,6 +267,12 @@ select r.name, m.source_url, jsonb_array_length(m.dishes) dishes, m.scanned_at
 -- a wrong one: delete from menus where id = '...';
 ```
 
+Branches with the same name share a menu. On the map, a place with no menu of its own borrows the
+menu read at another branch when the name is distinct enough (7 letters or more, not a generic word
+like "Pizzeria"), one name starts with the other, and the branches are within about 60 km. The card
+then says "I read this menu at another ..." and a real scan at that branch replaces it. The list of
+generic words is in `distinct_name` in `0011_nearby.sql`.
+
 Know before turning it on for everyone: a menu from a website can be out of date or be the lunch
 menu only. The app says so on the row ("From their website. Dishes and prices may have changed.")
 and a real scan of that place always replaces it. Not yet run against the live project.

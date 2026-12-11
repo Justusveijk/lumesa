@@ -15,6 +15,15 @@ import { sharedMenu } from '../services/nearby';
 import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit, type Spot } from '../state/store';
 
 const isPdfAtStart = () => !!pending.pdf;
+/** The map hands the branch over as a small JSON string. */
+function branchFrom(at?: string): { id: string; name: string; lat: number; lng: number } | null {
+  try {
+    const b = at ? JSON.parse(at) : null;
+    return b && typeof b.id === 'string' && typeof b.name === 'string' && typeof b.lat === 'number' && typeof b.lng === 'number' ? b : null;
+  } catch {
+    return null;
+  }
+}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
 const LINE_EVERY = 2800;
@@ -24,7 +33,7 @@ const LINE_EVERY = 2800;
  * Meanwhile, three quick questions about tonight's vibe.
  */
 export default function Reading() {
-  const { mode, menuId } = useLocalSearchParams<{ mode: 'scan' | 'known' | 'shared'; menuId?: string }>();
+  const { mode, menuId, at } = useLocalSearchParams<{ mode: 'scan' | 'known' | 'shared'; menuId?: string; at?: string }>();
   const [line, setLine] = useState(0);
   const [found, setFound] = useState(false);
   const [first, setFirst] = useState(false);
@@ -75,6 +84,13 @@ export default function Reading() {
           const [got] = await Promise.all([sharedMenu(menuId), wait(1300)]);
           menu = got.menu;
           sharedSpot = got.spot;
+          // Picked on the map for a branch that borrows another branch's menu: it becomes its own
+          // place here, under that branch's name and spot.
+          const branch = branchFrom(at);
+          if (branch) {
+            menu = { ...menu, id: branch.id, place: branch.name, borrowed: true };
+            sharedSpot = { lat: branch.lat, lng: branch.lng };
+          }
         } else {
           const { images, pdf } = pending;
           if (images.length === 0 && !pdf) throw new MenuError('unreadable');

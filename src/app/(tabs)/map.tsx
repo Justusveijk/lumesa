@@ -2,12 +2,13 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Feature } from '../../components/Feature';
+import { Feature, useFeature } from '../../components/Feature';
 import { Intro, Sheet } from '../../components/Sheet';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, tabSwipe } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
+import { menusFor, type ReadyMenu } from '../../services/nearby';
 import { findPlaces, placesIn, type Place } from '../../services/places';
 import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
@@ -47,6 +48,16 @@ function PlaceMap() {
   // Real restaurants in the area on screen, so any of them can be tapped.
   const [nearby, setNearby] = useState<Place[]>([]);
   const [picked, setPicked] = useState<Place | null>(null);
+  // Places on the map whose menu Lumesa already has (their own, or another branch's).
+  const nearbyOn = useFeature('nearby');
+  const [ready, setReady] = useState<Record<string, ReadyMenu>>({});
+  useEffect(() => {
+    let alive = true;
+    if (nearbyOn && nearby.length > 0) menusFor(nearby).then((r) => alive && setReady((old) => ({ ...old, ...r })));
+    return () => {
+      alive = false;
+    };
+  }, [nearbyOn, nearby]);
   const [far, setFar] = useState(false);
   const [span, setSpan] = useState(0.02);
   // Must stay above the early return below: hooks may not change in number between renders (that crashed the map).
@@ -134,11 +145,26 @@ function PlaceMap() {
     if (!crowded || picked?.id === p.id) dots.push(p);
   }
   const saved = picked ? toTry.find((t) => (t.place || t.name).toLowerCase() === picked.name.toLowerCase()) : undefined;
+  const pickedMenu = picked && nearbyOn && !menus[picked.id] ? ready[picked.id] : undefined;
   const pickedCard = picked ? (
     <Box>
       <H2>{picked.name}</H2>
       {picked.address ? <Fine>{picked.address}</Fine> : null}
+      {pickedMenu ? <Fine>{pickedMenu.borrowed ? c.borrowed(picked.name.split(/[,(–-]/)[0].trim() || picked.name) : c.ready}</Fine> : null}
       <Row wrap>
+        {pickedMenu ? (
+          <Pill
+            label={c.pick}
+            onPress={() => {
+              if (!canPick()) return router.push('/paywall');
+              setFull(false);
+              router.push({
+                pathname: '/reading',
+                params: { mode: 'shared', menuId: pickedMenu.restaurant, ...(pickedMenu.borrowed ? { at: JSON.stringify({ id: picked.id, name: picked.name, lat: picked.lat, lng: picked.lng }) } : {}) },
+              });
+            }}
+          />
+        ) : null}
         <Pill
           label={c.imHere}
           onPress={() => {

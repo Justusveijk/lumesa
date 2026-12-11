@@ -487,6 +487,8 @@ export const copy = {
     pinHere: (place: string) => `I’m at ${place} now · pin it`,
     pinFailed: 'I couldn’t find where you are. Try again outside.',
     pick: 'Pick for me',
+    ready: 'I have this menu.',
+    borrowed: (place: string) => `I read this menu at another ${place}. It may differ here; scan theirs if it does.`,
     directions: 'Directions',
     last: (dish: string) => `Last time: the ${dish}.`,
     visits: (n: number) => (n === 1 ? '1 visit' : `${n} visits`),

@@ -77,6 +77,8 @@ export type Menu = {
   scannedAt: string;
   /** Small plates meant for sharing (tapas, izakaya, mezze): picks are ordered together. */
   sharing?: boolean;
+  /** True when it was read at another branch with the same name: it may differ here. */
+  borrowed?: boolean;
   /** True when this user's scan created the menu. */
   firstScan?: boolean;
   /** The server's id for this one scan, used to tie it to a real place afterwards. */

@@ -78,6 +78,46 @@ language sql stable security definer set search_path = public as $$
   ) t;
 $$;
 
+/**
+ * Whether a name says which restaurant it is. "The Old Soul" does; "Pizzeria" or "Cafe" could be
+ * anyone. Works on the letters-only key the server files names under.
+ */
+create or replace function distinct_name(p_key text) returns boolean
+language sql immutable as $$
+  select length(p_key) >= 7 and p_key not in (
+    'restaurant', 'ristorante', 'pizzeria', 'trattoria', 'osteria', 'brasserie', 'bistrot', 'eetcafe', 'grandcafe',
+    'lunchroom', 'cafetaria', 'snackbar', 'steakhouse', 'sushibar', 'coffeeshop', 'coffeebar', 'thecafe', 'hetcafe',
+    'thekitchen', 'dekeuken', 'cantina', 'taverna', 'tapasbar', 'winebar', 'wijnbar', 'foodcourt', 'canteen', 'kantine',
+    'beachclub', 'strandtent', 'pannenkoekenhuis', 'theehuis', 'teahouse', 'bakkerij', 'thebakery', 'burgerbar', 'noodlebar');
+$$;
+
+/**
+ * For places on the map: whose menu to use. A place's own menu comes first. Otherwise a menu read
+ * at another branch with the same name (one name starts with the other, and the name is distinct
+ * enough), within about 60 km: "borrowed", so the app can say it was scanned somewhere else.
+ * p_places is [{"id": Apple's place id, "key": letters-only name, "lat", "lng"}].
+ */
+create or replace function menus_for(p_places jsonb) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'restaurant', coalesce(own.id, other.id), 'borrowed', own.id is null)), '[]'::jsonb)
+  from jsonb_to_recordset(p_places) as p(id text, key text, lat double precision, lng double precision)
+  left join lateral (
+    select r.id from restaurants r
+      where r.place_id = p.id and exists (select 1 from menus m where m.restaurant_id = r.id) limit 1
+  ) own on true
+  left join lateral (
+    select r.id from restaurants r
+      where own.id is null and distinct_name(p.key) and distinct_name(r.name_key)
+        and (r.name_key = p.key or left(p.key, length(r.name_key)) = r.name_key or left(r.name_key, length(p.key)) = p.key)
+        and (r.lat is null or (abs(r.lat - p.lat) < 0.55 and abs(r.lng - p.lng) < 0.9))
+        and exists (select 1 from menus m where m.restaurant_id = r.id)
+      order by not exists (select 1 from menus m where m.restaurant_id = r.id and m.source <> 'web'),
+               power(r.lat - p.lat, 2) + power(r.lng - p.lng, 2) nulls last
+      limit 1
+  ) other on true
+  where coalesce(own.id, other.id) is not null;
+$$;
+
 /** One restaurant's menu, as the app wants it. Null when there is none. */
 create or replace function menu_of(p_restaurant uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
@@ -128,4 +168,4 @@ begin
 end $$;
 
 -- Only the server (service role) calls these.
-revoke all on function claim_area, finish_area, have_menus, menus_near, menu_of, save_menu from public, anon, authenticated;
+revoke all on function claim_area, finish_area, have_menus, menus_near, menus_for, menu_of, save_menu from public, anon, authenticated;

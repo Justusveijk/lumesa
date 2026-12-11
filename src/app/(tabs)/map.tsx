@@ -8,7 +8,7 @@ import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../co
 import { copy } from '../../copy/en';
 import { BAR_SPACE, tabSwipe } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
-import { placesIn, searchPlaces, type Place } from '../../services/places';
+import { findPlaces, placesIn, type Place } from '../../services/places';
 import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 import { WHITE, WINE } from '../../theme/colors';
@@ -106,7 +106,7 @@ function PlaceMap() {
 
   const lookUp = async (menuId: string, place: string) => {
     // Real places with that name near you: one or several, the person says which.
-    const hits = await searchPlaces(place, await currentSpot());
+    const hits = await findPlaces(place, await currentSpot());
     if (hits.length > 0) return setChoices({ menuId, name: place, hits: hits.slice(0, 6) });
     const spot = await locatePlace(place);
     if (spot) {

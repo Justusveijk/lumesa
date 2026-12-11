@@ -46,9 +46,23 @@ const km = (a: Spot, b: Spot) => {
 };
 
 /**
- * The real place a scanned menu belongs to, found by its name near the phone. Only a clear
- * match counts: the name fits, it's in your town, and it's either the only one or right nearby.
- * Returns null when unsure, so a menu is never filed under the wrong restaurant.
+ * Places with this name, nearest first. Asks twice: by name (Apple's own ranking, which favours a
+ * chain's best-known branch) and by name inside the few kilometres around the person, so the
+ * branch they are actually sitting in is found too.
+ */
+export async function findPlaces(name: string, here: Spot | null): Promise<Place[]> {
+  const around = here
+    ? ask({ q: name, region: { north: rough(here.lat) + 0.02, south: rough(here.lat) - 0.02, east: rough(here.lng) + 0.03, west: rough(here.lng) - 0.03 } })
+    : Promise.resolve([] as Place[]);
+  const [close, byName] = await Promise.all([around, searchPlaces(name, here)]);
+  const seen = new Set<string>();
+  const all = [...close, ...byName].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)));
+  return here ? all.sort((a, b) => km(here, a) - km(here, b)) : all;
+}
+
+/**
+ * The place a scanned menu belongs to: one with the same name within walking distance of where
+ * the phone is. A branch across town is not a match, so the menu then stays filed by name.
  */
 export async function matchPlace(name: string, here: Spot | null): Promise<Place | null> {
   const want = key(name);
@@ -57,11 +71,6 @@ export async function matchPlace(name: string, here: Spot | null): Promise<Place
     const got = key(p.name);
     return got === want || (Math.min(got.length, want.length) >= 5 && (got.includes(want) || want.includes(got)));
   };
-  const near = (await searchPlaces(name, here))
-    .filter(fits)
-    .map((p) => ({ p, d: km(here, p) }))
-    .filter(({ d }) => d <= 15)
-    .sort((a, b) => a.d - b.d);
-  if (near.length === 0) return null;
-  return near.length === 1 || near[0].d <= 2 ? near[0].p : null;
+  const nearest = (await findPlaces(name, here)).filter(fits)[0];
+  return nearest && km(here, nearest) <= 2 ? nearest : null;
 }

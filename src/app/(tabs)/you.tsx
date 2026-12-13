@@ -153,7 +153,6 @@ export default function You() {
             </>
           ) : (
             <Row wrap gap={8}>
-              {!account ? <Pill label={copy.you.logIn} onPress={() => router.push({ pathname: '/remember', params: { from: 'you' } })} /> : null}
               <Pill label={ci.gotCode} onPress={() => router.push('/invite')} />
             </Row>
           )}

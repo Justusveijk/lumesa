@@ -8,6 +8,8 @@ import { purchases } from '../services/purchases';
 import { startSync } from '../services/sync';
 import { hydrate, setSubscribed, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
+import { count } from '../services/count';
+import { claimPendingInvite } from '../services/invites';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -37,6 +39,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrate();
+    count('open');
   }, []);
 
   // Once the saved state is loaded, keep a signed-in person's taste and visits backed up.
@@ -67,6 +70,11 @@ export default function RootLayout() {
       else if (data.open === 'you') router.push('/you');
     });
   }, []);
+  // A friend's code from a link counts as soon as there is an account.
+  useEffect(() => {
+    if (hydrated && accountId) claimPendingInvite().catch(() => {});
+  }, [hydrated, accountId]);
+
   const notify = useStore((st) => st.notify !== false);
   useEffect(() => {
     if (!hydrated) return;

@@ -7,6 +7,7 @@ import type { Account } from '../services/auth';
 import { config, demoMode } from '../services/config';
 import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
 import type { Grant } from '../services/purchases';
+import { count } from '../services/count';
 
 export type Visit = {
   id: string;
@@ -279,6 +280,7 @@ export function startVisit(scanned: Menu): boolean {
     plan: spend(state.plan),
     session: { menu, picks, visitId: visit.id },
   });
+  count('pick');
   return true;
 }
 

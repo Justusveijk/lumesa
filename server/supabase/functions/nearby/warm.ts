@@ -33,6 +33,7 @@ How to look:
   such a restaurant usually serves.
 - Check that the menu is current. A page dated more than a year before today, or a seasonal menu for a season
   that is over (a summer menu in December), is not current.
+- Keep your thinking short: the work is in searching and reading, and the answer must fit after it.
 
 When you are done, answer with ONLY a JSON object, no other text, in exactly this shape:
 {"isMenu": true, "url": "the page the dishes came from", "place": "the restaurant's name", "sharing": false,
@@ -74,7 +75,8 @@ export async function findMenu(place: Place): Promise<Found | null> {
           "content-type": "application/json",
           ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
         },
-        body: JSON.stringify({ model: env("ANTHROPIC_MODEL"), max_tokens: 16000, tools, messages }),
+        // Room for thinking and a long menu: in the second test two lookups ran out at 16,000.
+        body: JSON.stringify({ model: env("ANTHROPIC_MODEL"), max_tokens: 32000, tools, messages }),
       });
       if (!res.ok) {
         console.error("nearby: anthropic error", res.status, (await res.text()).slice(0, 300));

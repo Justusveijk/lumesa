@@ -36,7 +36,14 @@ export function acceptable(text: string): Found | null {
   if (parsed.current === false) return null;
   const url = typeof parsed.url === "string" && /^https?:\/\/[^\s]{4,}$/i.test(parsed.url) ? parsed.url.slice(0, 500) : "";
   if (!url) return null;
-  const dishes = cleanDishes(parsed.dishes);
+  // A dish listed twice on a page (or on two pages) is kept once.
+  const seen = new Set<string>();
+  const dishes = cleanDishes(parsed.dishes).filter((d) => {
+    const key = `${d.section}:${d.name.toLowerCase().replace(/\s+/g, " ")}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   if (dishes.filter((d) => d.section !== "drink").length < 6) return null;
   const meal: Meal = (MEALS as readonly string[]).includes(parsed.meal as string) ? (parsed.meal as Meal) : "unknown";
   return { dishes, sharing: parsed.sharing === true, url, meal };

@@ -160,12 +160,12 @@ Sender name: Supabase → Authentication → SMTP settings → Sender name: `Lum
 Apple pays straight into your bank account, once a month. Stripe is not involved and not needed.
 
 1. App Store Connect → Business (Agreements, Tax and Banking): accept the **Paid Apps** agreement, add your bank account (IBAN) and fill in the tax forms. Apple can take a few days to approve this, so start early.
-2. App Store Connect → Lumesa → Subscriptions: create a group "Lumesa+" with `lumesa_plus_month` (€5.99) and `lumesa_plus_year` (€39.99, 7-day free trial). Under In-App Purchases: a consumable `lumesa_pack_3` (€3.99).
+2. App Store Connect → Lumesa → Subscriptions: create a group "Lumesa+" with `lumesa_plus_month` (€5.99) and `lumesa_plus_year` (€39.99), both with a 7-day free trial. Under In-App Purchases: a consumable `lumesa_pack_3` (€3.99).
 3. RevenueCat (free): new project → add the iOS app (`app.numinalabs.lumesa`) → connect it to App Store Connect → make an entitlement `plus` and an offering with the three products (the pack's identifier must be `pack`).
 4. Put RevenueCat's public iOS key (starts with `appl_`) in the EAS production environment as `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, then build.
 5. Set the Lumesa+ switch to `beta`, test a purchase with a sandbox account, submit the build with the purchases attached, and set the switch to `on` once Apple approves.
 
-Details: docs/SETUP.md, "Payments".
+Step by step, with the Supabase part: docs/payments-checklist.md.
 
 ## 11. Google sign-in (about 20 minutes)
 

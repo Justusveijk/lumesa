@@ -22,14 +22,14 @@ changes the app or what users see.
 `menus/truth.json` says how much is on each page, so the bench can tell how much the reader found.
 `make-menus.py` makes them again (needs `reportlab`, `Pillow` and `pdftoppm`).
 
-## Real run (about 15 minutes for two rounds, about $0.20 with Claude Haiku 5.5)
+## Real run (about 15 minutes for two rounds, about $0.35 with Claude Haiku 5.5)
 
 Needs [Deno](https://deno.com) and an Anthropic API key. A test key in its own workspace with a
 $1 limit is the safest.
 
 ```bash
 ANTHROPIC_API_KEY=sk-ant-... ANTHROPIC_MODEL=claude-haiku-5-5 \
-  deno run -A scripts/bench-read/bench.ts scripts/bench-read/menus --runs 2 --out bench.json
+  deno run -A --node-modules-dir=auto scripts/bench-read/bench.ts scripts/bench-read/menus --runs 2 --out bench.json
 ```
 
 It stops itself before spending more than `--budget` dollars (default 0.80). Use the same model id
@@ -40,3 +40,17 @@ as the live `ANTHROPIC_MODEL` secret, and `--price IN,OUT` if that model isn't H
 `--simulate` answers every question with the right number of made-up dishes after the time a
 model would take to write them (`--ttft`, `--speed`). It checks that splitting and merging work
 and gives a first guess at the gain; it is not a measurement.
+
+## Results, 14 Dec 2026 (claude-haiku-5-5, 2 rounds, $0.35)
+
+| Menu | Pages | One go | Fast | Faster by | Found (one go → fast) |
+|---|---|---|---|---|---|
+| 1-brasserie-oostkant.pdf | 8 | 74.5 s | 24.2 s | 3.1× | 113.5 → 160 of 160 |
+| 2-trattoria-sette.pdf | 12 | 76.8 s | 35.8 s | 2.1× | 134 → 156.5 of 164 |
+| 3-izakaya-kumo.pdf | 6 | 67.2 s | 24.4 s | 2.8× | 114 → 114 of 114 |
+| 4-grandcafe-lindeboom | 9 | 80.3 s | 25.7 s | 3.1× | 119 → 202 of 202 |
+| 5-burgerbar-utrecht | 9 | 76.0 s | 16.8 s | 4.5× | 150 → 174 of 174 |
+
+Medians of two reads each. 5 of the 10 one-go reads ran out of room (24,000 output tokens) and
+lost dishes, down to 67 of 202. No fast read was cut off. Fast reading cost about 1.5× as much
+($0.017–0.025 against $0.011–0.014 per menu).

@@ -2,7 +2,7 @@
 
 import { accessToken, forgetToken, mapsConfigured } from "../_shared/maps.ts";
 import { DISH_RULES, nameKey } from "../_shared/menu.ts";
-import { acceptable, cellOf, finalText, type Found } from "./lib.ts";
+import { acceptable, CELL, cellOf, finalText, type Found } from "./lib.ts";
 
 export const env = (k: string) => Deno.env.get(k) ?? "";
 // deno-lint-ignore no-explicit-any
@@ -163,7 +163,7 @@ export async function maybeWarm(db: Db, lat: number, lng: number): Promise<boole
     const perDay = setting("WARM_AREAS_PER_DAY", 10, 500);
     if (perDay === 0 || setting("WARM_PER_AREA", 5, 8) === 0) return false;
     const area = cellOf(lat, lng);
-    const { data: mine, error } = await db.rpc("claim_area", { p_cell: area.cell, p_lat: area.south + 0.05, p_lng: area.west + 0.05 });
+    const { data: mine, error } = await db.rpc("claim_area", { p_cell: area.cell, p_lat: area.south + CELL / 2, p_lng: area.west + CELL / 2 });
     if (error || mine !== true) return false;
     // The budget. Unlike the other brakes this one fails closed: no counter, no spending.
     const { data: today, error: countError } = await db.rpc("rate_hit", { p_key: "warm-all", p_seconds: 86400 });

@@ -8,8 +8,7 @@
 //   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
 //   ANTHROPIC_WORKSPACE_ID  optional; only for API keys that aren't scoped to a workspace
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
-//   READER_THINKING     optional; "off" reads without thinking first: faster, and long menus are no
-//                       longer cut off (see scripts/bench-read)
+//   READER_THINKING     optional; "off" reads without thinking first (faster, see scripts/bench-read)
 //   READER_EFFORT       optional; "low", "medium" or "high"
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -73,27 +72,14 @@ async function saveMenu(place: string, dishes: unknown[], source: "scan" | "pdf"
   }
 }
 
-/** A server-side switch in the `features` table: 'off', 'beta' or 'on'. No answer is 'off'. */
-async function switchState(key: string): Promise<"off" | "beta" | "on"> {
+/** True when a server-side switch in the `features` table is 'on'. Anything else, or no answer, is off. */
+async function switchOn(key: string) {
   try {
     const { data } = await database().from("features").select("state").eq("key", key).maybeSingle();
-    return data?.state === "on" || data?.state === "beta" ? data.state : "off";
+    return data?.state === "on";
   } catch {
-    return "off";
+    return false;
   }
-}
-
-/**
- * Whether this menu is read fast (every page at the same time). The fastRead switch:
- *   off  = nobody: the whole menu in one question
- *   beta = Lumesa+ only: phones that send plus (subscribers and testers); everyone else in one question
- *   on   = everyone
- * The app's word for plus isn't checked: someone who fakes it only gets the fast read, which
- * costs about the same.
- */
-async function readFast(plus: boolean) {
-  const state = await switchState("fastRead");
-  return state === "on" || (state === "beta" && plus);
 }
 
 Deno.serve(async (req) => {
@@ -108,7 +94,7 @@ Deno.serve(async (req) => {
   const workspace = Deno.env.get("ANTHROPIC_WORKSPACE_ID");
   if (!apiKey || !model) return json({ error: "server not configured" }, 500);
 
-  let body: { images?: unknown; image?: unknown; pdf?: unknown; place?: unknown; plus?: unknown; link?: { menuId?: unknown; place?: unknown } };
+  let body: { images?: unknown; image?: unknown; pdf?: unknown; place?: unknown; link?: { menuId?: unknown; place?: unknown } };
   try {
     body = await req.json();
   } catch {
@@ -141,8 +127,7 @@ Deno.serve(async (req) => {
     return json({ error: "busy" }, 429);
   }
   // Fast reading (the fastRead switch) reads the pages of a long menu at the same time.
-  const fast = await readFast(body.plus === true);
-  const parsed = await readMenu(askReader(apiKey, model, workspace, undefined, readerOptions((n) => Deno.env.get(n))), pdf, images as string[], fast);
+  const parsed = await readMenu(askReader(apiKey, model, workspace, undefined, readerOptions((n) => Deno.env.get(n))), pdf, images as string[], await switchOn("fastRead"));
   if (!parsed) return json({ error: "reader failed" }, 502);
   if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);
 

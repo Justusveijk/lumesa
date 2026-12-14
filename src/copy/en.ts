@@ -192,14 +192,6 @@ export const copy = {
       'Got it.',
     ],
     pdf: 'Reading the PDF.',
-    // Free, on a long menu, once Lumesa+ is for sale: one of these, once, when a Lumesa+ read would be done.
-    plusLines: [
-      'Getting hungry? With Lumesa+ you’d have your pick by now.',
-      'This is me at free speed. Lumesa+ reads menus about 5× faster.',
-      'Still on the mains. With Lumesa+ I’d be on dessert.',
-      'Long menu. Lumesa+ reads one like this in about ten seconds.',
-      'Taking the long way round. Lumesa+ takes the shortcut.',
-    ],
     first: 'You’re the first to scan this place, so this lamp is yours on the map.',
     failTitle: 'I couldn’t read that.',
     failSub: 'Try again with the whole menu in view and a bit more light.',

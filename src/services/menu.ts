@@ -10,7 +10,7 @@ export class MenuError extends Error {
 
 export interface MenuService {
   /** Reads a menu from one photo per page. Each is a base64 JPEG without the data-URL prefix. */
-  read(input: { images: string[]; pdf?: string | null; place?: PlaceRef | null; plus?: boolean }): Promise<Menu>;
+  read(input: { images: string[]; pdf?: string | null; place?: PlaceRef | null }): Promise<Menu>;
   /** Tells the server which real place a menu that was just scanned belongs to. Quietly does nothing on failure. */
   link(scanId: string, place: PlaceRef): Promise<void>;
 }
@@ -72,14 +72,13 @@ export function cleanMenu(raw: unknown): Menu {
 }
 
 export const remoteMenuService: MenuService = {
-  async read({ images, pdf, place, plus }) {
+  async read({ images, pdf, place }) {
     let res: Response;
     try {
       res = await fetch(`${config.apiUrl}/read-menu`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) },
-        // plus: Lumesa+ (and testers) get the fast read, when the server's fastRead switch says so.
-        body: JSON.stringify({ ...(pdf ? { pdf } : { images }), ...(place ? { place } : {}), ...(plus ? { plus: true } : {}) }),
+        body: JSON.stringify({ ...(pdf ? { pdf } : { images }), ...(place ? { place } : {}) }),
       });
     } catch {
       throw new MenuError('offline');

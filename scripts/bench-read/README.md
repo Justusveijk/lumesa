@@ -54,3 +54,21 @@ and gives a first guess at the gain; it is not a measurement.
 Medians of two reads each. 5 of the 10 one-go reads ran out of room (24,000 output tokens) and
 lost dishes, down to 67 of 202. No fast read was cut off. Fast reading cost about 1.5× as much
 ($0.017–0.025 against $0.011–0.014 per menu).
+
+## Faster still, 14 Dec 2026 (claude-haiku-5-5)
+
+Fast reading with `--thinking off` (READER_THINKING=off on the server) and one page per question
+(MAX_PARTS 16), 3 rounds, $0.20 for 15 reads:
+
+| Menu | Pages | Before (one go) | Fast | Fast, no thinking | Found |
+|---|---|---|---|---|---|
+| 1-brasserie-oostkant.pdf | 8 | 74.5 s | 24.2 s | 10.5 s | 160 of 160 |
+| 2-trattoria-sette.pdf | 12 | 76.8 s | 35.8 s | 7.9 s | 164 of 164 |
+| 3-izakaya-kumo.pdf | 6 | 67.2 s | 24.4 s | 11.1 s | 114 of 114 |
+| 4-grandcafe-lindeboom | 9 | 80.3 s | 25.7 s | 11.7 s | 202 of 202 |
+| 5-burgerbar-utrecht | 9 | 76.0 s | 16.8 s | 10.1 s | 174 of 174 |
+
+Every dish found on every read, nothing cut off, about $0.010–0.015 per menu (the same as one go
+with thinking). Low effort (`--effort low`) was slower than no thinking and missed dishes once.
+With two pages per question, no thinking missed up to 60 of 164 dishes: keep one page per question.
+The bench counts dishes; it does not judge how good the features and "about" lines are.

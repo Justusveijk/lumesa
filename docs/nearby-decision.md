@@ -49,6 +49,8 @@ filling them once costs about €2 to €7 on Haiku. After that an area is only 
 
 ## If you say yes
 
-1. A third test of 5 lookups (about €0.25 on Haiku) after `supabase functions deploy nearby`. Needs your go-ahead, since it is a deploy.
-2. If 3 or more of 5 are found in the right place: `update features set state = 'beta' where key = 'nearby';`
+1. A third test of 5 lookups (about €0.25 on Haiku): `supabase functions deploy nearby`, then set the switch to
+   `beta` for the test only (the function does nothing while it is `off`), open the app in a new area, and set it
+   back to `off` straight after. Needs your go-ahead, since it is a deploy and a switch on the live project.
+2. If 3 or more of 5 are found in the right place: `update features set state = 'beta' where key = 'nearby';` and leave it there.
 3. Keep `WARM_AREAS_PER_DAY` at 10 and a monthly spend limit on the Anthropic workspace.

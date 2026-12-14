@@ -20,6 +20,7 @@
 //   --only fast     time only fast reading (or "one go").
 //   --menu NAME     time only the menus whose name contains NAME.
 //   --out FILE      also write every result as JSON.
+//   --dishes DIR    also write the dishes of every read to DIR (to compare what each way writes).
 
 import { type Answer, cleanDishes } from "../../server/supabase/functions/_shared/menu.ts";
 import { type Ask, askReader, readMenu, type ReaderOptions, type Usage } from "../../server/supabase/functions/_shared/reader.ts";
@@ -40,6 +41,9 @@ const outFile = flag("out", "");
 const options: ReaderOptions = { thinking: flag("thinking", "") === "off" ? "off" : undefined, effort: (flag("effort", "") || undefined) as ReaderOptions["effort"] };
 const only = flag("only", "");
 const menuFilter = flag("menu", "");
+const dishesDir = flag("dishes", "");
+if (dishesDir) await Deno.mkdir(dishesDir, { recursive: true });
+const label = `${options.thinking === "off" ? "nothink" : "think"}${options.effort ? `-${options.effort}` : ""}`;
 
 type Page = { food: number; drinks: number };
 const truth: Record<string, Page[]> = JSON.parse(await Deno.readTextFile(`${dir}/truth.json`));
@@ -119,7 +123,9 @@ for (const menu of Object.keys(truth).filter((m) => m.includes(menuFilter))) {
       const outTokens = usage.reduce((n, u) => n + (u.output_tokens ?? 0), 0);
       const cost = (inTokens * priceIn + outTokens * priceOut) / 1e6;
       if (!simulate) spent += cost;
-      const found = answer?.dishes ? cleanDishes(answer.dishes).length : 0;
+      const cleaned = answer?.dishes ? cleanDishes(answer.dishes) : [];
+      const found = cleaned.length;
+      if (dishesDir) await Deno.writeTextFile(`${dishesDir}/${menu.replace(/\.pdf$/, "")}.${way === "fast" ? "fast" : "onego"}.${label}.run${run}.json`, JSON.stringify({ place: answer?.place, sharing: answer?.sharing, dishes: cleaned }, null, 1));
       const r: Result = {
         menu, way, run, seconds, found, expected, questions: usage.length, slowestQuestion: Math.max(0, ...usage.map((u) => u.ms)) / 1000,
         inTokens, outTokens, cost, cutOff: usage.filter((u) => u.stop === "max_tokens").length, failed: !answer,

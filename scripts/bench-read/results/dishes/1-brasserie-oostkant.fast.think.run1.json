@@ -1,0 +1,2800 @@
+{
+ "place": "Café De Oostkant",
+ "sharing": false,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Turks brood met kroketten",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "bread",
+    "fried",
+    "herby",
+    "sweet"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "meat",
+    "dairy",
+    "egg"
+   ],
+   "about": "Turkish bread with Dutch croquettes, served with honey, walnuts and thyme."
+  },
+  {
+   "id": "d1",
+   "name": "Desem met gerookte zalm",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "bread",
+    "fish",
+    "smoky",
+    "fresh",
+    "sour"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Sourdough bread with smoked salmon, Amsterdam onions (sweet-sour pickled onions) and gherkin."
+  },
+  {
+   "id": "d2",
+   "name": "Turks brood met kip-pesto",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "bread",
+    "poultry",
+    "herby",
+    "creamy",
+    "fresh"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "nuts",
+    "dairy",
+    "egg"
+   ],
+   "about": "Turkish bread with chicken and pesto, with rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d3",
+   "name": "Focaccia met hummus",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "bread",
+    "plant",
+    "fresh",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "sesame",
+    "egg"
+   ],
+   "about": "Focaccia with hummus, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d4",
+   "name": "Bagel met eiersalade",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "bread",
+    "egg",
+    "creamy",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Bagel with egg salad, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d5",
+   "name": "Desem met tonijnsalade",
+   "section": "main",
+   "price": "€ 8,00",
+   "features": [
+    "bread",
+    "fish",
+    "creamy",
+    "herby",
+    "sweet"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "dairy"
+   ],
+   "about": "Sourdough bread with tuna salad, honey, walnuts and thyme."
+  },
+  {
+   "id": "d6",
+   "name": "Focaccia met gerookte zalm",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "bread",
+    "fish",
+    "smoky",
+    "salty",
+    "herby"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Focaccia with smoked salmon, capers, red onion and dill."
+  },
+  {
+   "id": "d7",
+   "name": "Croissant met kip-pesto",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "poultry",
+    "baked",
+    "rich",
+    "herby"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Buttery croissant with chicken and pesto, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d8",
+   "name": "Focaccia met eiersalade",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "bread",
+    "egg",
+    "creamy",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Focaccia with egg salad, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d9",
+   "name": "Volkoren met carpaccio",
+   "section": "main",
+   "price": "€ 9,00",
+   "features": [
+    "bread",
+    "raw",
+    "beef",
+    "herby",
+    "fresh"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Wholegrain bread with thinly sliced raw beef, honey, walnuts and thyme."
+  },
+  {
+   "id": "d10",
+   "name": "Focaccia met carpaccio",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "bread",
+    "raw",
+    "beef",
+    "salty",
+    "sour"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Focaccia with thinly sliced raw beef, Amsterdam onions and gherkin."
+  },
+  {
+   "id": "d11",
+   "name": "Croissant met kroketten",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "fried",
+    "rich",
+    "baked",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Buttery croissant with Dutch croquettes, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d12",
+   "name": "Turks brood met gerookte zalm",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "bread",
+    "fish",
+    "smoky",
+    "salty",
+    "sour"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Turkish bread with smoked salmon, Amsterdam onions and gherkin."
+  },
+  {
+   "id": "d13",
+   "name": "Desem met kip-pesto",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "poultry",
+    "herby",
+    "creamy",
+    "fresh"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "nuts",
+    "dairy",
+    "egg"
+   ],
+   "about": "Sourdough bread with chicken and pesto, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d14",
+   "name": "Volkoren met pulled jackfruit",
+   "section": "main",
+   "price": "€ 11,00",
+   "features": [
+    "bread",
+    "plant",
+    "sweet",
+    "smoky",
+    "sour"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Wholegrain bread with pulled jackfruit, Amsterdam onions and gherkin. A meat-free option."
+  },
+  {
+   "id": "d15",
+   "name": "Turks brood met pulled jackfruit",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "bread",
+    "plant",
+    "sweet",
+    "smoky",
+    "sour"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Turkish bread with pulled jackfruit, Amsterdam onions and gherkin. A meat-free option."
+  },
+  {
+   "id": "d16",
+   "name": "Bagel met geitenkaas",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "bread",
+    "cheese",
+    "creamy",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "dairy",
+    "gluten",
+    "nuts"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Bagel with goat's cheese, truffle mayo, Parmesan and pine nuts."
+  },
+  {
+   "id": "d17",
+   "name": "Volkoren met hummus",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "plant",
+    "fresh",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "sesame",
+    "egg"
+   ],
+   "about": "Wholegrain bread with hummus, rocket, tomato and mustard mayo."
+  },
+  {
+   "id": "d18",
+   "name": "Turks brood met tonijnsalade",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "bread",
+    "fish",
+    "creamy",
+    "herby",
+    "sweet"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "dairy"
+   ],
+   "about": "Turkish bread with tuna salad, honey, walnuts and thyme."
+  },
+  {
+   "id": "d19",
+   "name": "Volkoren met geitenkaas",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "bread",
+    "cheese",
+    "creamy",
+    "salty",
+    "sour"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Wholegrain bread with goat's cheese, capers, red onion and dill."
+  },
+  {
+   "id": "d20",
+   "name": "Focaccia met kip-pesto",
+   "section": "main",
+   "price": "€ 10,50",
+   "features": [
+    "bread",
+    "poultry",
+    "herby",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Focaccia with chicken and pesto, truffle mayo, Parmesan and pine nuts."
+  },
+  {
+   "id": "d21",
+   "name": "Croissant met geitenkaas",
+   "section": "starter",
+   "price": "€ 11,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "sour",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Croissant filled with goat's cheese, served with Amsterdam onions and gherkin."
+  },
+  {
+   "id": "d22",
+   "name": "Bowl burrata",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "cheese",
+    "creamy",
+    "fresh",
+    "bread",
+    "light"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata served in a bowl with bread and butter."
+  },
+  {
+   "id": "d23",
+   "name": "Pompoensoep burrata",
+   "section": "starter",
+   "price": "€ 7,50",
+   "features": [
+    "plant",
+    "cheese",
+    "creamy",
+    "sweet",
+    "bread"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Pumpkin soup topped with creamy burrata, served with bread and butter."
+  },
+  {
+   "id": "d24",
+   "name": "Linzensoep Caesar",
+   "section": "starter",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "cheese",
+    "herby",
+    "sour",
+    "fresh"
+   ],
+   "contains": [
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Lentil soup in Caesar style, finished with pomegranate and mint."
+  },
+  {
+   "id": "d25",
+   "name": "Linzensoep falafel",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "plant",
+    "herby",
+    "umami",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "sesame",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Lentil soup with falafel, sesame, edamame and soy dressing."
+  },
+  {
+   "id": "d26",
+   "name": "Salade poke zalm",
+   "section": "main",
+   "price": "€ 16,50",
+   "features": [
+    "fish",
+    "raw",
+    "fresh",
+    "light",
+    "umami"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Poke-style salad with marinated raw salmon and croutons."
+  },
+  {
+   "id": "d27",
+   "name": "Tomatensoep burrata",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "cheese",
+    "creamy",
+    "sour",
+    "bread"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Tomato soup topped with burrata, served with bread and butter."
+  },
+  {
+   "id": "d28",
+   "name": "Pompoensoep met gember en kokos",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "plant",
+    "spicy",
+    "creamy",
+    "sweet",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Pumpkin soup with ginger and coconut, served with croutons."
+  },
+  {
+   "id": "d29",
+   "name": "Salade burrata",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "cheese",
+    "creamy",
+    "fresh",
+    "light",
+    "bread"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Salad with creamy burrata, served with bread and butter."
+  },
+  {
+   "id": "d30",
+   "name": "Salade falafel",
+   "section": "main",
+   "price": "€ 9,00",
+   "features": [
+    "plant",
+    "herby",
+    "umami",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "sesame",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Salad with falafel, sesame, edamame and soy dressing."
+  },
+  {
+   "id": "d31",
+   "name": "Salade Caesar",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "cheese",
+    "creamy",
+    "fresh",
+    "sour",
+    "herby"
+   ],
+   "contains": [
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Caesar-style salad finished with pomegranate and mint."
+  },
+  {
+   "id": "d32",
+   "name": "Erwtensoep met gember en kokos",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "plant",
+    "spicy",
+    "creamy",
+    "rich",
+    "bread"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Pea soup with ginger and coconut, served with bread and butter."
+  },
+  {
+   "id": "d33",
+   "name": "Erwtensoep geitenkaas",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "plant",
+    "cheese",
+    "rich",
+    "creamy",
+    "bread"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Pea soup topped with goat's cheese and served with croutons."
+  },
+  {
+   "id": "d34",
+   "name": "Salade met gember en kokos",
+   "section": "main",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "spicy",
+    "fresh",
+    "light",
+    "umami"
+   ],
+   "contains": [
+    "sesame",
+    "soy"
+   ],
+   "mayContain": [],
+   "about": "Salad with ginger and coconut, sesame, edamame and soy dressing."
+  },
+  {
+   "id": "d35",
+   "name": "Tomatensoep met gember en kokos",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "plant",
+    "spicy",
+    "sweet",
+    "sour",
+    "creamy"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Tomato soup with ginger and coconut, finished with pomegranate and mint."
+  },
+  {
+   "id": "d36",
+   "name": "Olijven gemengd",
+   "section": "starter",
+   "price": "€ 21,00",
+   "features": [
+    "salty",
+    "sour",
+    "fresh",
+    "classic",
+    "plant"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Mixed olives served with lemon."
+  },
+  {
+   "id": "d37",
+   "name": "Charcuterie (8 st.)",
+   "section": "starter",
+   "price": "€ 22,50",
+   "features": [
+    "pork",
+    "salty",
+    "smoky",
+    "spicy",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Eight pieces of cured meat and sausage, served with chilli sauce."
+  },
+  {
+   "id": "d38",
+   "name": "Gefrituurde inktvis",
+   "section": "starter",
+   "price": "€ 17,50",
+   "features": [
+    "shellfish",
+    "fried",
+    "crispy",
+    "salty",
+    "spicy"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Fried squid served with chilli sauce."
+  },
+  {
+   "id": "d39",
+   "name": "Kaasstengels van het huis",
+   "section": "starter",
+   "price": "€ 6,50",
+   "features": [
+    "cheese",
+    "fried",
+    "crispy",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "House cheese sticks, fried until crispy, served with chilli sauce."
+  },
+  {
+   "id": "d40",
+   "name": "Nachos (12 st.)",
+   "section": "starter",
+   "price": "€ 19,00",
+   "features": [
+    "plant",
+    "crispy",
+    "salty",
+    "fresh",
+    "sour"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Twelve corn nachos served with lemon."
+  },
+  {
+   "id": "d41",
+   "name": "Vlammetjes (12 st.)",
+   "section": "starter",
+   "price": "€ 24,00",
+   "features": [
+    "beef",
+    "fried",
+    "crispy",
+    "spicy",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Small fried bites with a spicy filling, usually beef. Ordered as 12 pieces."
+  },
+  {
+   "id": "d42",
+   "name": "Bitterballen (12 st.)",
+   "section": "starter",
+   "price": "€ 23,00",
+   "features": [
+    "beef",
+    "fried",
+    "crispy",
+    "rich",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Classic Dutch fried balls with a creamy meat ragout inside. Ordered as 12 pieces."
+  },
+  {
+   "id": "d43",
+   "name": "Olijven (8 st.)",
+   "section": "starter",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "salty",
+    "fresh",
+    "herby"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Eight olives, meant to share."
+  },
+  {
+   "id": "d44",
+   "name": "Charcuterie",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "pork",
+    "salty",
+    "fresh",
+    "raw"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [],
+   "about": "Assorted cured meats, served with lemon."
+  },
+  {
+   "id": "d45",
+   "name": "Edamame (12 st.)",
+   "section": "starter",
+   "price": "€ 20,50",
+   "features": [
+    "plant",
+    "salty",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [],
+   "about": "Young soybeans in the pod, lightly salted. Ordered as 12 portions, meant to share."
+  },
+  {
+   "id": "d46",
+   "name": "Edamame van het huis",
+   "section": "starter",
+   "price": "€ 14,50",
+   "features": [
+    "plant",
+    "spicy",
+    "salty",
+    "fresh"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "House edamame soybeans served with chilli sauce."
+  },
+  {
+   "id": "d47",
+   "name": "Kaasstengels met mosterd",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "cheese",
+    "fried",
+    "crispy",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fried cheese sticks served with mustard, meant to share."
+  },
+  {
+   "id": "d48",
+   "name": "Oesters van het huis",
+   "section": "starter",
+   "price": "€ 21,50",
+   "features": [
+    "shellfish",
+    "raw",
+    "fresh",
+    "salty"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [],
+   "about": "House oysters served raw with lemon."
+  },
+  {
+   "id": "d49",
+   "name": "Bitterballen met guacamole",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "beef",
+    "fried",
+    "crispy",
+    "spicy",
+    "creamy"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Bitterballen with a creamy guacamole dip. Spicy."
+  },
+  {
+   "id": "d50",
+   "name": "Bittergarnituur (8 st.)",
+   "section": "starter",
+   "price": "€ 7,50",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "salty",
+    "spicy"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy",
+    "beef",
+    "pork"
+   ],
+   "about": "Mixed Dutch fried bar snacks, spicy. Eight pieces, usually a mix of bitterballen and croquettes."
+  },
+  {
+   "id": "d51",
+   "name": "Oesters gemengd",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "shellfish",
+    "raw",
+    "fresh",
+    "salty"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [],
+   "about": "Mixed oysters served with lemon."
+  },
+  {
+   "id": "d52",
+   "name": "Nachos gemengd",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "plant",
+    "crispy",
+    "salty",
+    "cheese",
+    "classic"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy",
+    "meat"
+   ],
+   "about": "Tortilla chips with a mix of toppings, served with lemon."
+  },
+  {
+   "id": "d53",
+   "name": "Nachos",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "plant",
+    "crispy",
+    "salty",
+    "cheese",
+    "classic"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Crispy tortilla chips, served with lemon."
+  },
+  {
+   "id": "d54",
+   "name": "Coquilles geroosterd",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "shellfish",
+    "grilled",
+    "rich",
+    "salty",
+    "fresh"
+   ],
+   "contains": [
+    "shellfish",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Roasted scallops with capers, egg yolk and fries."
+  },
+  {
+   "id": "d55",
+   "name": "Zalm met beurre blanc",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "fish",
+    "creamy",
+    "rich",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "fish",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Salmon with beurre blanc, a butter sauce, basil and olive oil."
+  },
+  {
+   "id": "d56",
+   "name": "Paddenstoelen met beurre blanc",
+   "section": "starter",
+   "price": "€ 16,50",
+   "features": [
+    "plant",
+    "creamy",
+    "rich",
+    "herby",
+    "umami"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Mushrooms with beurre blanc, a butter sauce, basil and olive oil."
+  },
+  {
+   "id": "d57",
+   "name": "Carpaccio tataki",
+   "section": "starter",
+   "price": "€ 14,50",
+   "features": [
+    "beef",
+    "raw",
+    "fresh",
+    "salty",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "egg"
+   ],
+   "mayContain": [
+    "sesame",
+    "soy"
+   ],
+   "about": "Thinly sliced beef, lightly seared in tataki style, with capers, egg yolk and fries."
+  },
+  {
+   "id": "d58",
+   "name": "Coquilles tataki",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "shellfish",
+    "raw",
+    "fresh",
+    "light",
+    "herby"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [
+    "sesame",
+    "soy"
+   ],
+   "about": "Scallops in tataki style, lightly seared, with basil and olive oil."
+  },
+  {
+   "id": "d59",
+   "name": "Coquilles klassiek",
+   "section": "starter",
+   "price": "€ 16,50",
+   "features": [
+    "shellfish",
+    "fresh",
+    "sour",
+    "spicy",
+    "umami"
+   ],
+   "contains": [
+    "shellfish",
+    "sesame"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Scallops with sweet-sour pickles, wasabi and sesame."
+  },
+  {
+   "id": "d60",
+   "name": "Carpaccio pil pil",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "raw",
+    "spicy",
+    "fresh",
+    "sour"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "sesame"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Thin raw slices with a garlic and chilli oil, sweet-sour pickles, wasabi and sesame."
+  },
+  {
+   "id": "d61",
+   "name": "Coquilles met perzik",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "shellfish",
+    "sweet",
+    "sour",
+    "fresh",
+    "umami"
+   ],
+   "contains": [
+    "shellfish",
+    "sesame"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Scallops with peach, sweet-sour pickles, wasabi and sesame."
+  },
+  {
+   "id": "d62",
+   "name": "Carpaccio ceviche",
+   "section": "starter",
+   "price": "€ 17,00",
+   "features": [
+    "fish",
+    "raw",
+    "sour",
+    "fresh",
+    "spicy"
+   ],
+   "contains": [
+    "fish",
+    "sesame"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Raw fish in a sweet-sour dressing with wasabi and sesame."
+  },
+  {
+   "id": "d63",
+   "name": "Carpaccio met perzik",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "beef",
+    "raw",
+    "fresh",
+    "herby",
+    "sweet"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw beef with peach, garlic and parsley, served with bread."
+  },
+  {
+   "id": "d64",
+   "name": "Steak tartaar met perzik",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "beef",
+    "raw",
+    "sour",
+    "sweet",
+    "spicy"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "sesame"
+   ],
+   "mayContain": [
+    "egg",
+    "soy"
+   ],
+   "about": "Raw beef tartare with peach, a sweet-sour dressing, wasabi and sesame."
+  },
+  {
+   "id": "d65",
+   "name": "Gamba's met perzik",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "shellfish",
+    "fried",
+    "creamy",
+    "sweet",
+    "fresh"
+   ],
+   "contains": [
+    "shellfish",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Prawns served with peach, capers and egg yolk, with fries on the side."
+  },
+  {
+   "id": "d66",
+   "name": "Bieten tataki",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "plant",
+    "herby",
+    "sweet",
+    "fresh",
+    "umami"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Beetroot prepared tataki-style, seared, with garlic, parsley and bread."
+  },
+  {
+   "id": "d67",
+   "name": "Zalm tataki",
+   "section": "starter",
+   "price": "€ 19,00",
+   "features": [
+    "fish",
+    "raw",
+    "fresh",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Seared salmon tataki with basil and olive oil."
+  },
+  {
+   "id": "d68",
+   "name": "Burrata geroosterd",
+   "section": "starter",
+   "price": "€ 17,50",
+   "features": [
+    "cheese",
+    "creamy",
+    "herby",
+    "baked",
+    "fresh"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Roasted burrata, a soft, creamy Italian cheese, with basil and olive oil."
+  },
+  {
+   "id": "d69",
+   "name": "Gamba's klassiek",
+   "section": "starter",
+   "price": "€ 18,00",
+   "features": [
+    "shellfish",
+    "classic",
+    "herby",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [],
+   "about": "Prawns served classically with basil and olive oil."
+  },
+  {
+   "id": "d70",
+   "name": "Lamsrack met ratatouille",
+   "section": "main",
+   "price": "€ 32,00",
+   "features": [
+    "lamb",
+    "rich",
+    "plant",
+    "classic",
+    "herby"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Lamb rack served with ratatouille, mashed potato and jus."
+  },
+  {
+   "id": "d71",
+   "name": "Kabeljauw met beurre noisette",
+   "section": "main",
+   "price": "€ 27,00",
+   "features": [
+    "fish",
+    "rich",
+    "creamy",
+    "classic",
+    "fresh"
+   ],
+   "contains": [
+    "fish",
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Cod with nutty brown butter, served with gratin and vegetables."
+  },
+  {
+   "id": "d72",
+   "name": "Kabeljauw van de grill",
+   "section": "main",
+   "price": "€ 31,00",
+   "features": [
+    "fish",
+    "grilled",
+    "smoky",
+    "light",
+    "creamy"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Grilled cod served with mashed potato and jus."
+  },
+  {
+   "id": "d73",
+   "name": "Zeebaars van de grill",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "fish",
+    "grilled",
+    "light",
+    "fresh",
+    "smoky"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Grilled sea bass served with gratin and vegetables."
+  },
+  {
+   "id": "d74",
+   "name": "Zeebaars met mosselsaus",
+   "section": "main",
+   "price": "€ 27,50",
+   "features": [
+    "fish",
+    "shellfish",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "fish",
+    "shellfish",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Sea bass with a mussel sauce, served with fries and salad."
+  },
+  {
+   "id": "d75",
+   "name": "Biefstuk Thaise groene",
+   "section": "main",
+   "price": "€ 31,50",
+   "features": [
+    "beef",
+    "spicy",
+    "herby",
+    "rich",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "fish",
+    "shellfish"
+   ],
+   "about": "Beef steak in the Thai green curry style, served with mashed potato and jus."
+  },
+  {
+   "id": "d76",
+   "name": "Kalfsschenkel met ratatouille",
+   "section": "main",
+   "price": "€ 22,50",
+   "features": [
+    "beef",
+    "slow",
+    "rich",
+    "plant",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Veal shank braised slowly, served with ratatouille, fries and salad."
+  },
+  {
+   "id": "d77",
+   "name": "Risotto à la Wenen",
+   "section": "main",
+   "price": "€ 31,00",
+   "features": [
+    "creamy",
+    "rich",
+    "classic",
+    "fried",
+    "plant"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Risotto made in the Viennese style, served with fries and salad."
+  },
+  {
+   "id": "d78",
+   "name": "Spareribs met ratatouille",
+   "section": "main",
+   "price": "€ 31,00",
+   "features": [
+    "pork",
+    "smoky",
+    "sweet",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Pork spareribs served with ratatouille, fries and salad."
+  },
+  {
+   "id": "d79",
+   "name": "Kalfsschenkel met mosselsaus",
+   "section": "main",
+   "price": "€ 28,50",
+   "features": [
+    "beef",
+    "slow",
+    "rich",
+    "shellfish",
+    "creamy"
+   ],
+   "contains": [
+    "meat",
+    "shellfish"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Veal shank served with mussel sauce and jasmine rice."
+  },
+  {
+   "id": "d80",
+   "name": "Kabeljauw met ratatouille",
+   "section": "main",
+   "price": "€ 30,00",
+   "features": [
+    "fish",
+    "plant",
+    "light",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Cod served with ratatouille, gratin and vegetables."
+  },
+  {
+   "id": "d81",
+   "name": "Hoen met mosselsaus",
+   "section": "main",
+   "price": "€ 27,00",
+   "features": [
+    "poultry",
+    "creamy",
+    "rich",
+    "shellfish",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "shellfish"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Chicken served with mussel sauce, mashed potato and jus."
+  },
+  {
+   "id": "d82",
+   "name": "Risotto met ratatouille",
+   "section": "main",
+   "price": "€ 33,50",
+   "features": [
+    "plant",
+    "creamy",
+    "rich",
+    "fresh",
+    "classic"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Risotto served with ratatouille and jasmine rice."
+  },
+  {
+   "id": "d83",
+   "name": "Kabeljauw met paddenstoelen",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "fish",
+    "rich",
+    "classic",
+    "creamy"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "dairy",
+    "gluten"
+   ],
+   "about": "Cod with mushrooms, served with potato purée and a jus."
+  },
+  {
+   "id": "d84",
+   "name": "Vegan curry gestoofd",
+   "section": "main",
+   "price": "€ 26,00",
+   "features": [
+    "plant",
+    "spicy",
+    "slow",
+    "rich"
+   ],
+   "contains": [],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Vegan curry stewed slowly, served with potato purée and a jus."
+  },
+  {
+   "id": "d85",
+   "name": "Schnitzel gestoofd",
+   "section": "main",
+   "price": "€ 25,50",
+   "features": [
+    "slow",
+    "rich",
+    "classic",
+    "baked"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "dairy"
+   ],
+   "about": "Schnitzel stewed in sauce, served with gratin and vegetables."
+  },
+  {
+   "id": "d86",
+   "name": "Kalfsschenkel met paddenstoelen",
+   "section": "main",
+   "price": "€ 31,50",
+   "features": [
+    "beef",
+    "slow",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Slow-cooked veal shank with mushrooms, served with jasmine rice."
+  },
+  {
+   "id": "d87",
+   "name": "Kalfsschenkel met beurre noisette",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "beef",
+    "slow",
+    "rich",
+    "creamy"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Veal shank served with brown butter (beurre noisette) and jasmine rice."
+  },
+  {
+   "id": "d88",
+   "name": "Hoen met beurre noisette",
+   "section": "main",
+   "price": "€ 22,50",
+   "features": [
+    "poultry",
+    "rich",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Chicken served with brown butter (beurre noisette), potato purée and jus."
+  },
+  {
+   "id": "d89",
+   "name": "Kalfsschenkel met honing-knoflook",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "beef",
+    "sweet",
+    "rich",
+    "slow"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Veal shank glazed with honey and garlic, served with potato purée and jus."
+  },
+  {
+   "id": "d90",
+   "name": "Risotto met beurre noisette",
+   "section": "main",
+   "price": "€ 27,00",
+   "features": [
+    "plant",
+    "cheese",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Creamy risotto with brown butter (beurre noisette), served with potato purée and jus."
+  },
+  {
+   "id": "d91",
+   "name": "Vegan curry Thaise groene",
+   "section": "main",
+   "price": "€ 22,00",
+   "features": [
+    "plant",
+    "spicy",
+    "herby",
+    "creamy"
+   ],
+   "contains": [],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Vegan green Thai curry, served with potato purée and jus."
+  },
+  {
+   "id": "d92",
+   "name": "Tiramisu van het huis",
+   "section": "dessert",
+   "price": "€ 12,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "House tiramisu: coffee-soaked ladyfingers layered with mascarpone cream and cocoa."
+  },
+  {
+   "id": "d93",
+   "name": "Crème brûlée van het huis",
+   "section": "dessert",
+   "price": "€ 14,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "crispy",
+    "rich"
+   ],
+   "contains": [
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "House crème brûlée: baked custard with a caramelised sugar top, served with warm chocolate sauce."
+  },
+  {
+   "id": "d94",
+   "name": "Cheesecake met rood fruit",
+   "section": "dessert",
+   "price": "€ 13,00",
+   "features": [
+    "cheese",
+    "sweet",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Cheesecake served with red fruit."
+  },
+  {
+   "id": "d95",
+   "name": "Tiramisu drie soorten",
+   "section": "dessert",
+   "price": "€ 11,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "Tiramisu in three varieties, served with warm chocolate sauce."
+  },
+  {
+   "id": "d96",
+   "name": "Dame blanche klassiek",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "classic",
+    "rich"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Classic dame blanche: vanilla ice cream with warm chocolate sauce."
+  },
+  {
+   "id": "d97",
+   "name": "Dame blanche van het huis",
+   "section": "dessert",
+   "price": "€ 7,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "House dame blanche: vanilla ice cream with chocolate sauce, served with an espresso."
+  },
+  {
+   "id": "d98",
+   "name": "Chocolademousse van het huis",
+   "section": "dessert",
+   "price": "€ 13,50",
+   "features": [
+    "sweet",
+    "rich",
+    "creamy",
+    "light"
+   ],
+   "contains": [
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "House chocolate mousse, a light and airy chocolate dessert."
+  },
+  {
+   "id": "d99",
+   "name": "Kaasplank met vanille-ijs",
+   "section": "dessert",
+   "price": "€ 15,00",
+   "features": [
+    "cheese",
+    "salty",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten",
+    "nuts"
+   ],
+   "about": "Cheese board served with vanilla ice cream."
+  },
+  {
+   "id": "d100",
+   "name": "Tiramisu klassiek",
+   "section": "dessert",
+   "price": "€ 7,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "Classic tiramisu: coffee-soaked ladyfingers layered with mascarpone cream, served with an espresso."
+  },
+  {
+   "id": "d101",
+   "name": "Chocolademousse met vanille-ijs",
+   "section": "dessert",
+   "price": "€ 11,00",
+   "features": [
+    "sweet",
+    "rich",
+    "creamy",
+    "light"
+   ],
+   "contains": [
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Chocolate mousse served with vanilla ice cream."
+  },
+  {
+   "id": "d102",
+   "name": "Crème brûlée met rood fruit",
+   "section": "dessert",
+   "price": "€ 11,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "crispy",
+    "rich"
+   ],
+   "contains": [
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Crème brûlée with a caramelised sugar top, served with red fruit."
+  },
+  {
+   "id": "d103",
+   "name": "Dame blanche drie soorten",
+   "section": "dessert",
+   "price": "€ 8,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Dame blanche with three kinds of ice cream, served with warm chocolate sauce."
+  },
+  {
+   "id": "d104",
+   "name": "Duvel IPA",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "A hoppy, bitter Belgian IPA with a fruity, citrusy aroma, served in a 33cl bottle."
+  },
+  {
+   "id": "d105",
+   "name": "Leffe 0.0",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "The alcohol-free version of Leffe's abbey beer, with malty, lightly sweet flavours."
+  },
+  {
+   "id": "d106",
+   "name": "Brand tripel",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "A strong, pale Belgian ale with fruity and spicy notes."
+  },
+  {
+   "id": "d107",
+   "name": "Duvel pils",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager"
+  },
+  {
+   "id": "d108",
+   "name": "Duvel blond",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d109",
+   "name": "Duvel stout",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark"
+  },
+  {
+   "id": "d110",
+   "name": "Duvel dubbel",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "A dark-amber Belgian ale with malty, caramel and dried-fruit flavours."
+  },
+  {
+   "id": "d111",
+   "name": "Brand pils",
+   "section": "drink",
+   "price": "€ 8,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager"
+  },
+  {
+   "id": "d112",
+   "name": "La Chouffe stout",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark"
+  },
+  {
+   "id": "d113",
+   "name": "Jopen 0.0",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d114",
+   "name": "Oedipus blond",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d115",
+   "name": "La Chouffe dubbel",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "A dark-amber Belgian ale with malty, caramel and dried-fruit flavours."
+  },
+  {
+   "id": "d116",
+   "name": "Oedipus dubbel",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "A dark-amber Belgian ale with malty, caramel and dried-fruit flavours."
+  },
+  {
+   "id": "d117",
+   "name": "Brand IPA",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "A hoppy, bitter pale ale with strong fruity and resinous aromas."
+  },
+  {
+   "id": "d118",
+   "name": "Oedipus weizen",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-wheat",
+   "note": "A cloudy wheat beer, light and refreshing, often with citrus and banana notes."
+  },
+  {
+   "id": "d119",
+   "name": "La Chouffe blond",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d120",
+   "name": "Brouwerij 't IJ weizen",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-wheat",
+   "note": "A cloudy wheat beer, light and refreshing, often with citrus and banana notes."
+  },
+  {
+   "id": "d121",
+   "name": "Brand blond",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d122",
+   "name": "Leffe tripel",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "A strong, pale Belgian abbey ale with fruity and spicy notes."
+  },
+  {
+   "id": "d123",
+   "name": "Brouwerij 't IJ pils",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager"
+  },
+  {
+   "id": "d124",
+   "name": "Sauvignon Blanc Chili",
+   "section": "drink",
+   "price": "€ 37,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d125",
+   "name": "Pinot Noir Crianza",
+   "section": "drink",
+   "price": "€ 10,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light"
+  },
+  {
+   "id": "d126",
+   "name": "Primitivo Bourgogne",
+   "section": "drink",
+   "price": "€ 30,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "Southern Italian red grape, also known as Zinfandel; ripe, full-bodied and fruity."
+  },
+  {
+   "id": "d127",
+   "name": "Huiswijn Provence",
+   "section": "drink",
+   "price": "€ 24,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": []
+  },
+  {
+   "id": "d128",
+   "name": "Primitivo Crianza",
+   "section": "drink",
+   "price": "€ 42,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "Southern Italian red grape, also known as Zinfandel; ripe, full-bodied and fruity."
+  },
+  {
+   "id": "d129",
+   "name": "Rosé Puglia",
+   "section": "drink",
+   "price": "€ 25,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "rose",
+   "drinkStyle": "rose"
+  },
+  {
+   "id": "d130",
+   "name": "Cava Puglia",
+   "section": "drink",
+   "price": "€ 44,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling",
+   "note": "Spanish sparkling wine made like Champagne; usually dry, fresh and fruity."
+  },
+  {
+   "id": "d131",
+   "name": "Chardonnay Loire",
+   "section": "drink",
+   "price": "€ 37,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-rich"
+  },
+  {
+   "id": "d132",
+   "name": "Chardonnay Zuid-Afrika",
+   "section": "drink",
+   "price": "€ 42,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-rich"
+  },
+  {
+   "id": "d133",
+   "name": "Pinot Noir Bourgogne",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light"
+  },
+  {
+   "id": "d134",
+   "name": "Chardonnay Brut",
+   "section": "drink",
+   "price": "€ 29,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling"
+  },
+  {
+   "id": "d135",
+   "name": "Cava Zuid-Afrika",
+   "section": "drink",
+   "price": "€ 45,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling",
+   "note": "Spanish sparkling wine made like Champagne; usually dry, fresh and fruity."
+  },
+  {
+   "id": "d136",
+   "name": "Huiswijn Zuid-Afrika",
+   "section": "drink",
+   "price": "€ 36,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": []
+  },
+  {
+   "id": "d137",
+   "name": "Primitivo Loire",
+   "section": "drink",
+   "price": "€ 9,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "Southern Italian red grape, also known as Zinfandel; ripe, full-bodied and fruity."
+  },
+  {
+   "id": "d138",
+   "name": "Rosé Zuid-Afrika",
+   "section": "drink",
+   "price": "€ 38,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "rose",
+   "drinkStyle": "rose"
+  },
+  {
+   "id": "d139",
+   "name": "Cava Chili",
+   "section": "drink",
+   "price": "€ 9,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling",
+   "note": "Spanish sparkling wine made like Champagne; usually dry, fresh and fruity."
+  },
+  {
+   "id": "d140",
+   "name": "Cava Mosel",
+   "section": "drink",
+   "price": "€ 44,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling",
+   "note": "Spanish sparkling wine made like Champagne; usually dry, fresh and fruity."
+  },
+  {
+   "id": "d141",
+   "name": "Primitivo Mosel",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "Southern Italian red grape, also known as Zinfandel; ripe, full-bodied and fruity."
+  },
+  {
+   "id": "d142",
+   "name": "Cava Loire",
+   "section": "drink",
+   "price": "€ 22,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "sparkling",
+   "drinkStyle": "sparkling",
+   "note": "Spanish sparkling wine made like Champagne; usually dry, fresh and fruity."
+  },
+  {
+   "id": "d143",
+   "name": "Sauvignon Blanc Crianza",
+   "section": "drink",
+   "price": "€ 23,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d144",
+   "name": "Latte groot",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d145",
+   "name": "Tonic",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d146",
+   "name": "Fritz-kola havermelk",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d147",
+   "name": "Latte havermelk",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d148",
+   "name": "Cappuccino zero",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "zero"
+  },
+  {
+   "id": "d149",
+   "name": "Fritz-kola zero",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "zero"
+  },
+  {
+   "id": "d150",
+   "name": "Thee vers geperst",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d151",
+   "name": "Jus d'orange zero",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "zero"
+  },
+  {
+   "id": "d152",
+   "name": "Gemberbier",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d153",
+   "name": "Tonic havermelk",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d154",
+   "name": "Thee havermelk",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d155",
+   "name": "Jus d'orange",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d156",
+   "name": "Jus d'orange groot",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d157",
+   "name": "Cappuccino",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d158",
+   "name": "Gemberbier havermelk",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d159",
+   "name": "Gemberbier groot",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  }
+ ]
+}

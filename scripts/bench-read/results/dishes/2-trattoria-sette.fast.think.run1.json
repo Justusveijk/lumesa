@@ -1,0 +1,2985 @@
+{
+ "place": "Trattoria Sette",
+ "sharing": false,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Bruschetta tonnato",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "fish",
+    "bread",
+    "fresh",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "fish",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Toasted bread topped with a tuna and mayonnaise sauce, served with lemon and aioli."
+  },
+  {
+   "id": "d1",
+   "name": "Burrata di manzo",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "cheese",
+    "creamy",
+    "fresh",
+    "beef",
+    "herby"
+   ],
+   "contains": [
+    "dairy",
+    "beef",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata with tomato sauce and basil. 'Di manzo' means beef, so the dish's beef element is unclear."
+  },
+  {
+   "id": "d2",
+   "name": "Frittura con pesto",
+   "section": "starter",
+   "price": "€ 14,50",
+   "features": [
+    "fried",
+    "crispy",
+    "herby",
+    "creamy",
+    "salty"
+   ],
+   "contains": [
+    "egg"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "nuts",
+    "fish",
+    "shellfish"
+   ],
+   "about": "Fried bites served with basil pesto, lemon and aioli."
+  },
+  {
+   "id": "d3",
+   "name": "Vitello di melanzane",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "plant",
+    "cheese",
+    "salty",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Eggplant prepared in the style of a veal cutlet, with capers, rocket and Parmesan. Vegetarian."
+  },
+  {
+   "id": "d4",
+   "name": "Prosciutto al ragù",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "pork",
+    "beef",
+    "slow",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "beef",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Prosciutto cooked in a meat ragù, served with lemon and aioli."
+  },
+  {
+   "id": "d5",
+   "name": "Vitello della nonna",
+   "section": "starter",
+   "price": "€ 10,50",
+   "features": [
+    "beef",
+    "classic",
+    "salty",
+    "fresh",
+    "cheese"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Veal cutlet with capers, rocket and Parmesan, in a traditional family style."
+  },
+  {
+   "id": "d6",
+   "name": "Prosciutto di melanzane",
+   "section": "starter",
+   "price": "€ 12,50",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "salty",
+    "grilled"
+   ],
+   "contains": [
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Thin eggplant slices prepared in the style of prosciutto, served with lemon and aioli. Vegetarian."
+  },
+  {
+   "id": "d7",
+   "name": "Carpaccio di manzo",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "raw",
+    "fresh",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw beef, served with lemon and aioli."
+  },
+  {
+   "id": "d8",
+   "name": "Prosciutto della nonna",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "pork",
+    "salty",
+    "fresh",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [],
+   "about": "Cured ham with tomato sauce and fresh basil, in a traditional family style."
+  },
+  {
+   "id": "d9",
+   "name": "Arancini al ragù",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "fried",
+    "crispy",
+    "rich",
+    "cheese",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Fried rice balls filled with meat ragù and cheese, coated in breadcrumbs."
+  },
+  {
+   "id": "d10",
+   "name": "Polpette e melone",
+   "section": "starter",
+   "price": "€ 15,00",
+   "features": [
+    "beef",
+    "sweet",
+    "salty",
+    "fresh",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg",
+    "gluten"
+   ],
+   "about": "Meatballs served with melon, capers, rocket and Parmesan. Sweet and savoury together."
+  },
+  {
+   "id": "d11",
+   "name": "Frittura e melone",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "fried",
+    "crispy",
+    "sweet",
+    "fresh",
+    "herby"
+   ],
+   "contains": [],
+   "mayContain": [
+    "gluten",
+    "fish",
+    "shellfish"
+   ],
+   "about": "Fried bites served with melon, tomato sauce and basil."
+  },
+  {
+   "id": "d12",
+   "name": "Polpette con pesto",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "herby",
+    "rich",
+    "salty",
+    "cheese",
+    "fresh"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts",
+    "egg",
+    "gluten"
+   ],
+   "about": "Meatballs with pesto, capers, rocket and Parmesan."
+  },
+  {
+   "id": "d13",
+   "name": "Arancini di calamari",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "shellfish",
+    "fried",
+    "crispy",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "about": "Fried rice balls with a squid filling, a seafood version of classic arancini."
+  },
+  {
+   "id": "d14",
+   "name": "Burrata di calamari",
+   "section": "starter",
+   "price": "€ 17,00",
+   "features": [
+    "shellfish",
+    "cheese",
+    "creamy",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "shellfish",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Burrata-style dish made with squid, served with lemon and aioli."
+  },
+  {
+   "id": "d15",
+   "name": "Burrata tonnato",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "cheese",
+    "fish",
+    "creamy",
+    "fresh",
+    "herby"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "fish"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata served with a tuna sauce (tonnato), tomato sauce and basil."
+  },
+  {
+   "id": "d16",
+   "name": "Parmigiana della nonna",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "baked",
+    "cheese",
+    "plant",
+    "classic",
+    "rich"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Grandmother's baked aubergine parmigiana, layered with tomato and Parmigiano cheese."
+  },
+  {
+   "id": "d17",
+   "name": "Carpaccio di calamari",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "shellfish",
+    "raw",
+    "fresh",
+    "light",
+    "herby"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw squid, usually dressed simply with olive oil, lemon and herbs."
+  },
+  {
+   "id": "d18",
+   "name": "Arancini della nonna",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "fried",
+    "cheese",
+    "crispy",
+    "classic",
+    "rich"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "meat"
+   ],
+   "about": "Crispy fried rice balls in the grandmother's style, usually with a soft melted cheese centre."
+  },
+  {
+   "id": "d19",
+   "name": "Carpaccio con pesto",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "raw",
+    "herby",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "dairy",
+    "nuts"
+   ],
+   "about": "Thinly sliced raw beef with basil pesto, a classic carpaccio."
+  },
+  {
+   "id": "d20",
+   "name": "Carpaccio tonnato",
+   "section": "starter",
+   "price": "€ 8,50",
+   "features": [
+    "fish",
+    "raw",
+    "creamy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "meat",
+    "fish",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Thin slices of raw meat with a creamy tuna sauce, capers and rocket, topped with Parmigiano."
+  },
+  {
+   "id": "d21",
+   "name": "Parmigiana e melone",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "baked",
+    "cheese",
+    "plant",
+    "sweet",
+    "fresh"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Parmigiana-style dish with melon, served with tomato sauce and basil."
+  },
+  {
+   "id": "d22",
+   "name": "Rigatoni con 'nduja",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "pasta",
+    "pork",
+    "spicy",
+    "cheese",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "'Nduja is a soft, spicy pork sausage from Calabria, melted into the tomato sauce with pecorino romano."
+  },
+  {
+   "id": "d23",
+   "name": "Pappardelle all'amatriciana",
+   "section": "main",
+   "price": "€ 16,00",
+   "features": [
+    "pasta",
+    "pork",
+    "classic",
+    "cheese",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fresh pappardelle in a tomato sauce with guanciale (cured pork cheek) and pecorino cheese."
+  },
+  {
+   "id": "d24",
+   "name": "Tagliatelle al nero di seppia",
+   "section": "main",
+   "price": "€ 25,50",
+   "features": [
+    "pasta",
+    "shellfish",
+    "rich",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "shellfish",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Tagliatelle made with squid ink, giving a black colour and a rich, briny taste."
+  },
+  {
+   "id": "d25",
+   "name": "Risotto all'amatriciana",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "pork",
+    "cheese",
+    "rich",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Risotto cooked in the amatriciana style, with tomato, guanciale (cured pork) and pecorino."
+  },
+  {
+   "id": "d26",
+   "name": "Tagliatelle cacio e pepe",
+   "section": "main",
+   "price": "€ 24,00",
+   "features": [
+    "pasta",
+    "cheese",
+    "salty",
+    "spicy",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Tagliatelle tossed with pecorino cheese and black pepper, a classic Roman dish."
+  },
+  {
+   "id": "d27",
+   "name": "Gnocchi al ragù di cinghiale",
+   "section": "main",
+   "price": "€ 22,00",
+   "features": [
+    "pasta",
+    "rich",
+    "spicy",
+    "slow",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy",
+    "egg"
+   ],
+   "about": "Gnocchi with a slow-cooked wild boar ragù, with a spicy kick."
+  },
+  {
+   "id": "d28",
+   "name": "Ravioli all'amatriciana",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "pasta",
+    "pork",
+    "spicy",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Filled pasta served in amatriciana sauce: tomato, guanciale (cured pork) and pecorino."
+  },
+  {
+   "id": "d29",
+   "name": "Gnocchi al nero di seppia",
+   "section": "main",
+   "price": "€ 20,00",
+   "features": [
+    "pasta",
+    "shellfish",
+    "rich",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "shellfish",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Homemade gnocchi coloured with squid ink, giving a dark colour and a briny, savoury flavour."
+  },
+  {
+   "id": "d30",
+   "name": "Gnocchi cacio e pepe",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "pasta",
+    "cheese",
+    "creamy",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Potato gnocchi tossed with pecorino romano and black pepper, a classic Roman-style dish."
+  },
+  {
+   "id": "d31",
+   "name": "Orecchiette alle vongole",
+   "section": "main",
+   "price": "€ 18,00",
+   "features": [
+    "pasta",
+    "shellfish",
+    "herby",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "shellfish",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Orecchiette pasta with clams, served with pecorino romano."
+  },
+  {
+   "id": "d32",
+   "name": "Linguine alla norma",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "pasta",
+    "plant",
+    "cheese",
+    "herby",
+    "fresh"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Fresh homemade linguine with fried aubergine, tomato and basil, usually topped with salted ricotta."
+  },
+  {
+   "id": "d33",
+   "name": "Orecchiette cacio e pepe",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "pasta",
+    "cheese",
+    "creamy",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Homemade orecchiette with pecorino romano and black pepper, a classic Roman-style dish."
+  },
+  {
+   "id": "d34",
+   "name": "Ravioli alla norma",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "pasta",
+    "plant",
+    "spicy",
+    "cheese",
+    "herby"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Ravioli filled with aubergine in a spicy tomato sauce, in the style of the Sicilian pasta alla norma."
+  },
+  {
+   "id": "d35",
+   "name": "Spaghetti cacio e pepe",
+   "section": "main",
+   "price": "€ 24,50",
+   "features": [
+    "pasta",
+    "cheese",
+    "creamy",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Spaghetti with pecorino romano and black pepper, a classic Roman dish."
+  },
+  {
+   "id": "d36",
+   "name": "Ravioli al tartufo",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "pasta",
+    "rich",
+    "umami",
+    "creamy",
+    "adventurous"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Homemade ravioli with truffle, a rich and earthy dish."
+  },
+  {
+   "id": "d37",
+   "name": "Spaghetti al tartufo",
+   "section": "main",
+   "price": "€ 19,50",
+   "features": [
+    "pasta",
+    "rich",
+    "umami",
+    "cheese",
+    "adventurous"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Spaghetti with truffle and pecorino romano, a rich and earthy dish."
+  },
+  {
+   "id": "d38",
+   "name": "Ravioli cacio e pepe",
+   "section": "main",
+   "price": "€ 18,50",
+   "features": [
+    "pasta",
+    "cheese",
+    "creamy",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Ravioli with pecorino romano and black pepper, a classic Roman-style dish."
+  },
+  {
+   "id": "d39",
+   "name": "Orecchiette all'amatriciana",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "pasta",
+    "pork",
+    "cheese",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Homemade orecchiette in a tomato sauce with guanciale (cured pork cheek) and pecorino from Amatrice."
+  },
+  {
+   "id": "d40",
+   "name": "Pappardelle alle vongole",
+   "section": "main",
+   "price": "€ 17,50",
+   "features": [
+    "pasta",
+    "shellfish",
+    "fresh",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "shellfish",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Homemade pappardelle with clams, a light seafood pasta."
+  },
+  {
+   "id": "d41",
+   "name": "Risotto cacio e pepe",
+   "section": "main",
+   "price": "€ 26,00",
+   "features": [
+    "cheese",
+    "creamy",
+    "rich",
+    "spicy",
+    "salty"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Creamy rice cooked with pecorino romano and plenty of black pepper, a Roman classic made as a risotto."
+  },
+  {
+   "id": "d42",
+   "name": "Gnocchi all'amatriciana",
+   "section": "main",
+   "price": "€ 23,50",
+   "features": [
+    "pasta",
+    "pork",
+    "cheese",
+    "classic",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Potato gnocchi in a tomato sauce with guanciale (cured pork cheek) and pecorino romano."
+  },
+  {
+   "id": "d43",
+   "name": "Risotto con 'nduja",
+   "section": "main",
+   "price": "€ 23,50",
+   "features": [
+    "pork",
+    "spicy",
+    "creamy",
+    "rich",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Creamy risotto with 'nduja, a soft, spicy pork sausage from Calabria that melts into the rice."
+  },
+  {
+   "id": "d44",
+   "name": "Tagliatelle con 'nduja",
+   "section": "main",
+   "price": "€ 17,00",
+   "features": [
+    "pasta",
+    "pork",
+    "spicy",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Tagliatelle with 'nduja, a soft, spicy pork sausage from Calabria that melts into the sauce."
+  },
+  {
+   "id": "d45",
+   "name": "Spaghetti con cime di rapa",
+   "section": "main",
+   "price": "€ 20,50",
+   "features": [
+    "pasta",
+    "plant",
+    "herby",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "fish"
+   ],
+   "about": "Homemade spaghetti with turnip tops, garlic and chilli, a traditional southern Italian dish."
+  },
+  {
+   "id": "d46",
+   "name": "Spaghetti carbonara",
+   "section": "main",
+   "price": "€ 20,00",
+   "features": [
+    "pasta",
+    "egg",
+    "cheese",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "about": "Fresh homemade spaghetti with egg, cheese and cured pork, a classic Roman-style dish."
+  },
+  {
+   "id": "d47",
+   "name": "Risotto al tartufo",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "cheese",
+    "creamy",
+    "rich",
+    "classic",
+    "plant"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Creamy rice cooked slowly with truffle and finished with butter and cheese."
+  },
+  {
+   "id": "d48",
+   "name": "Tagliatelle al tartufo",
+   "section": "main",
+   "price": "€ 16,50",
+   "features": [
+    "pasta",
+    "egg",
+    "cheese",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Handmade egg tagliatelle served with truffle, a rich and earthy pasta dish."
+  },
+  {
+   "id": "d49",
+   "name": "Orecchiette ai funghi porcini",
+   "section": "main",
+   "price": "€ 18,50",
+   "features": [
+    "pasta",
+    "plant",
+    "rich",
+    "umami",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Ear-shaped pasta from Puglia with porcini mushrooms, a rich and earthy dish."
+  },
+  {
+   "id": "d50",
+   "name": "Linguine ai funghi porcini",
+   "section": "main",
+   "price": "€ 15,50",
+   "features": [
+    "pasta",
+    "plant",
+    "egg",
+    "umami",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Handmade linguine with porcini mushrooms, a rich, earthy pasta dish."
+  },
+  {
+   "id": "d51",
+   "name": "Spaghetti all'amatriciana",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "pasta",
+    "spicy",
+    "salty",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy",
+    "meat",
+    "pork"
+   ],
+   "about": "Spaghetti in a spicy tomato sauce with cured pork and sharp cheese, a Roman classic."
+  },
+  {
+   "id": "d52",
+   "name": "Costoletta alla griglia",
+   "section": "main",
+   "price": "€ 29,50",
+   "features": [
+    "grilled",
+    "herby",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Grilled chop served with rosemary potatoes."
+  },
+  {
+   "id": "d53",
+   "name": "Tagliata alla griglia",
+   "section": "main",
+   "price": "€ 33,00",
+   "features": [
+    "beef",
+    "grilled",
+    "smoky",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "beef",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Sliced grilled beef steak, served with soft polenta."
+  },
+  {
+   "id": "d54",
+   "name": "Pollo alla griglia",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "poultry",
+    "grilled",
+    "herby",
+    "light",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Grilled chicken served with rosemary potatoes."
+  },
+  {
+   "id": "d55",
+   "name": "Scaloppine di manzo",
+   "section": "main",
+   "price": "€ 29,50",
+   "features": [
+    "beef",
+    "classic",
+    "rich",
+    "salty",
+    "fried"
+   ],
+   "contains": [
+    "beef",
+    "meat"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Thin slices of beef, quickly cooked and served with polenta."
+  },
+  {
+   "id": "d56",
+   "name": "Costoletta al limone",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "sour",
+    "fresh",
+    "light",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Chop cooked with lemon, served with a green salad."
+  },
+  {
+   "id": "d57",
+   "name": "Pesce spada di manzo",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "beef",
+    "rich",
+    "grilled",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "beef",
+    "meat"
+   ],
+   "mayContain": [
+    "fish"
+   ],
+   "about": "The name mixes swordfish and beef, so ask staff what it is. Served with a green salad."
+  },
+  {
+   "id": "d58",
+   "name": "Pesce spada alla romana",
+   "section": "main",
+   "price": "€ 22,00",
+   "features": [
+    "fish",
+    "sour",
+    "herby",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [],
+   "about": "Swordfish cooked in the Roman style with a tangy sauce, served with a green salad."
+  },
+  {
+   "id": "d59",
+   "name": "Saltimbocca alla cacciatora",
+   "section": "main",
+   "price": "€ 32,50",
+   "features": [
+    "salty",
+    "herby",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "Traditionally veal with prosciutto and sage, here in hunter's style with seasonal vegetables."
+  },
+  {
+   "id": "d60",
+   "name": "Ossobuco al limone",
+   "section": "main",
+   "price": "€ 25,00",
+   "features": [
+    "slow",
+    "rich",
+    "sour",
+    "classic"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Veal shank braised slowly with lemon, served with polenta."
+  },
+  {
+   "id": "d61",
+   "name": "Costoletta alla romana",
+   "section": "main",
+   "price": "€ 32,50",
+   "features": [
+    "beef",
+    "classic",
+    "rich",
+    "fried",
+    "herby"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy",
+    "alcohol"
+   ],
+   "about": "Veal chop Roman style, served with polenta. Roman style usually means prosciutto, sage and white wine."
+  },
+  {
+   "id": "d62",
+   "name": "Costoletta alla cacciatora",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "beef",
+    "slow",
+    "herby",
+    "classic",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [],
+   "about": "Chop cooked in a hunter's-style sauce of tomato and herbs, served with polenta."
+  },
+  {
+   "id": "d63",
+   "name": "Ossobuco alla romana",
+   "section": "main",
+   "price": "€ 22,50",
+   "features": [
+    "beef",
+    "slow",
+    "rich",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "gluten",
+    "alcohol"
+   ],
+   "about": "Veal shank braised slowly until tender, served with seasonal vegetables."
+  },
+  {
+   "id": "d64",
+   "name": "Scaloppine al marsala",
+   "section": "main",
+   "price": "€ 33,50",
+   "features": [
+    "beef",
+    "rich",
+    "sweet",
+    "fried",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "alcohol"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Thin veal escalopes in a sweet Marsala wine sauce, served with a salad."
+  },
+  {
+   "id": "d65",
+   "name": "Scaloppine al forno",
+   "section": "main",
+   "price": "€ 23,50",
+   "features": [
+    "beef",
+    "baked",
+    "cheese",
+    "herby",
+    "light"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "dairy",
+    "gluten"
+   ],
+   "about": "Thin veal escalopes baked in the oven, served with a salad."
+  },
+  {
+   "id": "d66",
+   "name": "Branzino di manzo",
+   "section": "main",
+   "price": "€ 26,00",
+   "features": [
+    "beef",
+    "grilled",
+    "herby",
+    "classic",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [],
+   "about": "The name mixes 'branzino' (sea bass) with 'manzo' (beef), so ask staff what it is. Served with polenta."
+  },
+  {
+   "id": "d67",
+   "name": "Scaloppine al limone",
+   "section": "main",
+   "price": "€ 29,00",
+   "features": [
+    "beef",
+    "sour",
+    "light",
+    "fried",
+    "herby"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Thin veal escalopes in a lemon sauce, served with rosemary potatoes."
+  },
+  {
+   "id": "d68",
+   "name": "Pesce spada alla milanese",
+   "section": "main",
+   "price": "€ 28,50",
+   "features": [
+    "fish",
+    "fried",
+    "crispy",
+    "classic",
+    "light"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Swordfish coated in breadcrumbs and fried Milanese style, served with rosemary potatoes."
+  },
+  {
+   "id": "d69",
+   "name": "Costoletta al forno",
+   "section": "main",
+   "price": "€ 22,50",
+   "features": [
+    "beef",
+    "baked",
+    "light",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Chop baked in the oven, served with a salad."
+  },
+  {
+   "id": "d70",
+   "name": "Diavola speciale",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "cheese",
+    "baked",
+    "spicy",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Pizza with tomato, fior di latte mozzarella and basil. 'Diavola' usually means a spicy topping."
+  },
+  {
+   "id": "d71",
+   "name": "Diavola con burrata",
+   "section": "main",
+   "price": "€ 18,00",
+   "features": [
+    "pork",
+    "cheese",
+    "baked",
+    "rich",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "meat",
+    "pork"
+   ],
+   "mayContain": [],
+   "about": "Pizza topped with mushrooms, prosciutto and artichokes. Burrata is a soft, creamy cheese."
+  },
+  {
+   "id": "d72",
+   "name": "Quattro formaggi con bufala",
+   "section": "main",
+   "price": "€ 17,50",
+   "features": [
+    "cheese",
+    "baked",
+    "rich",
+    "creamy",
+    "spicy"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "meat"
+   ],
+   "mayContain": [
+    "pork"
+   ],
+   "about": "Four-cheese pizza with buffalo mozzarella, topped with spicy salami as listed."
+  },
+  {
+   "id": "d73",
+   "name": "Calzone piccante",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "baked",
+    "spicy",
+    "salty",
+    "cheese"
+   ],
+   "contains": [
+    "gluten",
+    "meat"
+   ],
+   "mayContain": [
+    "dairy",
+    "pork"
+   ],
+   "about": "Pizza dough folded in half around spicy salami, then baked."
+  },
+  {
+   "id": "d74",
+   "name": "Napoletana speciale",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "cheese",
+    "bread",
+    "baked",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Pizza topped with gorgonzola, taleggio and parmesan, three strong cheeses."
+  },
+  {
+   "id": "d75",
+   "name": "Ortolana speciale",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "cheese",
+    "bread",
+    "baked",
+    "creamy",
+    "rich"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Pizza with gorgonzola, taleggio and parmesan as printed. The name suggests vegetables, so check with staff."
+  },
+  {
+   "id": "d76",
+   "name": "Calzone con bufala",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "spicy",
+    "pork"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Folded pizza calzone with buffalo mozzarella and spicy salami, baked until golden."
+  },
+  {
+   "id": "d77",
+   "name": "Capricciosa con bufala",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "rich",
+    "herby"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "about": "Pizza topped with gorgonzola, taleggio and parmesan, as the menu lists it."
+  },
+  {
+   "id": "d78",
+   "name": "Ortolana",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "plant",
+    "salty"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "meat",
+    "pork"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza with mushrooms, prosciutto and artichokes."
+  },
+  {
+   "id": "d79",
+   "name": "Capricciosa piccante",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "spicy",
+    "pork"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza topped with spicy salami and cheese, baked."
+  },
+  {
+   "id": "d80",
+   "name": "Calzone",
+   "section": "main",
+   "price": "€ 11,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Folded pizza with tomato, fior di latte mozzarella and basil, baked."
+  },
+  {
+   "id": "d81",
+   "name": "Calzone speciale",
+   "section": "main",
+   "price": "€ 15,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Folded pizza with tomato, fior di latte mozzarella and basil, baked."
+  },
+  {
+   "id": "d82",
+   "name": "Capricciosa",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat",
+    "pork"
+   ],
+   "about": "Pizza with tomato, fior di latte mozzarella and basil."
+  },
+  {
+   "id": "d83",
+   "name": "Salsiccia piccante",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "spicy",
+    "pork"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza topped with spicy salami and cheese, baked."
+  },
+  {
+   "id": "d84",
+   "name": "Ortolana piccante",
+   "section": "main",
+   "price": "€ 18,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "spicy",
+    "pork"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza topped with spicy salami and cheese, baked."
+  },
+  {
+   "id": "d85",
+   "name": "Salsiccia speciale",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "herby",
+    "pork"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza with tomato, fior di latte mozzarella and basil, with sausage."
+  },
+  {
+   "id": "d86",
+   "name": "Salsiccia e friarielli",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "pork",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza with sausage and friarielli (Neapolitan broccoli rabe), with cheese, baked."
+  },
+  {
+   "id": "d87",
+   "name": "Margherita speciale",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Classic-style pizza with gorgonzola, taleggio and parmesan, as the menu lists it."
+  },
+  {
+   "id": "d88",
+   "name": "Margherita con bufala",
+   "section": "main",
+   "price": "€ 11,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Margherita-style pizza with gorgonzola, taleggio and parmesan, as the menu lists it."
+  },
+  {
+   "id": "d89",
+   "name": "Ortolana con burrata",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "bread",
+    "cheese",
+    "baked",
+    "plant",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Pizza with vegetables and burrata, a soft fresh cheese, with gorgonzola and taleggio."
+  },
+  {
+   "id": "d90",
+   "name": "Cannoli al forno",
+   "section": "dessert",
+   "price": "€ 5,00",
+   "features": [
+    "baked",
+    "sweet",
+    "crispy",
+    "fried",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg",
+    "nuts"
+   ],
+   "about": "Baked Sicilian-style cannoli: crisp pastry tubes with a sweet creamy ricotta filling."
+  },
+  {
+   "id": "d91",
+   "name": "Torta caprese",
+   "section": "dessert",
+   "price": "€ 8,00",
+   "features": [
+    "sweet",
+    "rich",
+    "baked",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "A dense, moist chocolate and almond cake from Capri, usually with little or no flour."
+  },
+  {
+   "id": "d92",
+   "name": "Patate tre gusti",
+   "section": "side",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "fried",
+    "salty",
+    "crispy"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Potatoes served in three flavours. The flavours are not described on this page."
+  },
+  {
+   "id": "d93",
+   "name": "Patate della casa",
+   "section": "side",
+   "price": "€ 10,50",
+   "features": [
+    "plant",
+    "fried",
+    "salty",
+    "crispy",
+    "herby"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "The house potatoes, a savoury side dish. The exact preparation is not described on this page."
+  },
+  {
+   "id": "d94",
+   "name": "Cannoli tre gusti",
+   "section": "dessert",
+   "price": "€ 10,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "fried",
+    "classic",
+    "cheese"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "nuts",
+    "alcohol"
+   ],
+   "about": "Sicilian crisp fried pastry tubes filled with sweet ricotta cream, served in three flavours."
+  },
+  {
+   "id": "d95",
+   "name": "Insalata siciliani",
+   "section": "side",
+   "price": "€ 8,00",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "herby",
+    "sour"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "A Sicilian-style salad. The ingredients are not listed on this page."
+  },
+  {
+   "id": "d96",
+   "name": "Gelato mista",
+   "section": "dessert",
+   "price": "€ 10,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "fresh",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "egg",
+    "nuts"
+   ],
+   "about": "Mixed ice cream served in a selection of flavours."
+  },
+  {
+   "id": "d97",
+   "name": "Panna cotta tre gusti",
+   "section": "dessert",
+   "price": "€ 6,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "light",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "A cooked cream dessert, a set cream pudding served in three flavours."
+  },
+  {
+   "id": "d98",
+   "name": "Insalata tre gusti",
+   "section": "side",
+   "price": "€ 8,00",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "herby",
+    "sour"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "A salad served in three flavours. The ingredients are not described on this page."
+  },
+  {
+   "id": "d99",
+   "name": "Patate al forno",
+   "section": "side",
+   "price": "€ 9,50",
+   "features": [
+    "plant",
+    "baked",
+    "slow",
+    "salty",
+    "herby"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Oven-baked potatoes, a simple savoury side dish."
+  },
+  {
+   "id": "d100",
+   "name": "Affogato caprese",
+   "section": "dessert",
+   "price": "€ 6,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts",
+    "egg",
+    "alcohol"
+   ],
+   "about": "Ice cream drowned in hot espresso, in a Caprese style with almond or chocolate touches."
+  },
+  {
+   "id": "d101",
+   "name": "Insalata mista",
+   "section": "side",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "herby",
+    "sour"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "A mixed green salad. The ingredients are not described on this page."
+  },
+  {
+   "id": "d102",
+   "name": "Gelato al forno",
+   "section": "dessert",
+   "price": "€ 10,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "baked",
+    "rich"
+   ],
+   "contains": [
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Baked ice cream, served warm on the outside and cold inside."
+  },
+  {
+   "id": "d103",
+   "name": "Tiramisù della casa",
+   "section": "dessert",
+   "price": "€ 7,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "The house tiramisu: coffee-soaked ladyfingers layered with mascarpone cream and cocoa."
+  },
+  {
+   "id": "d104",
+   "name": "Gelato caprese",
+   "section": "dessert",
+   "price": "€ 7,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "fresh",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts",
+    "egg"
+   ],
+   "about": "Ice cream in the Caprese style, with almond or chocolate flavours."
+  },
+  {
+   "id": "d105",
+   "name": "Tiramisù mista",
+   "section": "dessert",
+   "price": "€ 7,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "alcohol"
+   ],
+   "about": "Tiramisu in a mixed style, with coffee-soaked ladyfingers and mascarpone cream."
+  },
+  {
+   "id": "d106",
+   "name": "Panna cotta caprese",
+   "section": "dessert",
+   "price": "€ 9,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "light",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Panna cotta in the Caprese style, a set cream dessert with almond or chocolate touches."
+  },
+  {
+   "id": "d107",
+   "name": "Panna cotta mista",
+   "section": "dessert",
+   "price": "€ 9,00",
+   "features": [
+    "creamy",
+    "sweet",
+    "classic",
+    "light"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "A classic Italian dessert of sweetened cream set with gelatine, served in a mix of flavours."
+  },
+  {
+   "id": "d108",
+   "name": "Soave di Avellino",
+   "section": "drink",
+   "price": "€ 13,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d109",
+   "name": "Soave del Sannio",
+   "section": "drink",
+   "price": "€ 8,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d110",
+   "name": "Vermentino dei Castelli di Jesi",
+   "section": "drink",
+   "price": "€ 30,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp",
+   "note": "A zesty Italian white grape, usually dry, with citrus and herbal notes."
+  },
+  {
+   "id": "d111",
+   "name": "Fiano di Gavi",
+   "section": "drink",
+   "price": "€ 25,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-rich",
+   "note": "A dry Italian white from the Fiano grape, with nutty, honeyed and citrus notes."
+  },
+  {
+   "id": "d112",
+   "name": "Falanghina di Avellino",
+   "section": "drink",
+   "price": "€ 48,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-rich",
+   "note": "An ancient southern Italian white grape, medium-bodied with fresh fruit and floral notes."
+  },
+  {
+   "id": "d113",
+   "name": "Gavi Riserva",
+   "section": "drink",
+   "price": "€ 17,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d114",
+   "name": "Vermentino di Sardegna",
+   "section": "drink",
+   "price": "€ 35,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp",
+   "note": "A dry Sardinian white from the Vermentino grape, with citrus and saline notes."
+  },
+  {
+   "id": "d115",
+   "name": "Falanghina Riserva",
+   "section": "drink",
+   "price": "€ 59,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-rich",
+   "note": "An aged, fuller version of the southern Italian Falanghina grape, with ripe fruit and body."
+  },
+  {
+   "id": "d116",
+   "name": "Soave Riserva",
+   "section": "drink",
+   "price": "€ 12,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d117",
+   "name": "Pinot Grigio Classico",
+   "section": "drink",
+   "price": "€ 33,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d118",
+   "name": "Gavi delle Venezie",
+   "section": "drink",
+   "price": "€ 38,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d119",
+   "name": "Soave delle Venezie",
+   "section": "drink",
+   "price": "€ 55,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d120",
+   "name": "Pinot Grigio di Sardegna",
+   "section": "drink",
+   "price": "€ 47,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d121",
+   "name": "Soave di Sardegna",
+   "section": "drink",
+   "price": "€ 45,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp"
+  },
+  {
+   "id": "d122",
+   "name": "Pinot Grigio del Sannio",
+   "section": "drink",
+   "price": "€ 37,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp",
+   "note": "A light, crisp white from the Pinot Grigio grape, with citrus and pear flavours."
+  },
+  {
+   "id": "d123",
+   "name": "Greco di Tufo Classico",
+   "section": "drink",
+   "price": "€ 10,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "white",
+   "drinkStyle": "white-crisp",
+   "note": "A dry white from the Greco grape in southern Italy, with citrus and mineral notes."
+  },
+  {
+   "id": "d124",
+   "name": "Valpolicella di Manduria",
+   "section": "drink",
+   "price": "€ 47,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A Valpolicella-style red, usually fresh and fruity with soft tannins."
+  },
+  {
+   "id": "d125",
+   "name": "Primitivo del Vulture",
+   "section": "drink",
+   "price": "€ 38,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A ripe, full-bodied red from the Primitivo grape, with dark fruit and spice."
+  },
+  {
+   "id": "d126",
+   "name": "Amarone del Vulture",
+   "section": "drink",
+   "price": "€ 81,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A rich, powerful red made from dried grapes, with dried fruit and a warm finish."
+  },
+  {
+   "id": "d127",
+   "name": "Primitivo della Valpolicella",
+   "section": "drink",
+   "price": "€ 46,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A ripe, full-bodied red from the Primitivo grape, with dark fruit and spice."
+  },
+  {
+   "id": "d128",
+   "name": "Valpolicella Classico",
+   "section": "drink",
+   "price": "€ 29,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A light, fresh red from Veneto, often with cherry flavours and soft tannins."
+  },
+  {
+   "id": "d129",
+   "name": "Barbera d'Abruzzo",
+   "section": "drink",
+   "price": "€ 92,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A juicy red from the Barbera grape, with bright acidity and cherry flavours."
+  },
+  {
+   "id": "d130",
+   "name": "Valpolicella d'Asti",
+   "section": "drink",
+   "price": "€ 39,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "note": "A Valpolicella-style red, usually fresh and fruity with soft tannins."
+  },
+  {
+   "id": "d131",
+   "name": "Barolo della Valpolicella",
+   "section": "drink",
+   "price": "€ 87,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A full, firm red with structured tannins and deep flavours of dark fruit."
+  },
+  {
+   "id": "d132",
+   "name": "Valpolicella del Vulture",
+   "section": "drink",
+   "price": "€ 38,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A Valpolicella-style red, usually fresh and fruity with soft tannins."
+  },
+  {
+   "id": "d133",
+   "name": "Amarone d'Asti",
+   "section": "drink",
+   "price": "€ 39,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "note": "A rich red made from dried grapes, with dried fruit flavours and a warm finish."
+  },
+  {
+   "id": "d134",
+   "name": "Barbera Ripasso",
+   "section": "drink",
+   "price": "€ 52,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A Barbera red given extra body by a second fermentation on dried-grape skins."
+  },
+  {
+   "id": "d135",
+   "name": "Valpolicella DOCG",
+   "section": "drink",
+   "price": "€ 35,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A fresh, fruity red from Veneto, usually light with cherry flavours."
+  },
+  {
+   "id": "d136",
+   "name": "Montepulciano Classico",
+   "section": "drink",
+   "price": "€ 72,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A full-bodied red from the Montepulciano grape, with dark cherry and plum flavours."
+  },
+  {
+   "id": "d137",
+   "name": "Primitivo di Manduria",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A southern Italian red from the Primitivo grape, the same as Zinfandel. Full-bodied, ripe and jammy."
+  },
+  {
+   "id": "d138",
+   "name": "Chianti Sicilia",
+   "section": "drink",
+   "price": "€ 43,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A dry Sicilian red in the Chianti style, savoury with bright cherry fruit."
+  },
+  {
+   "id": "d139",
+   "name": "Barbera d'Asti",
+   "section": "drink",
+   "price": "€ 12,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A Piedmont red from the Barbera grape, low in tannin with bright acidity and cherry flavours."
+  },
+  {
+   "id": "d140",
+   "name": "Montepulciano del Vulture",
+   "section": "drink",
+   "price": "€ 84,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A southern Italian red from the Montepulciano grape, deep and firm with dark berry flavours."
+  },
+  {
+   "id": "d141",
+   "name": "Chianti Classico",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A Tuscan red from Sangiovese grapes, dry and savoury with sour cherry and herb notes."
+  },
+  {
+   "id": "d142",
+   "name": "Valpolicella della Valpolicella",
+   "section": "drink",
+   "price": "€ 58,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-light",
+   "note": "A light red from Veneto, mostly Corvina grapes, with cherry and almond notes."
+  },
+  {
+   "id": "d143",
+   "name": "Primitivo d'Abruzzo",
+   "section": "drink",
+   "price": "€ 52,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "red",
+   "drinkStyle": "red-bold",
+   "note": "A red from the Primitivo grape grown in Abruzzo, rich and plummy with soft tannins."
+  },
+  {
+   "id": "d144",
+   "name": "Espresso della casa",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d145",
+   "name": "Grappa della casa",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": []
+  },
+  {
+   "id": "d146",
+   "name": "Negroni della casa",
+   "section": "drink",
+   "price": "€ 9,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-strong",
+   "note": "The house version of the classic gin, sweet vermouth and bitter Campari cocktail. Strong and bittersweet."
+  },
+  {
+   "id": "d147",
+   "name": "Peroni spritz",
+   "section": "drink",
+   "price": "€ 13,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity"
+  },
+  {
+   "id": "d148",
+   "name": "Chinotto",
+   "section": "drink",
+   "price": "€ 12,50",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d149",
+   "name": "Chinotto aranciata",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d150",
+   "name": "Aperol spritz",
+   "section": "drink",
+   "price": "€ 11,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity",
+   "note": "Aperol topped with prosecco and soda. Light, fizzy and bittersweet with orange notes."
+  },
+  {
+   "id": "d151",
+   "name": "Aperol doppio",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity",
+   "note": "A double measure of Aperol, a bittersweet orange liqueur. Strong and bitter-sweet."
+  },
+  {
+   "id": "d152",
+   "name": "Limoncello spritz",
+   "section": "drink",
+   "price": "€ 3,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity"
+  },
+  {
+   "id": "d153",
+   "name": "Chinotto barricata",
+   "section": "drink",
+   "price": "€ 9,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "note": "Chinotto is a bitter, dark Italian citrus soda, here aged in a barrel and served as a stronger drink."
+  },
+  {
+   "id": "d154",
+   "name": "Grappa doppio",
+   "section": "drink",
+   "price": "€ 11,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "note": "Grappa is a dry Italian spirit distilled from grape pomace; a double measure of it."
+  },
+  {
+   "id": "d155",
+   "name": "Peroni classico",
+   "section": "drink",
+   "price": "€ 13,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager"
+  },
+  {
+   "id": "d156",
+   "name": "Aperol aranciata",
+   "section": "drink",
+   "price": "€ 9,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity"
+  },
+  {
+   "id": "d157",
+   "name": "San Pellegrino aranciata",
+   "section": "drink",
+   "price": "€ 13,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "soft"
+  },
+  {
+   "id": "d158",
+   "name": "Grappa classico",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "note": "Grappa is a dry Italian spirit distilled from grape pomace; a single measure of it."
+  },
+  {
+   "id": "d159",
+   "name": "Aperol classico",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity"
+  },
+  {
+   "id": "d160",
+   "name": "Aperol 0.0",
+   "section": "drink",
+   "price": "€ 11,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "soft",
+   "drinkStyle": "zero"
+  },
+  {
+   "id": "d161",
+   "name": "Peroni 0.0",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [],
+   "mayContain": [],
+   "drinkKind": "beer"
+  },
+  {
+   "id": "d162",
+   "name": "Chinotto spritz",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "drinkKind": "cocktail",
+   "drinkStyle": "cocktail-fruity",
+   "note": "Chinotto is a bitter, dark Italian citrus soda, here mixed into a light sparkling spritz."
+  },
+  {
+   "id": "d163",
+   "name": "Grappa barricata",
+   "section": "drink",
+   "price": "€ 8,00",
+   "features": [],
+   "contains": [
+    "alcohol"
+   ],
+   "mayContain": [],
+   "note": "Barrel-aged grappa, a dry Italian grape spirit that picks up a softer, woody warmth."
+  }
+ ]
+}

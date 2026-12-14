@@ -1,0 +1,610 @@
+{
+ "place": "Trattoria Sette",
+ "sharing": false,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Bruschetta tonnato",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "fish",
+    "bread",
+    "light",
+    "fresh",
+    "creamy"
+   ],
+   "contains": [
+    "fish",
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Toasted bread topped with a tuna and mayonnaise sauce, served with lemon and aioli."
+  },
+  {
+   "id": "d1",
+   "name": "Burrata di manzo",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "beef",
+    "cheese",
+    "creamy",
+    "fresh",
+    "herby"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata with tomato sauce and basil. The name says beef, so ask staff what it includes."
+  },
+  {
+   "id": "d2",
+   "name": "Frittura con pesto",
+   "section": "starter",
+   "price": "€ 14,50",
+   "features": [
+    "fried",
+    "herby",
+    "crispy",
+    "classic",
+    "cheese"
+   ],
+   "contains": [
+    "egg",
+    "dairy",
+    "nuts",
+    "gluten"
+   ],
+   "mayContain": [
+    "fish",
+    "shellfish"
+   ],
+   "about": "Fried bites served with pesto, lemon and aioli."
+  },
+  {
+   "id": "d3",
+   "name": "Vitello di melanzane",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "plant",
+    "fried",
+    "cheese",
+    "herby",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Fried aubergine prepared in the style of a veal cutlet, with capers, rocket and Parmesan."
+  },
+  {
+   "id": "d4",
+   "name": "Prosciutto al ragù",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "pork",
+    "rich",
+    "salty",
+    "classic",
+    "herby"
+   ],
+   "contains": [
+    "pork",
+    "meat",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Cured ham served with a meat ragù, lemon and aioli."
+  },
+  {
+   "id": "d5",
+   "name": "Vitello della nonna",
+   "section": "starter",
+   "price": "€ 10,50",
+   "features": [
+    "beef",
+    "salty",
+    "herby",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Veal in the grandmother's style, with capers, rocket and Parmesan."
+  },
+  {
+   "id": "d6",
+   "name": "Prosciutto di melanzane",
+   "section": "starter",
+   "price": "€ 12,50",
+   "features": [
+    "plant",
+    "fried",
+    "light",
+    "fresh",
+    "herby"
+   ],
+   "contains": [
+    "egg"
+   ],
+   "mayContain": [
+    "gluten",
+    "dairy"
+   ],
+   "about": "Aubergine prepared to look like cured ham, served with lemon and aioli."
+  },
+  {
+   "id": "d7",
+   "name": "Carpaccio di manzo",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "raw",
+    "fresh",
+    "light",
+    "creamy"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw beef, served with lemon and aioli."
+  },
+  {
+   "id": "d8",
+   "name": "Prosciutto della nonna",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "pork",
+    "salty",
+    "fresh",
+    "classic",
+    "herby"
+   ],
+   "contains": [
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Cured ham served with tomato sauce and basil."
+  },
+  {
+   "id": "d9",
+   "name": "Arancini al ragù",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "fried",
+    "rich",
+    "crispy",
+    "cheese",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fried rice balls filled with meat ragù, a classic Sicilian snack."
+  },
+  {
+   "id": "d10",
+   "name": "Polpette e melone",
+   "section": "starter",
+   "price": "€ 15,00",
+   "features": [
+    "beef",
+    "sweet",
+    "salty",
+    "herby",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Meatballs served with melon, capers, rocket and Parmesan."
+  },
+  {
+   "id": "d11",
+   "name": "Frittura e melone",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "fried",
+    "sweet",
+    "herby",
+    "crispy",
+    "fresh"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "fish",
+    "shellfish"
+   ],
+   "about": "Fried bites served with melon, tomato sauce and basil."
+  },
+  {
+   "id": "d12",
+   "name": "Polpette con pesto",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "beef",
+    "herby",
+    "salty",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten",
+    "egg",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Meatballs with pesto, capers, rocket and Parmesan."
+  },
+  {
+   "id": "d13",
+   "name": "Arancini di calamari",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "shellfish",
+    "fried",
+    "crispy",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "shellfish",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fried rice balls with a squid filling."
+  },
+  {
+   "id": "d14",
+   "name": "Burrata di calamari",
+   "section": "starter",
+   "price": "€ 17,00",
+   "features": [
+    "shellfish",
+    "cheese",
+    "creamy",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "shellfish",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata with squid, served with lemon and aioli."
+  },
+  {
+   "id": "d15",
+   "name": "Burrata tonnato",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "fish",
+    "cheese",
+    "creamy",
+    "fresh",
+    "herby"
+   ],
+   "contains": [
+    "fish",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Burrata with a tuna mayonnaise sauce, tomato and basil."
+  },
+  {
+   "id": "d16",
+   "name": "Parmigiana della nonna",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "plant",
+    "cheese",
+    "baked",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten",
+    "egg"
+   ],
+   "about": "Layered baked aubergine with cheese, capers, rocket and Parmesan."
+  },
+  {
+   "id": "d17",
+   "name": "Carpaccio di calamari",
+   "section": "starter",
+   "price": "€ 15,50",
+   "features": [
+    "shellfish",
+    "raw",
+    "fresh",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw squid."
+  },
+  {
+   "id": "d18",
+   "name": "Arancini della nonna",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "fried",
+    "cheese",
+    "crispy",
+    "classic",
+    "herby"
+   ],
+   "contains": [
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Fried rice balls with capers, rocket and Parmesan."
+  },
+  {
+   "id": "d19",
+   "name": "Carpaccio con pesto",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "raw",
+    "herby",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Thinly sliced raw beef with pesto, tomato sauce and basil."
+  },
+  {
+   "id": "d20",
+   "name": "Carpaccio tonnato",
+   "section": "starter",
+   "price": "€ 8,50",
+   "features": [
+    "fish",
+    "raw",
+    "light",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "fish",
+    "egg"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Thin slices with a tuna mayonnaise sauce, capers, rocket and Parmesan."
+  },
+  {
+   "id": "d21",
+   "name": "Parmigiana e melone",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "plant",
+    "baked",
+    "cheese",
+    "sweet",
+    "herby"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Baked aubergine parmigiana with melon, tomato sauce and basil."
+  },
+  {
+   "id": "d22",
+   "name": "Rigatoni con 'nduja",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "pasta",
+    "pork",
+    "spicy",
+    "rich",
+    "cheese"
+   ],
+   "contains": [
+    "pork",
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "'Nduja is a soft, spicy pork sausage from Calabria, melted into the sauce with pecorino."
+  },
+  {
+   "id": "d23",
+   "name": "Pappardelle all'amatriciana",
+   "section": "main",
+   "price": "€ 16,00",
+   "features": [
+    "pasta",
+    "pork",
+    "salty",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "pork",
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fresh wide ribbon pasta in tomato sauce with cured pork and pecorino, a Roman classic."
+  },
+  {
+   "id": "d24",
+   "name": "Tagliatelle al nero di seppia",
+   "section": "main",
+   "price": "€ 25,50",
+   "features": [
+    "pasta",
+    "shellfish",
+    "rich",
+    "umami",
+    "classic"
+   ],
+   "contains": [
+    "shellfish",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Tagliatelle coloured and flavoured with cuttlefish ink, with a briny seafood taste."
+  },
+  {
+   "id": "d25",
+   "name": "Risotto all'amatriciana",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "pork",
+    "salty",
+    "rich",
+    "spicy",
+    "classic"
+   ],
+   "contains": [
+    "pork",
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Creamy rice cooked in amatriciana style, with tomato, cured pork and pecorino."
+  },
+  {
+   "id": "d26",
+   "name": "Tagliatelle cacio e pepe",
+   "section": "main",
+   "price": "€ 24,00",
+   "features": [
+    "pasta",
+    "cheese",
+    "salty",
+    "classic",
+    "light"
+   ],
+   "contains": [
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Tagliatelle with pecorino and black pepper, a simple Roman classic."
+  },
+  {
+   "id": "d27",
+   "name": "Gnocchi al ragù di cinghiale",
+   "section": "main",
+   "price": "€ 22,00",
+   "features": [
+    "pasta",
+    "rich",
+    "spicy",
+    "slow",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Potato gnocchi with a spicy wild boar ragù, slow-cooked."
+  },
+  {
+   "id": "d28",
+   "name": "Ravioli all'amatriciana",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "pasta",
+    "pork",
+    "rich",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "pork",
+    "meat",
+    "dairy",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Filled pasta in amatriciana sauce: tomato, cured pork and pecorino."
+  }
+ ]
+}

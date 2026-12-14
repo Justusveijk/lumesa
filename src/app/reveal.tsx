@@ -12,8 +12,10 @@ import { lineFor, pairingLine, warningWords } from '../engine/lines';
 import { useFeature } from '../components/Feature';
 import { demoMode } from '../services/config';
 import { crews, refreshCrews, useCrews } from '../services/crews';
+import { friendsHere } from '../services/friendsHere';
+import { friendLine, friendsHereTitle, type FriendVisit } from '../engine/friends';
 import { allowNotifications, remindVerdict } from '../services/push';
-import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, toggleToTry, useStore } from '../state/store';
+import { chooseDish, earlierVisits, endVisit, hasPlus, isSaved, pickSomethingNew, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { reveal as revealPalette, WINE } from '../theme/colors';
 
@@ -42,6 +44,23 @@ export default function Reveal() {
   // 'Something new this time': offered once, then replaced by what happened.
   const [renewed, setRenewed] = useState<'no' | 'yes' | 'nothing'>('no');
   const nudge = useRef(new Animated.Value(0)).current;
+  // Friends were here (Lumesa+): friends from your tables who shared that they ate here.
+  const friendsHereOn = useFeature('friendsHere');
+  const plus = useStore((s) => hasPlus(s));
+  const [friendsWereHere, setFriendsWereHere] = useState<FriendVisit[]>([]);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const askMenu = session?.menu;
+
+  useEffect(() => {
+    if (!askMenu || !friendsHereOn || !plus || (!demoMode && !account)) return;
+    let live = true;
+    friendsHere(askMenu.id, askMenu.scanId).then((list) => {
+      if (live) setFriendsWereHere(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [askMenu, friendsHereOn, plus, account]);
 
   useEffect(() => {
     if (!session) {
@@ -156,6 +175,11 @@ export default function Reveal() {
                       <Animated.View style={[{ gap: 6 }, anim ? rise(steps[1]) : undefined]}>
                         {i === 0 && lastDish ? <Caps>{copy.reveal.backAgain(lastDish)}</Caps> : null}
                         {i === 0 && !lastDish && menu.sharing && picks.length > 1 ? <Caps>{copy.reveal.sharing}</Caps> : null}
+                        {i === 0 && friendsWereHere.length > 0 ? (
+                          <Text accessibilityRole="button" onPress={() => setFriendsOpen(true)} style={styles.friends}>
+                            {friendsHereTitle(friendsWereHere)} ›
+                          </Text>
+                        ) : null}
                         {p.dish.recommended ? <Caps>{copy.reveal.chefPick}</Caps> : null}
                         <H1 numberOfLines={3} style={{ fontSize: Math.round(dishSize * k), lineHeight: Math.round((dishSize + 2) * k) }}>
                           {p.dish.name}
@@ -238,6 +262,15 @@ export default function Reveal() {
           <Cta tone="white" label={copy.reveal.gotIt} onPress={() => setInfo(null)} />
         </Sheet>
 
+        <Sheet open={friendsOpen} onClose={() => setFriendsOpen(false)}>
+          <H1 style={{ fontSize: 26, lineHeight: 29 }}>{copy.reveal.friendsHereTitle}</H1>
+          {friendsWereHere.map((f) => (
+            <Body key={`${f.name}-${f.at}`}>{friendLine(f)}</Body>
+          ))}
+          <Fine>{copy.reveal.friendsHereNote}</Fine>
+          <Cta tone="white" label={copy.reveal.gotIt} onPress={() => setFriendsOpen(false)} />
+        </Sheet>
+
         <Sheet open={tabling} onClose={() => setTabling(false)}>
           <H1 style={{ fontSize: 26, lineHeight: 29 }}>{copy.reveal.tableTitle}</H1>
           {tables.length > 0 && menu.place ? (
@@ -282,6 +315,7 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: 24, justifyContent: 'flex-start', overflow: 'hidden' },
   dish: { fontSize: 42, lineHeight: 44 },
   hint: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 13 },
+  friends: { color: '#FFFFFF', fontFamily: 'Inter_600SemiBold', fontSize: 14, textDecorationLine: 'underline' },
   arrow: { color: '#FFFFFF', fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 22 },
   nudge: { position: 'absolute', left: 0, right: 0, bottom: 6, alignItems: 'center', gap: 2 },
   dots: { position: 'absolute', right: 10, top: 0, bottom: 0, justifyContent: 'center', gap: 8 },

@@ -12,7 +12,7 @@ import { currentSpot, locatePlace } from '../services/location';
 import { matchPlace } from '../services/places';
 import { MenuError, menuService } from '../services/menu';
 import { sharedMenu } from '../services/nearby';
-import { getState, hereNow, sameMenu, setHereAt, setSpot, setTonight, startVisit, type Spot } from '../state/store';
+import { getState, hasPlus, hereNow, paywallOn, sameMenu, setHereAt, setSpot, setTonight, startVisit, type Spot } from '../state/store';
 
 const isPdfAtStart = () => !!pending.pdf;
 /** The map hands the branch over as a small JSON string. */
@@ -27,6 +27,18 @@ function branchFrom(at?: string): { id: string; name: string; lat: number; lng: 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** How often the "busy" line changes. Fast enough that the wait never feels stuck. */
 const LINE_EVERY = 2800;
+/** About when a Lumesa+ read of a long menu is done; a free read still going then hears about it once. */
+const PLUS_DONE = 12000;
+
+/**
+ * Seconds a long menu takes to read (for the progress bar). Lumesa+ reads every page at the same
+ * time; free reads the whole menu in one go (scripts/bench-read, 14 Dec: about 10 s against 40-65 s).
+ */
+function readSeconds(pdf: boolean, pages: number, plus: boolean) {
+  if (!pdf && pages <= 2) return 0;
+  if (plus) return 12;
+  return pdf ? 50 : Math.round((10 + pages * 5.5) / 5) * 5;
+}
 
 /**
  * The lamp flickers while it thinks, then flares when it has found the dish.
@@ -45,7 +57,11 @@ export default function Reading() {
   const theme = useTheme();
   // A big menu takes a while. Say so up front, and show it moving.
   const [pagesAtStart] = useState(() => pending.images.length);
-  const [seconds] = useState(() => (mode !== 'scan' ? 0 : isPdfAtStart() ? 30 : pagesAtStart <= 2 ? 0 : Math.round((8 + pagesAtStart * 3.2) / 5) * 5));
+  const [plus] = useState(() => hasPlus());
+  const [seconds] = useState(() => (mode !== 'scan' ? 0 : readSeconds(isPdfAtStart(), pagesAtStart, plus)));
+  // Free, on a long menu, while Lumesa+ is for sale: one line about the faster read.
+  const [plusLine, setPlusLine] = useState<string | null>(null);
+  const plusShownAt = useRef(0);
   const progress = useRef(new Animated.Value(0)).current;
   const [moodDone, setMoodDone] = useState(false);
   const isPdf = !!pending.pdf;
@@ -69,7 +85,18 @@ export default function Reading() {
     // Loop through the busy lines; "Got it." is kept for the end.
     // Start somewhere new each time, so the same lines don't always open the wait.
     setLine(Math.floor(Math.random() * (lines.length - 1)));
-    const tick = setInterval(() => setLine((l) => (l + 1) % (lines.length - 1)), LINE_EVERY);
+    const tick = setInterval(() => {
+      setLine((l) => (l + 1) % (lines.length - 1));
+      // The Lumesa+ line stays up for two turns, so it can be read.
+      if (plusShownAt.current && Date.now() - plusShownAt.current > LINE_EVERY * 2 - 200) setPlusLine(null);
+    }, LINE_EVERY);
+    const upsell =
+      mode === 'scan' && seconds > 0 && !plus && paywallOn()
+        ? setTimeout(() => {
+            plusShownAt.current = Date.now();
+            setPlusLine(copy.reading.plusLines[Math.floor(Math.random() * copy.reading.plusLines.length)]);
+          }, PLUS_DONE)
+        : null;
 
     (async () => {
       try {
@@ -98,13 +125,14 @@ export default function Reading() {
           // "I'm here" was tapped on the map: the server files this menu under that exact place.
           const at = hereNow();
           const place = at?.id ? { id: at.id, name: at.name, address: at.address ?? '', lat: at.spot.lat, lng: at.spot.lng } : null;
-          [menu] = await Promise.all([menuService.read({ images, pdf, place }), wait(1800)]);
+          [menu] = await Promise.all([menuService.read({ images, pdf, place, plus }), wait(1800)]);
         }
         if (!alive) return;
         if (!menu) throw new MenuError('unreadable');
         pending.images = [];
         pending.pdf = null;
         clearInterval(tick);
+        if (upsell) clearTimeout(upsell);
         if (!menu.place && hereNow()) menu.place = hereNow()!.name; // a menu with no name printed, scanned from the map's "I'm here"
         setPlace(menu.place);
         const known = sameMenu(getState().menus, menu);
@@ -146,6 +174,7 @@ export default function Reading() {
       } catch (e) {
         if (!alive) return;
         clearInterval(tick);
+        if (upsell) clearTimeout(upsell);
         const kind = e instanceof MenuError ? e.kind : 'unreadable';
         const hasMenu = pending.images.length > 0 || !!pending.pdf;
         if (away && hasMenu && kind !== 'not-a-menu' && kind !== 'too-big' && autoRetries.current < 5) {
@@ -162,6 +191,7 @@ export default function Reading() {
       alive = false;
       watch.remove();
       clearInterval(tick);
+      if (upsell) clearTimeout(upsell);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, menuId, attempt]);
@@ -188,7 +218,7 @@ export default function Reading() {
         <Lamp size={96} halo={0.7} mood={found ? 'flare' : 'think'} accessibilityLabel={copy.reading.titleScan} style={{ marginLeft: 14, marginTop: 34 }} />
         <H1>{mode !== 'scan' ? copy.reading.titleKnown : isPdf ? copy.reading.pdf : copy.reading.titleScan}</H1>
         <Body style={{ fontSize: 18 }} accessibilityLiveRegion="polite">
-          {found && !moodDone ? copy.reading.waiting : lines[line]}
+          {found && !moodDone ? copy.reading.waiting : !found && plusLine ? plusLine : lines[line]}
         </Body>
         {seconds > 0 && !found ? (
           <View style={{ gap: 8 }}>

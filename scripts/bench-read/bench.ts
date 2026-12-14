@@ -15,10 +15,13 @@
 //   --simulate      no API calls: each question takes ttft + output tokens / speed.
 //   --speed T       simulated output tokens per second (default 150).
 //   --ttft MS       simulated wait before the first token, per question (default 1200).
+//   --thinking off  read without thinking first (READER_THINKING=off on the server).
+//   --effort E      low, medium or high (READER_EFFORT on the server).
+//   --only fast     time only fast reading (or "one go").
 //   --out FILE      also write every result as JSON.
 
 import { type Answer, cleanDishes } from "../../server/supabase/functions/_shared/menu.ts";
-import { type Ask, askReader, readMenu, type Usage } from "../../server/supabase/functions/_shared/reader.ts";
+import { type Ask, askReader, readMenu, type ReaderOptions, type Usage } from "../../server/supabase/functions/_shared/reader.ts";
 
 const args = Deno.args;
 const flag = (name: string, fallback: string) => {
@@ -33,6 +36,8 @@ const [priceIn, priceOut] = flag("price", "0.10,0.50").split(",").map(Number);
 const speed = Number(flag("speed", "150"));
 const ttft = Number(flag("ttft", "1200"));
 const outFile = flag("out", "");
+const options: ReaderOptions = { thinking: flag("thinking", "") === "off" ? "off" : undefined, effort: (flag("effort", "") || undefined) as ReaderOptions["effort"] };
+const only = flag("only", "");
 
 type Page = { food: number; drinks: number };
 const truth: Record<string, Page[]> = JSON.parse(await Deno.readTextFile(`${dir}/truth.json`));
@@ -97,14 +102,14 @@ for (const menu of Object.keys(truth)) {
   const { pdf, images } = await load(menu);
   for (let run = 1; run <= runs; run++) {
     // Alternate which way goes first, so a warm connection or cache doesn't favour one.
-    const ways: ("one go" | "fast")[] = run % 2 ? ["one go", "fast"] : ["fast", "one go"];
+    const ways = (run % 2 ? ["one go", "fast"] : ["fast", "one go"]).filter((w) => !only || w === only) as ("one go" | "fast")[];
     for (const way of ways) {
       if (!simulate && spent >= budget) {
         console.error(`Stopped: spent $${spent.toFixed(3)}, budget $${budget}.`);
         break;
       }
       const usage: Usage[] = [];
-      const ask = simulate ? simulatedAsk(pages, (u) => usage.push(u)) : askReader(apiKey!, model!, Deno.env.get("ANTHROPIC_WORKSPACE_ID"), (u) => usage.push(u));
+      const ask = simulate ? simulatedAsk(pages, (u) => usage.push(u)) : askReader(apiKey!, model!, Deno.env.get("ANTHROPIC_WORKSPACE_ID"), (u) => usage.push(u), options);
       const started = performance.now();
       const answer = await readMenu(ask, pdf, images, way === "fast");
       const seconds = (performance.now() - started) / 1000;
@@ -128,13 +133,18 @@ const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN;
 };
-console.log(`\n${simulate ? `SIMULATED (${speed} tokens/s, ${ttft} ms to first token)` : `MEASURED with ${model}`}\n`);
+console.log(`\n${simulate ? `SIMULATED (${speed} tokens/s, ${ttft} ms to first token)` : `MEASURED with ${model}, thinking ${options.thinking ?? "default"}, effort ${options.effort ?? "default"}`}\n`);
 console.log("| Menu | Pages | One go | Fast | Faster by | Found (one go → fast) |");
 console.log("|---|---|---|---|---|---|");
 for (const menu of Object.keys(truth)) {
   const one = results.filter((r) => r.menu === menu && r.way === "one go");
   const fast = results.filter((r) => r.menu === menu && r.way === "fast");
-  if (!one.length || !fast.length) continue;
+  if (!one.length && !fast.length) continue;
+  if (!one.length || !fast.length) {
+    const rs = one.length ? one : fast;
+    console.log(`| ${menu} | ${truth[menu].length} | ${one.length ? median(one.map((r) => r.seconds)).toFixed(1) + " s" : "-"} | ${fast.length ? median(fast.map((r) => r.seconds)).toFixed(1) + " s" : "-"} | - | ${median(rs.map((r) => r.found))} of ${rs[0].expected} |`);
+    continue;
+  }
   const a = median(one.map((r) => r.seconds)), b = median(fast.map((r) => r.seconds));
   console.log(`| ${menu} | ${truth[menu].length} | ${a.toFixed(1)} s | ${b.toFixed(1)} s | ${(a / b).toFixed(1)}× | ${median(one.map((r) => r.found))} → ${median(fast.map((r) => r.found))} of ${one[0].expected} |`);
 }

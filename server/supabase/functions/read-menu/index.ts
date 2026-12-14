@@ -8,11 +8,13 @@
 //   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
 //   ANTHROPIC_WORKSPACE_ID  optional; only for API keys that aren't scoped to a workspace
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
+//   READER_THINKING     optional; "off" reads without thinking first (faster, see scripts/bench-read)
+//   READER_EFFORT       optional; "low", "medium" or "high"
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ip, overAny } from "../_shared/limit.ts";
 import { cleanDishes, nameKey, parseAnswer } from "../_shared/menu.ts";
-import { askReader, readMenu } from "../_shared/reader.ts";
+import { askReader, readerOptions, readMenu } from "../_shared/reader.ts";
 export { parseAnswer };
 
 const cors = {
@@ -125,7 +127,7 @@ Deno.serve(async (req) => {
     return json({ error: "busy" }, 429);
   }
   // Fast reading (the fastRead switch) reads the pages of a long menu at the same time.
-  const parsed = await readMenu(askReader(apiKey, model, workspace), pdf, images as string[], await switchOn("fastRead"));
+  const parsed = await readMenu(askReader(apiKey, model, workspace, undefined, readerOptions((n) => Deno.env.get(n))), pdf, images as string[], await switchOn("fastRead"));
   if (!parsed) return json({ error: "reader failed" }, 502);
   if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);
 

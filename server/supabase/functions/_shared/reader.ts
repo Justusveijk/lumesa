@@ -34,8 +34,24 @@ export type Ask = (content: Content, maxTokens: number, prompt: string) => Promi
 /** What one question cost, for the bench. Live code passes nothing. */
 export type Usage = { input_tokens?: number; output_tokens?: number; ms: number; stop?: string };
 
+/**
+ * How hard the reader thinks before it answers. Reading a menu needs little thought, and thinking
+ * is written out before the answer, so less of it is faster. Empty means the model's own default.
+ * - thinking "off": no thinking at all (Haiku 5.5 allows this at effort high or below).
+ * - effort "low" | "medium" | "high": how much it thinks and writes.
+ */
+export type ReaderOptions = { thinking?: "off"; effort?: "low" | "medium" | "high" };
+
+/** The reader options from the READER_THINKING and READER_EFFORT secrets; none set is today's behaviour. */
+export function readerOptions(env: (name: string) => string | undefined): ReaderOptions {
+  const thinking = env("READER_THINKING") === "off" ? "off" : undefined;
+  const e = env("READER_EFFORT");
+  const effort = e === "low" || e === "medium" || e === "high" ? e : undefined;
+  return { thinking, effort };
+}
+
 /** One question to the reader. Returns its answer, or null when the call or the answer failed. */
-export const askReader = (apiKey: string, model: string, workspace: string | undefined, onUsage?: (u: Usage) => void): Ask =>
+export const askReader = (apiKey: string, model: string, workspace: string | undefined, onUsage?: (u: Usage) => void, options: ReaderOptions = {}): Ask =>
   async (content, maxTokens, prompt) => {
     const started = Date.now();
     try {
@@ -48,7 +64,13 @@ export const askReader = (apiKey: string, model: string, workspace: string | und
           // Only needed for keys that aren't tied to one workspace.
           ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
         },
-        body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "user", content: [...content, { type: "text", text: prompt }] }] }),
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          ...(options.thinking === "off" ? { thinking: { type: "disabled" } } : {}),
+          ...(options.effort ? { output_config: { effort: options.effort } } : {}),
+          messages: [{ role: "user", content: [...content, { type: "text", text: prompt }] }],
+        }),
       });
       if (!res.ok) {
         // Shows up under Edge Functions > read-menu > Logs. Never logs the key or the images.

@@ -131,6 +131,8 @@ export const copy = {
     near: 'Ready near you',
     nearPick: 'Pick here',
     nearWeb: 'From their website. Dishes and prices may have changed.',
+    // A menu found online that is only for one meal, so nobody gets a lunch pick at dinner unawares.
+    nearWebMeal: (meal: 'lunch' | 'breakfast') => `Their ${meal} menu, from their website. It may have changed.`,
     nearScan: 'Read from the menu by someone at the table.',
     nearAsk: 'Want menus near you ready before you sit down?',
     nearAllow: 'Use my location',

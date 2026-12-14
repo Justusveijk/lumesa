@@ -16,51 +16,79 @@ const setting = (name: string, fallback: number, max: number) => {
 };
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const SEARCH_PROMPT = (p: Place) => `Find the current menu of one restaurant and describe it for an app that helps people choose a dish.
+const SEARCH_PROMPT = (p: Place, today: string) => `Find the current menu of one restaurant and describe it for an app that helps people choose a dish.
 
 Restaurant: ${p.name}
 Address: ${p.address}
+Today: ${today}
 
-Search the web for this restaurant's menu. Prefer the restaurant's own website. A menu on an ordering or booking site
-counts only when it clearly belongs to this exact restaurant at this address. Reviews, blog posts and photos' captions
-are not a menu. Never fill in dishes from memory or from what such a restaurant usually serves.
+How to look:
+- Search the web for this restaurant's own website. Then open its menu page with web_fetch: search results alone
+  only show snippets, and a menu needs the full page. A menu that is a PDF can be opened the same way.
+- Prefer the dinner or à la carte menu. Use a lunch or breakfast menu only when it is the only one you can find.
+- Also look for the drinks list (wine, beer, cocktails, soft drinks). It is often a separate page or PDF: open it
+  too when there is one, and add its drinks to the same list of dishes.
+- A menu on an ordering or booking site counts only when it clearly belongs to this exact restaurant at this
+  address. Reviews, blog posts and photo captions are not a menu. Never fill in dishes from memory or from what
+  such a restaurant usually serves.
+- Check that the menu is current. A page dated more than a year before today, or a seasonal menu for a season
+  that is over (a summer menu in December), is not current.
 
-When you are done searching, answer with ONLY a JSON object, no other text, in exactly this shape:
+When you are done, answer with ONLY a JSON object, no other text, in exactly this shape:
 {"isMenu": true, "url": "the page the dishes came from", "place": "the restaurant's name", "sharing": false,
+ "meal": "dinner", "current": true,
  "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "...", "about": "...", "recommended": false}]}
 
 Rules:
 - If you cannot find the actual menu, with dish names, for this exact restaurant, answer {"isMenu": false, "url": "", "place": "", "dishes": []}.
   A wrong or made-up menu is far worse than none.
+- "meal" is which meal the food on it is for: "dinner", "lunch", "breakfast", "all-day" (one menu served all day)
+  or "unknown".
+- "current" is false when the menu is clearly out of date or out of season, as above. Otherwise true.
 ${DISH_RULES}`;
 
-/** Looks one restaurant's menu up online. Null when it isn't found, or anything goes wrong. */
+/** At most this many pages opened per restaurant, and this much text kept from each. */
+const FETCHES = 3;
+const FETCH_TOKENS = 12000;
+
 export async function findMenu(place: Place): Promise<Found | null> {
   try {
     const workspace = env("ANTHROPIC_WORKSPACE_ID");
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      signal: AbortSignal.timeout(125_000),
-      headers: {
-        "x-api-key": env("ANTHROPIC_API_KEY"),
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-        ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
-      },
-      body: JSON.stringify({
-        model: env("ANTHROPIC_MODEL"),
-        max_tokens: 16000,
-        tools: [{ type: env("ANTHROPIC_SEARCH_TOOL") || "web_search_20250305", name: "web_search", max_uses: 3 }],
-        messages: [{ role: "user", content: SEARCH_PROMPT(place) }],
-      }),
-    });
-    if (!res.ok) {
-      console.error("nearby: anthropic error", res.status, (await res.text()).slice(0, 300));
-      return null;
+    const tools = [
+      { type: env("ANTHROPIC_SEARCH_TOOL") || "web_search_20250305", name: "web_search", max_uses: 3 },
+      // Opening the menu page itself: with search alone the model only saw snippets (first test: 2 of 5 found).
+      { type: env("ANTHROPIC_FETCH_TOOL") || "web_fetch_20250910", name: "web_fetch", max_uses: FETCHES, max_content_tokens: FETCH_TOKENS },
+    ];
+    // deno-lint-ignore no-explicit-any
+    const messages: any[] = [{ role: "user", content: SEARCH_PROMPT(place, new Date().toISOString().slice(0, 10)) }];
+    // deno-lint-ignore no-explicit-any
+    let data: any = null;
+    // A long search can pause halfway ("pause_turn"); it goes on when its own answer is sent back.
+    for (let round = 0; round < 3; round++) {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        signal: AbortSignal.timeout(125_000),
+        headers: {
+          "x-api-key": env("ANTHROPIC_API_KEY"),
+          "anthropic-version": "2023-06-01",
+          "content-type": "application/json",
+          ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
+        },
+        body: JSON.stringify({ model: env("ANTHROPIC_MODEL"), max_tokens: 16000, tools, messages }),
+      });
+      if (!res.ok) {
+        console.error("nearby: anthropic error", res.status, (await res.text()).slice(0, 300));
+        return null;
+      }
+      data = await res.json();
+      if (data?.stop_reason !== "pause_turn") break;
+      messages.push({ role: "assistant", content: data.content });
     }
-    const data = await res.json();
     if (data?.stop_reason !== "end_turn") console.error("nearby: search stopped early", data?.stop_reason, place.name);
-    return acceptable(finalText(data?.content));
+    const found = acceptable(finalText(data?.content));
+    const drinks = found ? found.dishes.filter((d) => d.section === "drink").length : 0;
+    console.log("nearby: looked up", place.name, found ? `${found.dishes.length - drinks} food, ${drinks} drinks, ${found.meal}` : "no menu", JSON.stringify(data?.usage ?? {}));
+    return found;
   } catch (e) {
     console.error("nearby: search failed", place.name, e instanceof Error ? e.message : String(e));
     return null;
@@ -101,7 +129,10 @@ export async function warm(db: Db, area: ReturnType<typeof cellOf>, perArea = se
     const all = await placesIn(area);
     const { data: have } = await db.rpc("have_menus", { p_ids: all.map((p) => p.id) });
     const known = new Set<string>(Array.isArray(have) ? have : []);
-    const todo = all.filter((p) => !known.has(p.id) && p.address).slice(0, perArea);
+    // Nearest the middle of the area first, so a small area really gives its own neighbourhood.
+    const midLat = (area.south + area.north) / 2, midLng = (area.west + area.east) / 2;
+    const away = (p: Place) => (p.lat - midLat) ** 2 + ((p.lng - midLng) * Math.cos((midLat * Math.PI) / 180)) ** 2;
+    const todo = all.filter((p) => !known.has(p.id) && p.address).sort((a, b) => away(a) - away(b)).slice(0, perArea);
     tried = todo.length;
     // All at once: the function has about two minutes after its answer.
     const results = await Promise.all(todo.map((p) => findMenu(p)));
@@ -114,7 +145,7 @@ export async function warm(db: Db, area: ReturnType<typeof cellOf>, perArea = se
         console.error("nearby: could not save", p.name, error?.message);
         continue;
       }
-      await db.from("menus").update({ source_url: menu.url }).eq("id", data.menu_id);
+      await db.from("menus").update({ source_url: menu.url, meal: menu.meal }).eq("id", data.menu_id);
       found += 1;
     }
   } catch (e) {

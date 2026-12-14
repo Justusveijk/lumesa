@@ -18,6 +18,7 @@
 //   WARM_AREAS_PER_DAY   new areas per day, everyone together (default 10)
 // Other secrets: the ones read-menu and places already use, and optionally
 //   ANTHROPIC_SEARCH_TOOL  the web search tool version (default web_search_20250305)
+//   ANTHROPIC_FETCH_TOOL   the web fetch tool version (default web_fetch_20250910)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ip, overAny } from "../_shared/limit.ts";

@@ -5,7 +5,10 @@ import { config, demoMode } from './config';
 import { cleanMenu, MenuError } from './menu';
 
 /** A restaurant near you whose menu Lumesa already has (see server/supabase/functions/nearby). */
-export type NearbyMenu = { id: string; name: string; address: string; spot: Spot; source: 'scan' | 'web' | 'owner'; readAt: string };
+export type NearbyMenu = { id: string; name: string; address: string; spot: Spot; source: 'scan' | 'web' | 'owner'; readAt: string; meal?: Menu['meal'] };
+
+const MEALS: NonNullable<Menu['meal']>[] = ['dinner', 'lunch', 'breakfast', 'all-day'];
+const mealOf = (v: unknown): Menu['meal'] => (MEALS as unknown[]).includes(v) ? (v as Menu['meal']) : undefined;
 
 const headers = () => ({ 'Content-Type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}) });
 // Only a rough position leaves the phone (rounded to about a kilometre), as with the place search.
@@ -40,6 +43,7 @@ export async function nearbyMenus(spot: Spot): Promise<{ menus: NearbyMenu[]; wa
         spot: { lat: m.lat, lng: m.lng },
         source: m.source === 'web' || m.source === 'owner' ? m.source : 'scan',
         readAt: typeof m.readAt === 'string' ? m.readAt : new Date().toISOString(),
+        meal: mealOf(m.meal),
       });
     }
     last = { key, at: Date.now(), menus, warming: data.warming === true };
@@ -61,6 +65,7 @@ export async function sharedMenu(id: string): Promise<{ menu: Menu; spot: Spot |
   const raw = (await res.json()) as Record<string, unknown>;
   const menu = cleanMenu(raw);
   menu.source = raw.source === 'web' || raw.source === 'owner' ? raw.source : 'scan';
+  if (menu.source === 'web') menu.meal = mealOf(raw.meal);
   if (typeof raw.readAt === 'string' && !Number.isNaN(Date.parse(raw.readAt))) menu.scannedAt = raw.readAt;
   // Someone else read it first, or it came from the web: never "you lit this first".
   menu.firstScan = false;

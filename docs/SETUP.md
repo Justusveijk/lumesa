@@ -233,16 +233,20 @@ Limits (per caller unless noted): menu reads 40 an hour and 150 a day, 4,000 a d
 Not live yet. Nothing here runs until you do the steps below, and the app part needs a new build.
 
 What it does: when someone opens Lumesa in an area nobody has been in before, the server picks a
-handful of restaurants there (Apple Maps) and looks each one's menu up online (Anthropic web search).
-What it finds is saved as a `web` menu. The Scan tab then shows "Ready near you". An area is a square
-of about 11 by 7 km around the person, not the nearest big city: in a city that is the centre, in a
-village it is the village and what's around it.
+handful of restaurants there (Apple Maps), nearest the middle first, and looks each one's menu up
+online (Anthropic web search, then web fetch to open the menu page and the drinks list). It prefers
+the dinner menu, skips menus that are out of date or out of season, and saves which meal a menu is
+for, so the app can say "Their lunch menu". What it finds is saved as a `web` menu. The Scan tab then
+shows "Ready near you". An area is a square of about 2.2 by 1.4 km (a neighbourhood) around the person.
+
+First test (13 December, the old version with 11 by 7 km areas and search only): 2 menus found out of
+5, one in Bunnik for "Utrecht centrum", no drinks on either. The changes above came from it.
 
 Turning it on (after `0010_security.sql`, which holds the counter the budget uses):
 
-1. Run `server/supabase/migrations/0011_nearby.sql` in the SQL editor.
+1. Run `server/supabase/migrations/0011_nearby.sql` and `0013_found_menus.sql` in the SQL editor (both already run on the live project, 13 and 14 December).
 2. `supabase functions deploy nearby read-menu places`
-3. In the Anthropic Console, check that web search is enabled for your organisation (Settings > Privacy).
+3. In the Anthropic Console, check that web search and web fetch are enabled for your organisation (Settings > Privacy).
 4. Switch it on for testers, later for everyone:
 
 ```sql

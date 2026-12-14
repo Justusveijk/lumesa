@@ -244,7 +244,9 @@ export default function Scan() {
             <Pressable key={m.id} onPress={() => pickNear(m.id)} accessibilityRole="button" style={[styles.place, { borderTopColor: theme.line }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Strong>{m.name}</Strong>
-                <Fine>{m.source === 'web' ? copy.home.nearWeb : copy.home.nearScan}</Fine>
+                <Fine>
+                  {m.source !== 'web' ? copy.home.nearScan : m.meal === 'lunch' || m.meal === 'breakfast' ? copy.home.nearWebMeal(m.meal) : copy.home.nearWeb}
+                </Fine>
               </View>
               <Caps>{copy.home.nearPick}</Caps>
             </Pressable>

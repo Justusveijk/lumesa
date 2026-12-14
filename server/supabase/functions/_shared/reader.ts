@@ -92,8 +92,12 @@ export const askReader = (apiKey: string, model: string, workspace: string | und
     }
   };
 
-/** At most this many questions to the reader at once for one menu. */
-export const MAX_PARTS = 8;
+/**
+ * At most this many questions to the reader at once for one menu. High enough that a menu of up to
+ * 16 pages is read one page per question: in the 14 Dec bench, questions with two PDF pages in them
+ * missed dishes (a 12-page menu at 8 parts lost 15 to 60 of 164).
+ */
+export const MAX_PARTS = 16;
 
 /**
  * Splits a menu into parts that can be read at the same time: one per photo, and for a PDF one

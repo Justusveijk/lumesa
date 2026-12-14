@@ -18,6 +18,7 @@
 //   --thinking off  read without thinking first (READER_THINKING=off on the server).
 //   --effort E      low, medium or high (READER_EFFORT on the server).
 //   --only fast     time only fast reading (or "one go").
+//   --menu NAME     time only the menus whose name contains NAME.
 //   --out FILE      also write every result as JSON.
 
 import { type Answer, cleanDishes } from "../../server/supabase/functions/_shared/menu.ts";
@@ -38,6 +39,7 @@ const ttft = Number(flag("ttft", "1200"));
 const outFile = flag("out", "");
 const options: ReaderOptions = { thinking: flag("thinking", "") === "off" ? "off" : undefined, effort: (flag("effort", "") || undefined) as ReaderOptions["effort"] };
 const only = flag("only", "");
+const menuFilter = flag("menu", "");
 
 type Page = { food: number; drinks: number };
 const truth: Record<string, Page[]> = JSON.parse(await Deno.readTextFile(`${dir}/truth.json`));
@@ -96,7 +98,7 @@ type Result = { menu: string; way: "one go" | "fast"; run: number; seconds: numb
 const results: Result[] = [];
 let spent = 0;
 
-for (const menu of Object.keys(truth)) {
+for (const menu of Object.keys(truth).filter((m) => m.includes(menuFilter))) {
   const pages = truth[menu];
   const expected = pages.reduce((n, p) => n + p.food + p.drinks, 0);
   const { pdf, images } = await load(menu);

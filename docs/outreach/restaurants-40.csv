@@ -1,0 +1,41 @@
+id,area,name,address_or_street,food,website,why_on_list,source
+1,Amsterdam Oost,Tigris & Eufraat,Javastraat,Middle Eastern,https://www.tigriseneufraat.nl/,Under €10 mains,iamsterdam budget list
+2,Amsterdam Oost,Beste Döner,Dapperstraat 4,Döner,http://www.bestedoner.nl/,Under €10,iamsterdam budget list
+3,Amsterdam Oost,Franggo Oost,Javaplein 35H,Portuguese grilled chicken,https://www.franggo.nl/,Under €20,iamsterdam budget list; Barts Boekje
+4,Amsterdam Oost,Local Dealer,Dappermarkt,Mexican diner,https://localdealer.nl/,Casual Oost favourite,iamsterdam Oost guide
+5,Amsterdam Oost,Bar Bachrach,Javaplein,Middle Eastern small plates,https://www.barbachrach.nl/,Young crowd; sharing plates,iamsterdam Oost guide
+6,Amsterdam Oost,Café Wu,Dapperstraat,French-Chinese bistro,https://www.cafewu.nl/en.html,Casual bistro,iamsterdam Oost guide
+7,Amsterdam Oost,Nour,Javastraat,Iraqi,https://nour-restaurant.nl/,Affordable sit-down,iamsterdam Oost guide
+8,Amsterdam Oost,Badhuis,Javaplein,All-day café/brasserie,,Student/young crowd hangout,iamsterdam Oost guide
+9,Amsterdam Oost,De Biertuin Linnaeusstraat,Linnaeusstraat,Beer garden + food,https://www.debiertuin.nl/,Cheap pub food,Barts Boekje
+10,Amsterdam Oost,Brouwerij 't IJ,Funenkade 7,Brewery bar + snacks,,Classic young-crowd spot,iamsterdam Oost guide
+11,Amsterdam Centrum,Bouillon d'Amsterdam,Nieuwezijds Voorburgwal,French bouillon (cheap classics),https://bouillondamsterdam.nl/,Cheap Paris-style bouillon,Barts Boekje
+12,Amsterdam Centrum,Skek,Zeedijk 4-8,Eetcafé,,Almost everything under €10,iamsterdam; Barts Boekje
+13,Amsterdam Centrum,Thai Snack Bar Bird,Zeedijk,Thai,https://thaibird.nl/,Curry ~€15,Barts Boekje
+14,Amsterdam Centrum,Hoi Tin,Zeedijk,Chinese,https://hoitin.nl/,Low prices,Barts Boekje
+15,Amsterdam Centrum,Café 't Gasthuys,Grimburgwal,Eetcafé,https://gasthuys.nl/,Dinner under €15,Barts Boekje
+16,Amsterdam Centrum,Restobar No Nonsense,Geldersekade,Daily specials,,No-frills prices,Barts Boekje
+17,Amsterdam Centrum,Captein & Co,Nieuwmarkt area,Eetcafé,https://capteinenco.nl/,Mains €16-25,Barts Boekje
+18,Amsterdam Centrum,Fou Fow Ramen,Elandsgracht 2,Ramen,,Under €15,iamsterdam budget list
+19,Amsterdam Centrum,Xi'an Delicious Food,Lange Leidsedwarsstraat,Chinese noodles,https://xianleidsedwarsstraat.nl/,Cheap noodles,Barts Boekje
+20,Amsterdam Centrum,Eetcafé Van Beeren,Koningsstraat (courtyard),Dutch eetcafé,https://eetcafevanbeeren.nl/,3 courses ~€30,Barts Boekje
+21,De Pijp,New Fusion,Albert Cuypstraat 47,Surinamese-Chinese,,Under €15,iamsterdam budget list
+22,De Pijp,Pho 91,Albert Cuypstraat 91,Vietnamese,,Under €20,iamsterdam budget list
+23,De Pijp,Burgermeester,Albert Cuypstraat 48,Burgers,http://www.burgermeester.eu/,Under €20,iamsterdam budget list
+24,De Pijp,Fou Fow Ramen De Pijp,Van Woustraat 3,Ramen,,Under €15,iamsterdam budget list
+25,De Pijp,Franggo De Pijp,De Pijp,Portuguese grilled chicken,https://www.franggo.nl/,Affordable,Barts Boekje
+26,De Pijp,Mima De Pijp,De Pijp,Mediterranean bowls,https://mimafood.nl/,Affordable,Barts Boekje
+27,De Pijp,Bar Mash,Gerard Douplein,Thai small plates,https://barmash.nl/,Reasonable prices; young crowd,Barts Boekje
+28,De Pijp,Renato's Osteria,Van der Helstplein,Italian pasta,https://renatososteria.nl/,Big shareable pastas,Barts Boekje
+29,De Pijp,Café Restaurant Pika,By De Pijp metro station,Café-restaurant,https://caferestaurantpika.nl/,Budget pick,Barts Boekje
+30,De Pijp,Sir Hummus,De Pijp,Hummus/pita,https://www.sirhummus.nl/,Under €10,iamsterdam budget list
+31,Utrecht centrum,Gys,Voorstraat 77,Organic/vegetarian-friendly,https://gysutrecht.nl/,Student budget favourite,Barts Boekje Utrecht budget; Wanderlog
+32,Utrecht centrum,Kimmade Vietnamese Street Food,Mariastraat 2,Vietnamese,,Cheap eats,Wanderlog cheap eats Utrecht
+33,Utrecht centrum,Firma Pickles Burgers & Wines,Drieharingstraat 1,Burgers,,Cheap eats,Wanderlog cheap eats Utrecht
+34,Utrecht centrum,Meneer Smakers,Twijnstraat 62,Burgers,,Cheap eats,Wanderlog cheap eats Utrecht
+35,Utrecht centrum,Mr. Jack's,Voorstraat 59,Bar-restaurant,,Marked cheap,Wanderlog; In Your Pocket
+36,Utrecht centrum,The Streetfood Club,Janskerkhof 9,Asian street food,,Cheap eats,Wanderlog cheap eats Utrecht
+37,Utrecht centrum,Pannenkoekenbakkerij De Muntkelder,Oudegracht aan de Werf 112,Pancakes,,Cheap eats on the wharf,Wanderlog cheap eats Utrecht
+38,Utrecht centrum,Winkel van Sinkel,Oudegracht 158,Café-restaurant,,Student classic,UU Student Life; Wanderlog
+39,Utrecht centrum,Kafé België,Oudegracht 196,Belgian beer café + food,,Student classic,UU Student Life
+40,Utrecht centrum,O'Panuozzo,Mariastraat 35,Neapolitan panuozzo/pizza,,Cheap eats,Wanderlog cheap eats Utrecht

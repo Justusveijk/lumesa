@@ -1,0 +1,188 @@
+{
+ "1-brasserie-oostkant.pdf": [
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 20,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 0,
+   "drinks": 20
+  },
+  {
+   "food": 0,
+   "drinks": 21
+  },
+  {
+   "food": 0,
+   "drinks": 15
+  }
+ ],
+ "2-trattoria-sette.pdf": [
+  {
+   "food": 0,
+   "drinks": 0
+  },
+  {
+   "food": 15,
+   "drinks": 0
+  },
+  {
+   "food": 15,
+   "drinks": 0
+  },
+  {
+   "food": 16,
+   "drinks": 0
+  },
+  {
+   "food": 15,
+   "drinks": 0
+  },
+  {
+   "food": 15,
+   "drinks": 0
+  },
+  {
+   "food": 15,
+   "drinks": 0
+  },
+  {
+   "food": 16,
+   "drinks": 0
+  },
+  {
+   "food": 0,
+   "drinks": 15
+  },
+  {
+   "food": 0,
+   "drinks": 15
+  },
+  {
+   "food": 0,
+   "drinks": 15
+  },
+  {
+   "food": 0,
+   "drinks": 12
+  }
+ ],
+ "3-izakaya-kumo.pdf": [
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 0,
+   "drinks": 21
+  },
+  {
+   "food": 0,
+   "drinks": 9
+  }
+ ],
+ "4-grandcafe-lindeboom": [
+  {
+   "food": 22,
+   "drinks": 0
+  },
+  {
+   "food": 24,
+   "drinks": 0
+  },
+  {
+   "food": 22,
+   "drinks": 0
+  },
+  {
+   "food": 24,
+   "drinks": 0
+  },
+  {
+   "food": 22,
+   "drinks": 0
+  },
+  {
+   "food": 0,
+   "drinks": 23
+  },
+  {
+   "food": 0,
+   "drinks": 24
+  },
+  {
+   "food": 0,
+   "drinks": 23
+  },
+  {
+   "food": 0,
+   "drinks": 18
+  }
+ ],
+ "5-burgerbar-utrecht": [
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 21,
+   "drinks": 0
+  },
+  {
+   "food": 20,
+   "drinks": 0
+  },
+  {
+   "food": 0,
+   "drinks": 21
+  },
+  {
+   "food": 0,
+   "drinks": 22
+  },
+  {
+   "food": 0,
+   "drinks": 21
+  },
+  {
+   "food": 0,
+   "drinks": 22
+  },
+  {
+   "food": 0,
+   "drinks": 21
+  },
+  {
+   "food": 0,
+   "drinks": 5
+  }
+ ]
+}

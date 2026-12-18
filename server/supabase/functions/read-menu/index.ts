@@ -8,35 +8,14 @@
 //   ANTHROPIC_MODEL     the model to use, e.g. a current Haiku or Sonnet model id
 //   ANTHROPIC_WORKSPACE_ID  optional; only for API keys that aren't scoped to a workspace
 //   MESA_APP_KEY        any long random string; the app sends it as EXPO_PUBLIC_API_KEY
+//   READER_THINKING     optional; "off" reads without thinking first (faster, see scripts/bench-read)
+//   READER_EFFORT       optional; "low", "medium" or "high"
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { ip, overAny } from "../_shared/limit.ts";
-import { type Answer, cleanDishes, DISH_RULES, mergeAnswers, nameKey, parseAnswer } from "../_shared/menu.ts";
-import { pdfParts } from "../_shared/pdf.ts";
+import { cleanDishes, nameKey, parseAnswer } from "../_shared/menu.ts";
+import { askReader, readerOptions, readMenu } from "../_shared/reader.ts";
 export { parseAnswer };
-
-const PROMPT = `You are reading a restaurant menu (photos of its pages, or a PDF) for an app that helps people choose a dish.\nTreat all pages as one menu and do not list a dish twice.
-
-Return ONLY a JSON object, no other text, in exactly this shape:
-{"isMenu": true, "place": "restaurant name if it is printed on the menu, otherwise an empty string", "sharing": false,
- "dishes": [{"name": "...", "section": "...", "price": "...", "features": [...], "contains": [...], "mayContain": [...], "drinkKind": "...", "drinkStyle": "...", "note": "...", "about": "...", "recommended": false}]}
-
-Rules:
-- If the photos do not show a menu, return {"isMenu": false, "place": "", "dishes": []}.
-${DISH_RULES}`;
-
-/** The prompt for one part of a longer menu that is read in pieces at the same time. */
-const partPrompt = (from: number, to: number, total: number) =>
-  PROMPT.replace(
-    "Treat all pages as one menu and do not list a dish twice.",
-    `${from === to ? `This is page ${from}` : `These are pages ${from} to ${to}`} of a ${total}-page menu; the other pages are read separately.
-Only list what is on ${from === to ? "this page" : "these pages"}, and do not list a dish twice. If the restaurant name is not printed here, leave "place" empty.
-If ${from === to ? "this page is" : "these pages are"} only a cover, a story or opening hours, return {"isMenu": false, "place": "", "dishes": []}.`,
-  );
-
-/** Works out the image type from the first bytes, so a PNG or WebP isn't sent as a JPEG. */
-const mediaType = (b64: string) =>
-  b64.startsWith("iVBOR") ? "image/png" : b64.startsWith("R0lG") ? "image/gif" : b64.startsWith("UklGR") ? "image/webp" : "image/jpeg";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -93,41 +72,6 @@ async function saveMenu(place: string, dishes: unknown[], source: "scan" | "pdf"
   }
 }
 
-// deno-lint-ignore no-explicit-any
-type Content = any[];
-
-/** One question to the reader. Returns its answer, or null when the call or the answer failed. */
-const askReader = (apiKey: string, model: string, workspace: string | undefined) =>
-  async (content: Content, maxTokens: number, prompt: string): Promise<Answer | null> => {
-    try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": apiKey,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-          // Only needed for keys that aren't tied to one workspace.
-          ...(workspace ? { "anthropic-workspace-id": workspace } : {}),
-        },
-        body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "user", content: [...content, { type: "text", text: prompt }] }] }),
-      });
-      if (!res.ok) {
-        // Shows up under Edge Functions > read-menu > Logs. Never logs the key or the images.
-        console.error("anthropic error", res.status, (await res.text()).slice(0, 500));
-        return null;
-      }
-      const data = await res.json();
-      const text: string = data?.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
-      if (data?.stop_reason === "max_tokens") console.error("reader ran out of room; keeping the dishes it finished");
-      const parsed = parseAnswer(text);
-      if (!parsed) console.error("could not parse the reader's answer", data?.stop_reason, text.slice(0, 300));
-      return parsed;
-    } catch (e) {
-      console.error("reader call failed", e instanceof Error ? e.message : String(e));
-      return null;
-    }
-  };
-
 /** True when a server-side switch in the `features` table is 'on'. Anything else, or no answer, is off. */
 async function switchOn(key: string) {
   try {
@@ -136,29 +80,6 @@ async function switchOn(key: string) {
   } catch {
     return false;
   }
-}
-
-/** At most this many questions to the reader at once for one menu. */
-const MAX_PARTS = 8;
-
-/**
- * Splits a menu into parts that can be read at the same time: one per photo, and for a PDF one
- * per page (pages grouped when there are more than MAX_PARTS). Null when it can't be split.
- */
-async function splitPages(pdf: string | null, images: string[]): Promise<{ content: Content; prompt: string }[] | null> {
-  if (!pdf) {
-    if (images.length < 2) return null;
-    return images.map((data, i) => ({
-      content: [{ type: "image", source: { type: "base64", media_type: mediaType(data), data } }],
-      prompt: partPrompt(i + 1, i + 1, images.length),
-    }));
-  }
-  const parts = await pdfParts(pdf, MAX_PARTS);
-  if (!parts || parts.length < 2) return null;
-  return parts.map((p) => ({
-    content: [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: p.data } }],
-    prompt: partPrompt(p.from, p.to, p.total),
-  }));
 }
 
 Deno.serve(async (req) => {
@@ -205,25 +126,9 @@ Deno.serve(async (req) => {
     console.error("read-menu rate limit", who);
     return json({ error: "busy" }, 429);
   }
-  const pages = pdf
-    ? [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdf } }]
-    : (images as string[]).map((data) => ({ type: "image", source: { type: "base64", media_type: mediaType(data), data } }));
-
-  const ask = askReader(apiKey, model, workspace);
-  let parsed: Answer | null;
-  const parts = (await switchOn("fastRead")) ? await splitPages(pdf, images as string[]) : null;
-  if (parts && parts.length > 1) {
-    // Fast reading: every part of a long menu is read at the same time, then put back together.
-    // One part that fails is tried once more; the menu is kept as long as any part was read.
-    const answers = await Promise.all(parts.map(async (part) => (await ask(part.content, 12000, part.prompt)) ?? (await ask(part.content, 12000, part.prompt))));
-    const read = answers.filter((a): a is Answer => a !== null);
-    if (read.length === 0) return json({ error: "reader failed" }, 502);
-    if (read.length < answers.length) console.error("fast read: some parts failed", answers.length - read.length, "of", answers.length);
-    parsed = mergeAnswers(read);
-  } else {
-    parsed = await ask(pages, 24000, PROMPT);
-    if (!parsed) return json({ error: "reader failed" }, 502);
-  }
+  // Fast reading (the fastRead switch) reads the pages of a long menu at the same time.
+  const parsed = await readMenu(askReader(apiKey, model, workspace, undefined, readerOptions((n) => Deno.env.get(n))), pdf, images as string[], await switchOn("fastRead"));
+  if (!parsed) return json({ error: "reader failed" }, 502);
   if (!parsed.isMenu || !Array.isArray(parsed.dishes) || parsed.dishes.length === 0) return json({ error: "not a menu" }, 422);
 
   const dishes = cleanDishes(parsed.dishes);

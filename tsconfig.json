@@ -17,6 +17,7 @@
   "exclude": [
     "node_modules",
     "server",
+    "scripts/bench-read",
     "**/*.test.ts"
   ]
 }

@@ -1,0 +1,967 @@
+{
+ "place": "Grand Café Lindeboom",
+ "sharing": false,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Avocado toast naturel",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "plant",
+    "bread",
+    "fresh",
+    "creamy"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Toasted bread topped with smashed avocado."
+  },
+  {
+   "id": "d1",
+   "name": "Croissant met granola",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "bread",
+    "baked",
+    "sweet",
+    "crispy",
+    "rich"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts",
+    "egg"
+   ],
+   "about": "Buttery croissant served with granola."
+  },
+  {
+   "id": "d2",
+   "name": "Uitsmijter ham-kaas",
+   "section": "main",
+   "price": "€ 7,00",
+   "features": [
+    "pork",
+    "egg",
+    "cheese",
+    "bread",
+    "fried",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "pork",
+    "meat",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Dutch classic: fried eggs on bread with ham and cheese."
+  },
+  {
+   "id": "d3",
+   "name": "Croissant naturel",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "bread",
+    "baked",
+    "crispy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Plain butter croissant."
+  },
+  {
+   "id": "d4",
+   "name": "Uitsmijter met zalm",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "egg",
+    "fish",
+    "bread",
+    "fried",
+    "smoky"
+   ],
+   "contains": [
+    "egg",
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Fried eggs on bread topped with smoked salmon."
+  },
+  {
+   "id": "d5",
+   "name": "Yoghurt ham-kaas",
+   "section": "main",
+   "price": "€ 8,00",
+   "features": [
+    "pork",
+    "cheese",
+    "light",
+    "fresh",
+    "creamy"
+   ],
+   "contains": [
+    "dairy",
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Yoghurt served with ham and cheese."
+  },
+  {
+   "id": "d6",
+   "name": "Pannenkoek met zalm",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "fish",
+    "egg",
+    "classic",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "fish",
+    "egg",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Thin Dutch pancake topped with smoked salmon."
+  },
+  {
+   "id": "d7",
+   "name": "Eggs Benedict ham-kaas",
+   "section": "main",
+   "price": "€ 6,00",
+   "features": [
+    "egg",
+    "pork",
+    "bread",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten",
+    "dairy",
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Poached eggs with ham and cheese on an English muffin, with hollandaise."
+  },
+  {
+   "id": "d8",
+   "name": "Pannenkoek met spek",
+   "section": "main",
+   "price": "€ 10,50",
+   "features": [
+    "pork",
+    "egg",
+    "classic",
+    "salty",
+    "smoky"
+   ],
+   "contains": [
+    "egg",
+    "gluten",
+    "dairy",
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Thin Dutch pancake served with bacon."
+  },
+  {
+   "id": "d9",
+   "name": "Yoghurt met fruit",
+   "section": "main",
+   "price": "€ 11,00",
+   "features": [
+    "fresh",
+    "light",
+    "sweet",
+    "creamy"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Yoghurt served with fresh fruit."
+  },
+  {
+   "id": "d10",
+   "name": "Omelet met fruit",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "egg",
+    "sweet",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Omelette served with fresh fruit."
+  },
+  {
+   "id": "d11",
+   "name": "Yoghurt naturel",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "light",
+    "fresh",
+    "creamy",
+    "sour"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Plain natural yoghurt."
+  },
+  {
+   "id": "d12",
+   "name": "Avocado toast met fruit",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "plant",
+    "bread",
+    "fresh",
+    "sweet",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Avocado on toast, served with fruit."
+  },
+  {
+   "id": "d13",
+   "name": "Eggs Benedict met spinazie",
+   "section": "main",
+   "price": "€ 10,00",
+   "features": [
+    "egg",
+    "plant",
+    "bread",
+    "creamy",
+    "herby"
+   ],
+   "contains": [
+    "egg",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Poached eggs and spinach on an English muffin, with hollandaise."
+  },
+  {
+   "id": "d14",
+   "name": "Uitsmijter met spinazie",
+   "section": "main",
+   "price": "€ 8,00",
+   "features": [
+    "egg",
+    "plant",
+    "bread",
+    "fried",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Fried eggs with spinach on bread."
+  },
+  {
+   "id": "d15",
+   "name": "Eggs Benedict met spek",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "egg",
+    "pork",
+    "bread",
+    "creamy",
+    "smoky"
+   ],
+   "contains": [
+    "egg",
+    "gluten",
+    "dairy",
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Poached eggs and bacon on an English muffin, with hollandaise."
+  },
+  {
+   "id": "d16",
+   "name": "Avocado toast met spek",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "pork",
+    "bread",
+    "fresh",
+    "smoky",
+    "crispy"
+   ],
+   "contains": [
+    "gluten",
+    "pork",
+    "meat"
+   ],
+   "mayContain": [],
+   "about": "Avocado toast topped with bacon."
+  },
+  {
+   "id": "d17",
+   "name": "Omelet met zalm",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "egg",
+    "fish",
+    "creamy",
+    "light",
+    "smoky"
+   ],
+   "contains": [
+    "egg",
+    "fish",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Omelette with smoked salmon."
+  },
+  {
+   "id": "d18",
+   "name": "Turks brood met kroketten",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "bread",
+    "fried",
+    "crispy",
+    "sweet",
+    "rich"
+   ],
+   "contains": [
+    "gluten",
+    "nuts"
+   ],
+   "mayContain": [
+    "meat",
+    "dairy",
+    "egg"
+   ],
+   "about": "Turkish bread with Dutch croquettes, honey, walnuts and thyme."
+  },
+  {
+   "id": "d19",
+   "name": "Desem met gerookte zalm",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "fish",
+    "bread",
+    "smoky",
+    "sour",
+    "fresh"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Sourdough sandwich with smoked salmon, pickled onions and cucumber."
+  },
+  {
+   "id": "d20",
+   "name": "Turks brood met kip-pesto",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "poultry",
+    "bread",
+    "fresh",
+    "herby",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "meat"
+   ],
+   "mayContain": [
+    "nuts",
+    "dairy"
+   ],
+   "about": "Turkish bread with chicken pesto, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d21",
+   "name": "Focaccia met hummus",
+   "section": "main",
+   "price": "€ 8,50",
+   "features": [
+    "plant",
+    "bread",
+    "herby",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "sesame",
+    "egg"
+   ],
+   "about": "Focaccia with hummus, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d22",
+   "name": "Bagel met eiersalade",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "egg",
+    "bread",
+    "creamy",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Bagel filled with egg salad, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d23",
+   "name": "Desem met tonijnsalade",
+   "section": "main",
+   "price": "€ 8,00",
+   "features": [
+    "fish",
+    "bread",
+    "sweet",
+    "herby",
+    "fresh"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "nuts"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Sourdough with tuna salad, honey, walnuts and thyme."
+  },
+  {
+   "id": "d24",
+   "name": "Focaccia met gerookte zalm",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "fish",
+    "bread",
+    "smoky",
+    "salty",
+    "herby"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Focaccia with smoked salmon, capers, red onion and dill."
+  },
+  {
+   "id": "d25",
+   "name": "Croissant met kip-pesto",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "poultry",
+    "bread",
+    "crispy",
+    "herby",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "egg",
+    "meat"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Croissant with chicken pesto, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d26",
+   "name": "Focaccia met eiersalade",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "egg",
+    "bread",
+    "creamy",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "gluten"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Focaccia with egg salad, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d27",
+   "name": "Volkoren met carpaccio",
+   "section": "main",
+   "price": "€ 9,00",
+   "features": [
+    "beef",
+    "raw",
+    "bread",
+    "herby",
+    "fresh"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "gluten",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Wholegrain bread with thinly sliced raw beef, honey, walnuts and thyme."
+  },
+  {
+   "id": "d28",
+   "name": "Focaccia met carpaccio",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "beef",
+    "raw",
+    "bread",
+    "sour",
+    "salty"
+   ],
+   "contains": [
+    "beef",
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Focaccia with thinly sliced raw beef, pickled onions and cucumber."
+  },
+  {
+   "id": "d29",
+   "name": "Croissant met kroketten",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "fried",
+    "bread",
+    "crispy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat",
+    "egg"
+   ],
+   "about": "Croissant with Dutch croquettes, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d30",
+   "name": "Turks brood met gerookte zalm",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "fish",
+    "bread",
+    "smoky",
+    "salty",
+    "sour"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Turkish bread with smoked salmon, pickled onions and cucumber."
+  },
+  {
+   "id": "d31",
+   "name": "Desem met kip-pesto",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "poultry",
+    "bread",
+    "herby",
+    "fresh",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "meat"
+   ],
+   "mayContain": [
+    "nuts",
+    "dairy"
+   ],
+   "about": "Sourdough with chicken pesto, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d32",
+   "name": "Volkoren met pulled jackfruit",
+   "section": "main",
+   "price": "€ 11,00",
+   "features": [
+    "plant",
+    "bread",
+    "smoky",
+    "sweet",
+    "sour"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Wholegrain bread with pulled jackfruit, pickled onions and cucumber."
+  },
+  {
+   "id": "d33",
+   "name": "Turks brood met pulled jackfruit",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "plant",
+    "bread",
+    "smoky",
+    "sour",
+    "fresh"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Turkish bread with pulled jackfruit, pickled onions and cucumber."
+  },
+  {
+   "id": "d34",
+   "name": "Bagel met geitenkaas",
+   "section": "main",
+   "price": "€ 9,50",
+   "features": [
+    "cheese",
+    "bread",
+    "rich",
+    "creamy",
+    "herby"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "egg",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Bagel with goat cheese, truffle mayonnaise, Parmesan and pine nuts."
+  },
+  {
+   "id": "d35",
+   "name": "Volkoren met hummus",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "plant",
+    "bread",
+    "herby",
+    "fresh",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [
+    "sesame",
+    "egg"
+   ],
+   "about": "Wholegrain bread with hummus, rocket, tomato and mustard mayonnaise."
+  },
+  {
+   "id": "d36",
+   "name": "Turks brood met tonijnsalade",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "fish",
+    "bread",
+    "sweet",
+    "herby",
+    "fresh"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "nuts"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Turkish bread with tuna salad, honey, walnuts and thyme."
+  },
+  {
+   "id": "d37",
+   "name": "Volkoren met geitenkaas",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "cheese",
+    "bread",
+    "salty",
+    "sour",
+    "fresh"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Wholegrain bread with goat cheese, capers, red onion and dill."
+  },
+  {
+   "id": "d38",
+   "name": "Bowl burrata",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "cheese",
+    "creamy",
+    "light",
+    "fresh",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Creamy burrata cheese served with bread and butter."
+  },
+  {
+   "id": "d39",
+   "name": "Pompoensoep burrata",
+   "section": "starter",
+   "price": "€ 7,50",
+   "features": [
+    "plant",
+    "sweet",
+    "creamy",
+    "cheese",
+    "light"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Pumpkin soup served with burrata, bread and butter."
+  },
+  {
+   "id": "d40",
+   "name": "Linzensoep Caesar",
+   "section": "starter",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "herby",
+    "fresh",
+    "light",
+    "adventurous"
+   ],
+   "contains": [],
+   "mayContain": [
+    "dairy",
+    "fish",
+    "egg",
+    "gluten"
+   ],
+   "about": "Lentil soup with pomegranate and mint, in the Caesar style."
+  },
+  {
+   "id": "d41",
+   "name": "Linzensoep falafel",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "plant",
+    "herby",
+    "fresh",
+    "spicy",
+    "umami"
+   ],
+   "contains": [
+    "sesame",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Lentil soup with falafel, sesame, edamame and soy dressing."
+  },
+  {
+   "id": "d42",
+   "name": "Salade poke zalm",
+   "section": "starter",
+   "price": "€ 16,50",
+   "features": [
+    "fish",
+    "raw",
+    "fresh",
+    "light",
+    "umami"
+   ],
+   "contains": [
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Salad with poke-style raw salmon and croutons."
+  },
+  {
+   "id": "d43",
+   "name": "Tomatensoep burrata",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "sweet",
+    "sour",
+    "creamy",
+    "cheese"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Tomato soup served with burrata, bread and butter."
+  },
+  {
+   "id": "d44",
+   "name": "Pompoensoep met gember en kokos",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "plant",
+    "sweet",
+    "spicy",
+    "creamy",
+    "fresh"
+   ],
+   "contains": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Pumpkin soup with ginger and coconut, served with croutons."
+  },
+  {
+   "id": "d45",
+   "name": "Salade burrata",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "cheese",
+    "fresh",
+    "light",
+    "creamy",
+    "herby"
+   ],
+   "contains": [
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Salad with burrata, served with bread and butter."
+  },
+  {
+   "id": "d46",
+   "name": "Salade falafel",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "plant",
+    "herby",
+    "fresh",
+    "light",
+    "umami"
+   ],
+   "contains": [
+    "sesame",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Salad with falafel, sesame, edamame and soy dressing."
+  }
+ ]
+}

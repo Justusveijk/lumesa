@@ -1,0 +1,1232 @@
+{
+ "place": "Izakaya Kumo",
+ "sharing": true,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Takoyaki with miso",
+   "section": "starter",
+   "price": "€ 14,50",
+   "features": [
+    "shellfish",
+    "fried",
+    "umami",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "shellfish",
+    "egg",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "fish",
+    "sesame"
+   ],
+   "about": "Crispy-outside batter balls with diced octopus, here finished with miso."
+  },
+  {
+   "id": "d1",
+   "name": "Ebi tempura with ponzu",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "shellfish",
+    "fried",
+    "crispy",
+    "light",
+    "sour"
+   ],
+   "contains": [
+    "shellfish",
+    "gluten",
+    "egg",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "recommended": true,
+   "about": "Prawns in a light crisp batter, served with ponzu, a citrus and soy dipping sauce."
+  },
+  {
+   "id": "d2",
+   "name": "Edamame with yuzu salt",
+   "section": "starter",
+   "price": "€ 8,50",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "salty",
+    "sour"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [],
+   "recommended": true,
+   "about": "Steamed young soybeans in the pod, sprinkled with yuzu citrus salt."
+  },
+  {
+   "id": "d3",
+   "name": "Tsukune beef",
+   "section": "starter",
+   "price": "€ 11,00",
+   "features": [
+    "beef",
+    "grilled",
+    "umami",
+    "sweet",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "egg",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten",
+    "sesame"
+   ],
+   "about": "Minced beef meatballs grilled on skewers, glazed with a sweet soy sauce."
+  },
+  {
+   "id": "d4",
+   "name": "Tsukune spicy",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "spicy",
+    "sweet",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "egg",
+    "soy"
+   ],
+   "mayContain": [
+    "gluten",
+    "sesame"
+   ],
+   "about": "Japanese chicken meatballs grilled on skewers with a spicy glaze."
+  },
+  {
+   "id": "d5",
+   "name": "Karaage spicy",
+   "section": "starter",
+   "price": "€ 10,50",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "spicy",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "about": "Japanese fried chicken marinated in soy and ginger, coated and fried, with chilli."
+  },
+  {
+   "id": "d6",
+   "name": "Gyoza with yuzu salt",
+   "section": "starter",
+   "price": "€ 5,50",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "light",
+    "sour"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Pan-fried pork dumplings, crispy on the bottom, served with a yuzu citrus salt."
+  },
+  {
+   "id": "d7",
+   "name": "Karaage with yuzu salt",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "light",
+    "sour"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "about": "Japanese fried chicken marinated in soy and ginger, served with a yuzu citrus salt."
+  },
+  {
+   "id": "d8",
+   "name": "Tataki vegetable",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "plant",
+    "grilled",
+    "fresh",
+    "smoky",
+    "light"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Vegetables quickly seared, then sliced and served in the style of tataki with a light dressing."
+  },
+  {
+   "id": "d9",
+   "name": "Korokke spicy",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "fried",
+    "crispy",
+    "spicy",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy",
+    "meat"
+   ],
+   "about": "Japanese potato croquette, breadcrumbed and fried, served with a spicy seasoning."
+  },
+  {
+   "id": "d10",
+   "name": "Takoyaki spicy",
+   "section": "starter",
+   "price": "€ 5,50",
+   "features": [
+    "shellfish",
+    "fried",
+    "spicy",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "shellfish",
+    "egg",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "fish",
+    "sesame"
+   ],
+   "about": "Batter balls with diced octopus, crisp outside and soft inside, with a spicy topping."
+  },
+  {
+   "id": "d11",
+   "name": "Karaage beef",
+   "section": "starter",
+   "price": "€ 6,50",
+   "features": [
+    "beef",
+    "fried",
+    "crispy",
+    "salty",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "recommended": true,
+   "about": "Japanese fried beef bites, marinated in soy and ginger, coated and fried until crisp."
+  },
+  {
+   "id": "d12",
+   "name": "Gyoza spicy",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "spicy",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Pan-fried pork dumplings, crispy on the bottom, with a spicy dipping sauce."
+  },
+  {
+   "id": "d13",
+   "name": "Tataki salmon",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "fish",
+    "grilled",
+    "light",
+    "salty",
+    "umami"
+   ],
+   "contains": [
+    "fish",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "recommended": true,
+   "about": "Salmon seared on the outside and left raw inside, thinly sliced, with a soy-citrus dressing."
+  },
+  {
+   "id": "d14",
+   "name": "Edamame salmon",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "fish",
+    "fresh",
+    "salty",
+    "umami",
+    "light"
+   ],
+   "contains": [
+    "fish",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Steamed edamame soybeans served with salmon."
+  },
+  {
+   "id": "d15",
+   "name": "Tataki with kewpie",
+   "section": "starter",
+   "price": "€ 9,50",
+   "features": [
+    "grilled",
+    "creamy",
+    "umami",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "egg",
+    "soy"
+   ],
+   "mayContain": [
+    "fish",
+    "meat",
+    "sesame"
+   ],
+   "recommended": true,
+   "about": "Seared, thinly sliced protein served with Kewpie, a creamy Japanese mayonnaise."
+  },
+  {
+   "id": "d16",
+   "name": "Tsukune with yuzu salt",
+   "section": "starter",
+   "price": "€ 5,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "light",
+    "sour",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "egg"
+   ],
+   "mayContain": [
+    "soy",
+    "gluten"
+   ],
+   "recommended": true,
+   "about": "Japanese chicken meatballs grilled on skewers, served with a yuzu citrus salt."
+  },
+  {
+   "id": "d17",
+   "name": "Korokke with kewpie",
+   "section": "starter",
+   "price": "€ 10,50",
+   "features": [
+    "fried",
+    "crispy",
+    "creamy",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy",
+    "meat",
+    "fish"
+   ],
+   "about": "Japanese potato croquette, breadcrumbed and fried, served with creamy Kewpie mayonnaise."
+  },
+  {
+   "id": "d18",
+   "name": "Nasu dengaku with yuzu salt",
+   "section": "starter",
+   "price": "€ 16,00",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "umami",
+    "smoky"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled aubergine halves with a sweet miso glaze, finished with yuzu salt."
+  },
+  {
+   "id": "d19",
+   "name": "Gyoza with miso",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Pan-fried pork dumplings, crispy on the bottom, served with a savoury miso sauce."
+  },
+  {
+   "id": "d20",
+   "name": "Takoyaki beef",
+   "section": "starter",
+   "price": "€ 5,00",
+   "features": [
+    "beef",
+    "fried",
+    "crispy",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "egg",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Takoyaki batter balls made with beef, crisp outside and soft inside."
+  },
+  {
+   "id": "d21",
+   "name": "Tataki with ponzu",
+   "section": "starter",
+   "price": "€ 12,50",
+   "features": [
+    "grilled",
+    "light",
+    "sour",
+    "salty",
+    "umami"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "fish",
+    "meat",
+    "sesame"
+   ],
+   "about": "Seared, thinly sliced protein served with ponzu, a citrus and soy dipping sauce."
+  },
+  {
+   "id": "d22",
+   "name": "Gyoza with ponzu",
+   "section": "starter",
+   "price": "€ 13,00",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "sour",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Pan-fried pork dumplings, crispy on the bottom, served with a citrus and soy ponzu sauce."
+  },
+  {
+   "id": "d23",
+   "name": "Agedashi tofu pork",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "pork",
+    "fried",
+    "umami",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "soy",
+    "fish"
+   ],
+   "mayContain": [],
+   "about": "Deep-fried tofu served in a savoury dashi broth, here with pork."
+  },
+  {
+   "id": "d24",
+   "name": "Takoyaki with ponzu",
+   "section": "starter",
+   "price": "€ 6,50",
+   "features": [
+    "shellfish",
+    "fried",
+    "sour",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "shellfish",
+    "egg",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "fish",
+    "sesame"
+   ],
+   "about": "Batter balls with diced octopus, crisp outside and soft inside, served with ponzu."
+  },
+  {
+   "id": "d25",
+   "name": "Karaage with ponzu",
+   "section": "starter",
+   "price": "€ 15,00",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "sour",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "about": "Japanese fried chicken coated and fried crisp, served with a citrus and soy ponzu sauce."
+  },
+  {
+   "id": "d26",
+   "name": "Karaage with miso",
+   "section": "starter",
+   "price": "€ 6,00",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "recommended": true,
+   "about": "Japanese fried chicken marinated in soy and ginger, served with a savoury miso sauce."
+  },
+  {
+   "id": "d27",
+   "name": "Korokke with yuzu salt",
+   "section": "starter",
+   "price": "€ 8,00",
+   "features": [
+    "fried",
+    "crispy",
+    "light",
+    "sour",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy",
+    "meat"
+   ],
+   "about": "Japanese potato croquette, breadcrumbed and fried, served with a yuzu citrus salt."
+  },
+  {
+   "id": "d28",
+   "name": "Agedashi tofu beef",
+   "section": "starter",
+   "price": "€ 13,50",
+   "features": [
+    "beef",
+    "fried",
+    "umami",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "soy",
+    "fish"
+   ],
+   "mayContain": [],
+   "recommended": true,
+   "about": "Deep-fried tofu served in a savoury dashi broth, here with beef."
+  },
+  {
+   "id": "d29",
+   "name": "Ebi tempura pork",
+   "section": "starter",
+   "price": "€ 15,00",
+   "features": [
+    "shellfish",
+    "fried",
+    "crispy",
+    "light",
+    "salty"
+   ],
+   "contains": [
+    "shellfish",
+    "meat",
+    "pork",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "recommended": true,
+   "about": "Prawn and pork in a light batter, fried until crisp."
+  },
+  {
+   "id": "d30",
+   "name": "Shiitake with shichimi",
+   "section": "starter",
+   "price": "€ 21,00",
+   "features": [
+    "plant",
+    "grilled",
+    "smoky",
+    "umami",
+    "spicy"
+   ],
+   "contains": [],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled shiitake mushrooms sprinkled with shichimi, a Japanese seven-spice chilli blend."
+  },
+  {
+   "id": "d31",
+   "name": "Yakitori saikyo miso",
+   "section": "starter",
+   "price": "€ 20,50",
+   "features": [
+    "poultry",
+    "grilled",
+    "sweet",
+    "umami",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled chicken skewer brushed with saikyo miso, a sweet white miso paste."
+  },
+  {
+   "id": "d32",
+   "name": "Black cod with shichimi",
+   "section": "starter",
+   "price": "€ 9,00",
+   "features": [
+    "fish",
+    "grilled",
+    "rich",
+    "umami",
+    "spicy"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Grilled black cod piece, rich and soft, with shichimi chilli spice."
+  },
+  {
+   "id": "d33",
+   "name": "Octopus with shichimi",
+   "section": "starter",
+   "price": "€ 22,50",
+   "features": [
+    "shellfish",
+    "grilled",
+    "smoky",
+    "spicy",
+    "umami"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled octopus piece dusted with shichimi, a Japanese seven-spice chilli blend."
+  },
+  {
+   "id": "d34",
+   "name": "Shiitake with tare",
+   "section": "starter",
+   "price": "€ 18,50",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Grilled shiitake mushroom brushed with tare, a sweet soy glaze."
+  },
+  {
+   "id": "d35",
+   "name": "Shiitake with butter soy",
+   "section": "starter",
+   "price": "€ 12,50",
+   "features": [
+    "plant",
+    "grilled",
+    "rich",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "soy",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Grilled shiitake mushrooms finished with butter and soy sauce."
+  },
+  {
+   "id": "d36",
+   "name": "Pork belly yakiniku",
+   "section": "starter",
+   "price": "€ 8,50",
+   "features": [
+    "pork",
+    "grilled",
+    "sweet",
+    "smoky",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Sliced pork belly grilled in a sweet soy yakiniku marinade."
+  },
+  {
+   "id": "d37",
+   "name": "Shiitake yakiniku",
+   "section": "starter",
+   "price": "€ 23,00",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "smoky",
+    "umami"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled shiitake mushroom in a sweet, savoury yakiniku marinade."
+  },
+  {
+   "id": "d38",
+   "name": "Asparagus saikyo miso",
+   "section": "starter",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "umami",
+    "fresh"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled asparagus brushed with saikyo miso, a sweet white miso paste."
+  },
+  {
+   "id": "d39",
+   "name": "Corn with tare",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "salty",
+    "smoky"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "gluten",
+    "sesame"
+   ],
+   "about": "Grilled corn on the cob glazed with tare, a sweet soy sauce."
+  },
+  {
+   "id": "d40",
+   "name": "Black cod yakiniku",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "fish",
+    "grilled",
+    "sweet",
+    "rich",
+    "umami"
+   ],
+   "contains": [
+    "fish",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Black cod grilled with a sweet soy yakiniku glaze."
+  },
+  {
+   "id": "d41",
+   "name": "Chicken skin with tare",
+   "section": "starter",
+   "price": "€ 13,50",
+   "features": [
+    "poultry",
+    "grilled",
+    "sweet",
+    "salty",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Grilled chicken skin skewers glazed with tare, a sweet soy sauce."
+  },
+  {
+   "id": "d42",
+   "name": "Pork belly with shichimi",
+   "section": "starter",
+   "price": "€ 10,00",
+   "features": [
+    "pork",
+    "grilled",
+    "spicy",
+    "rich",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled pork belly piece seasoned with shichimi, a Japanese seven-spice chilli blend."
+  },
+  {
+   "id": "d43",
+   "name": "Wagyu yakiniku",
+   "section": "starter",
+   "price": "€ 12,50",
+   "features": [
+    "beef",
+    "grilled",
+    "rich",
+    "sweet",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Japanese wagyu beef, sliced and grilled in a sweet soy yakiniku marinade."
+  },
+  {
+   "id": "d44",
+   "name": "Octopus skewer",
+   "section": "starter",
+   "price": "€ 16,50",
+   "features": [
+    "shellfish",
+    "grilled",
+    "smoky",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "shellfish"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Grilled octopus pieces on a skewer."
+  },
+  {
+   "id": "d45",
+   "name": "Chicken skin yakiniku",
+   "section": "starter",
+   "price": "€ 20,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "sweet",
+    "rich",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled chicken skin skewers in a sweet soy yakiniku marinade."
+  },
+  {
+   "id": "d46",
+   "name": "Yakitori with tare",
+   "section": "starter",
+   "price": "€ 23,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "sweet",
+    "umami",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "gluten"
+   ],
+   "about": "Grilled chicken skewer glazed with tare, a sweet soy sauce."
+  },
+  {
+   "id": "d47",
+   "name": "Chicken skin skewer",
+   "section": "starter",
+   "price": "€ 17,50",
+   "features": [
+    "poultry",
+    "grilled",
+    "salty",
+    "rich",
+    "crispy"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Grilled chicken skin on skewers, crisp and rich with a simple seasoning."
+  },
+  {
+   "id": "d48",
+   "name": "Wagyu with shichimi",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "grilled",
+    "rich",
+    "spicy",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "beef"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Grilled Japanese wagyu beef seasoned with shichimi, a Japanese seven-spice chilli blend."
+  },
+  {
+   "id": "d49",
+   "name": "Black cod saikyo miso",
+   "section": "starter",
+   "price": "€ 19,00",
+   "features": [
+    "fish",
+    "grilled",
+    "sweet",
+    "rich",
+    "umami"
+   ],
+   "contains": [
+    "fish",
+    "soy"
+   ],
+   "mayContain": [
+    "sesame"
+   ],
+   "about": "Black cod fillet grilled with saikyo miso, a sweet white miso paste."
+  },
+  {
+   "id": "d50",
+   "name": "Chicken skin with butter soy",
+   "section": "starter",
+   "price": "€ 14,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "rich",
+    "salty",
+    "umami"
+   ],
+   "contains": [
+    "meat",
+    "soy",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Grilled chicken skin skewers finished with butter and soy sauce."
+  },
+  {
+   "id": "d51",
+   "name": "Yakitori with shichimi",
+   "section": "starter",
+   "price": "€ 7,00",
+   "features": [
+    "poultry",
+    "grilled",
+    "spicy",
+    "smoky",
+    "umami"
+   ],
+   "contains": [
+    "meat"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Grilled chicken skewer seasoned with shichimi, a Japanese seven-spice chilli blend."
+  },
+  {
+   "id": "d52",
+   "name": "Salmon maki",
+   "section": "main",
+   "price": "€ 11,50",
+   "features": [
+    "fish",
+    "fresh",
+    "light",
+    "umami",
+    "classic"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Sushi rice and salmon rolled in seaweed."
+  },
+  {
+   "id": "d53",
+   "name": "Yellowtail aburi",
+   "section": "main",
+   "price": "€ 21,50",
+   "features": [
+    "fish",
+    "grilled",
+    "fresh",
+    "rich",
+    "umami"
+   ],
+   "contains": [
+    "fish"
+   ],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Yellowtail on sushi rice, with the top flame-seared for a smoky finish."
+  },
+  {
+   "id": "d54",
+   "name": "Avocado nigiri",
+   "section": "main",
+   "price": "€ 19,50",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "creamy",
+    "umami"
+   ],
+   "contains": [],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Hand-pressed sushi rice topped with slices of avocado."
+  },
+  {
+   "id": "d55",
+   "name": "Eel aburi",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "fish",
+    "grilled",
+    "sweet",
+    "rich",
+    "smoky"
+   ],
+   "contains": [
+    "fish",
+    "soy"
+   ],
+   "mayContain": [
+    "egg",
+    "sesame"
+   ],
+   "about": "Flame-seared eel with a sweet soy glaze over sushi rice."
+  }
+ ]
+}

@@ -1,0 +1,2335 @@
+{
+ "place": "Burger & Bier Utrecht",
+ "sharing": false,
+ "dishes": [
+  {
+   "id": "d0",
+   "name": "Double smash",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "beef",
+    "bread",
+    "grilled",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Two smashed beef patties on brioche with pickles and house sauce."
+  },
+  {
+   "id": "d1",
+   "name": "Classic smash",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "beef",
+    "bread",
+    "grilled",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Smashed beef patty on brioche with pickles and house sauce."
+  },
+  {
+   "id": "d2",
+   "name": "Blue cheese deluxe",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "cheese",
+    "rich",
+    "umami",
+    "bread"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with blue cheese on brioche. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d3",
+   "name": "Double burger",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "beef",
+    "cheese",
+    "crispy",
+    "bread",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Two beef patties with melted cheddar and crispy onion."
+  },
+  {
+   "id": "d4",
+   "name": "Mushroom swiss burger",
+   "section": "main",
+   "price": "€ 17,00",
+   "features": [
+    "beef",
+    "cheese",
+    "umami",
+    "crispy",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Beef burger with sautéed mushrooms, Swiss-style cheese and crispy onion."
+  },
+  {
+   "id": "d5",
+   "name": "Chicken smash",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "poultry",
+    "cheese",
+    "crispy",
+    "bread",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Smashed chicken patty with cheddar and crispy onion."
+  },
+  {
+   "id": "d6",
+   "name": "Mushroom swiss deluxe",
+   "section": "main",
+   "price": "€ 17,00",
+   "features": [
+    "beef",
+    "cheese",
+    "umami",
+    "rich",
+    "bread"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with mushrooms and Swiss-style cheese on brioche, pickles and house sauce."
+  },
+  {
+   "id": "d7",
+   "name": "Smokey BBQ burger",
+   "section": "main",
+   "price": "€ 19,00",
+   "features": [
+    "beef",
+    "smoky",
+    "sweet",
+    "rich",
+    "bread"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with smoky barbecue sauce on brioche with pickles and house sauce."
+  },
+  {
+   "id": "d8",
+   "name": "Jalapeño smash",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "spicy",
+    "cheese",
+    "crispy",
+    "grilled"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Smashed beef patty with spicy jalapeños, cheddar and crispy onion."
+  },
+  {
+   "id": "d9",
+   "name": "Truffle stack",
+   "section": "main",
+   "price": "€ 15,50",
+   "features": [
+    "beef",
+    "cheese",
+    "rich",
+    "umami",
+    "crispy"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Stacked beef patties with truffle flavour, cheddar and crispy onion."
+  },
+  {
+   "id": "d10",
+   "name": "Bacon burger",
+   "section": "main",
+   "price": "€ 21,00",
+   "features": [
+    "beef",
+    "pork",
+    "smoky",
+    "salty",
+    "cheese"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Beef burger topped with crispy bacon, cheddar and crispy onion."
+  },
+  {
+   "id": "d11",
+   "name": "Truffle deluxe",
+   "section": "main",
+   "price": "€ 16,00",
+   "features": [
+    "beef",
+    "umami",
+    "rich",
+    "bread",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with truffle flavour on brioche, pickles and house sauce."
+  },
+  {
+   "id": "d12",
+   "name": "Chicken stack",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "poultry",
+    "cheese",
+    "crispy",
+    "fried",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Stacked chicken patties with cheddar and crispy onion."
+  },
+  {
+   "id": "d13",
+   "name": "Mushroom swiss smash",
+   "section": "main",
+   "price": "€ 19,50",
+   "features": [
+    "beef",
+    "umami",
+    "cheese",
+    "grilled",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Smashed beef patty with mushrooms and Swiss-style cheese. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d14",
+   "name": "Truffle burger",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "beef",
+    "umami",
+    "cheese",
+    "crispy",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Beef burger with truffle flavour, cheddar and crispy onion."
+  },
+  {
+   "id": "d15",
+   "name": "Truffle smash",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "beef",
+    "umami",
+    "grilled",
+    "bread",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Smashed beef patty with truffle flavour on brioche, pickles and house sauce."
+  },
+  {
+   "id": "d16",
+   "name": "Beyond deluxe",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "plant",
+    "cheese",
+    "crispy",
+    "bread",
+    "light"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg",
+    "soy"
+   ],
+   "about": "Plant-based Beyond patty with cheddar and crispy onion."
+  },
+  {
+   "id": "d17",
+   "name": "Classic deluxe",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "beef",
+    "bread",
+    "salty",
+    "sour",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Beef burger on brioche with pickles and house sauce."
+  },
+  {
+   "id": "d18",
+   "name": "Double deluxe",
+   "section": "main",
+   "price": "€ 14,00",
+   "features": [
+    "beef",
+    "bread",
+    "rich",
+    "salty",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Two beef patties on brioche with pickles and house sauce. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d19",
+   "name": "Jalapeño deluxe",
+   "section": "main",
+   "price": "€ 17,50",
+   "features": [
+    "beef",
+    "spicy",
+    "sour",
+    "bread",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with spicy jalapeños on brioche, pickles and house sauce."
+  },
+  {
+   "id": "d20",
+   "name": "Beyond burger",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "plant",
+    "cheese",
+    "crispy",
+    "bread",
+    "light"
+   ],
+   "contains": [
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg",
+    "soy"
+   ],
+   "about": "Plant-based Beyond patty with cheddar and crispy onion."
+  },
+  {
+   "id": "d21",
+   "name": "Bacon smash",
+   "section": "main",
+   "price": "€ 15,50",
+   "features": [
+    "beef",
+    "pork",
+    "smoky",
+    "salty",
+    "grilled"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "pork",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Smashed beef patty with crispy bacon and cheddar. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d22",
+   "name": "Fish smash",
+   "section": "main",
+   "price": "€ 13,00",
+   "features": [
+    "fish",
+    "fried",
+    "bread",
+    "sour",
+    "light"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Smashed fish patty on brioche with pickles and house sauce."
+  },
+  {
+   "id": "d23",
+   "name": "Cheese stack",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "beef",
+    "cheese",
+    "crispy",
+    "rich",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Stacked beef patties with melted cheddar and crispy onion."
+  },
+  {
+   "id": "d24",
+   "name": "Smokey BBQ smash",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "beef",
+    "smoky",
+    "sweet",
+    "grilled",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Smashed beef patty with smoky barbecue sauce. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d25",
+   "name": "Fish burger",
+   "section": "main",
+   "price": "€ 17,50",
+   "features": [
+    "fish",
+    "fried",
+    "crispy",
+    "bread",
+    "classic"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Fried fish fillet burger in a bun. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d26",
+   "name": "Chicken deluxe",
+   "section": "main",
+   "price": "€ 19,50",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "bread",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Chicken burger on a bun with house sauce. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d27",
+   "name": "Cheese burger",
+   "section": "main",
+   "price": "€ 19,50",
+   "features": [
+    "beef",
+    "cheese",
+    "crispy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "gluten",
+    "dairy"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Beef burger with melted cheddar and crispy onion."
+  },
+  {
+   "id": "d28",
+   "name": "Bacon deluxe",
+   "section": "main",
+   "price": "€ 14,50",
+   "features": [
+    "beef",
+    "pork",
+    "smoky",
+    "salty",
+    "bread"
+   ],
+   "contains": [
+    "meat",
+    "beef",
+    "pork",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Beef burger with crispy bacon on brioche, pickles and house sauce."
+  },
+  {
+   "id": "d29",
+   "name": "Fish deluxe",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "fish",
+    "fried",
+    "crispy",
+    "bread",
+    "light"
+   ],
+   "contains": [
+    "fish",
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Fried fish burger in a bun. Can be ordered with fries for €3 more."
+  },
+  {
+   "id": "d30",
+   "name": "Wings bbq",
+   "section": "side",
+   "price": "€ 12,00",
+   "features": [
+    "poultry",
+    "fried",
+    "sweet",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg",
+    "soy"
+   ],
+   "about": "Chicken wings glazed in barbecue sauce."
+  },
+  {
+   "id": "d31",
+   "name": "Sweet potato fries",
+   "section": "side",
+   "price": "€ 7,50",
+   "features": [
+    "plant",
+    "fried",
+    "sweet",
+    "crispy",
+    "light"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Crispy fried sweet potato sticks."
+  },
+  {
+   "id": "d32",
+   "name": "Wings vegan",
+   "section": "side",
+   "price": "€ 4,50",
+   "features": [
+    "plant",
+    "fried",
+    "crispy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "gluten",
+    "soy"
+   ],
+   "mayContain": [],
+   "about": "Plant-based wings, fried and crispy."
+  },
+  {
+   "id": "d33",
+   "name": "Coleslaw vegan",
+   "section": "side",
+   "price": "€ 11,50",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "creamy",
+    "sour"
+   ],
+   "contains": [],
+   "mayContain": [
+    "soy"
+   ],
+   "about": "Vegan shredded cabbage slaw in a creamy dressing."
+  },
+  {
+   "id": "d34",
+   "name": "Loaded fries bbq",
+   "section": "side",
+   "price": "€ 12,00",
+   "features": [
+    "fried",
+    "smoky",
+    "sweet",
+    "salty",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [
+    "meat",
+    "beef",
+    "pork",
+    "gluten"
+   ],
+   "about": "Fries topped with barbecue sauce and melted cheese."
+  },
+  {
+   "id": "d35",
+   "name": "Onion rings",
+   "section": "side",
+   "price": "€ 5,00",
+   "features": [
+    "fried",
+    "crispy",
+    "salty",
+    "classic",
+    "light"
+   ],
+   "contains": [
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Battered and fried onion rings."
+  },
+  {
+   "id": "d36",
+   "name": "Mac & cheese bbq",
+   "section": "side",
+   "price": "€ 6,50",
+   "features": [
+    "pasta",
+    "cheese",
+    "creamy",
+    "smoky",
+    "rich"
+   ],
+   "contains": [
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Macaroni in cheese sauce, topped with barbecue sauce."
+  },
+  {
+   "id": "d37",
+   "name": "Sweet potato fries chili cheese",
+   "section": "side",
+   "price": "€ 4,00",
+   "features": [
+    "plant",
+    "fried",
+    "spicy",
+    "cheese",
+    "sweet"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Sweet potato fries topped with chili and melted cheese."
+  },
+  {
+   "id": "d38",
+   "name": "Fries",
+   "section": "side",
+   "price": "€ 8,00",
+   "features": [
+    "plant",
+    "fried",
+    "salty",
+    "crispy",
+    "classic"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Classic crispy fried potato fries."
+  },
+  {
+   "id": "d39",
+   "name": "Fries vegan",
+   "section": "side",
+   "price": "€ 12,00",
+   "features": [
+    "plant",
+    "fried",
+    "salty",
+    "crispy",
+    "light"
+   ],
+   "contains": [],
+   "mayContain": [],
+   "about": "Vegan crispy fried potato fries."
+  },
+  {
+   "id": "d40",
+   "name": "Mac & cheese with pulled pork",
+   "section": "side",
+   "price": "€ 5,50",
+   "features": [
+    "pork",
+    "pasta",
+    "cheese",
+    "creamy",
+    "smoky"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "dairy",
+    "egg"
+   ],
+   "mayContain": [],
+   "about": "Macaroni in cheese sauce topped with smoky pulled pork."
+  },
+  {
+   "id": "d41",
+   "name": "Sweet potato fries with pulled pork",
+   "section": "side",
+   "price": "€ 4,50",
+   "features": [
+    "pork",
+    "fried",
+    "sweet",
+    "smoky",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork"
+   ],
+   "mayContain": [],
+   "about": "Sweet potato fries topped with smoky pulled pork."
+  },
+  {
+   "id": "d42",
+   "name": "Coleslaw",
+   "section": "side",
+   "price": "€ 11,50",
+   "features": [
+    "fresh",
+    "creamy",
+    "light",
+    "sour",
+    "classic"
+   ],
+   "contains": [
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Shredded cabbage and carrot in a creamy dressing."
+  },
+  {
+   "id": "d43",
+   "name": "Corn ribs truffle-parmesan",
+   "section": "side",
+   "price": "€ 7,50",
+   "features": [
+    "plant",
+    "grilled",
+    "umami",
+    "cheese",
+    "rich"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Corn cob pieces with truffle flavour and parmesan."
+  },
+  {
+   "id": "d44",
+   "name": "Onion rings with pulled pork",
+   "section": "side",
+   "price": "€ 10,00",
+   "features": [
+    "pork",
+    "fried",
+    "crispy",
+    "smoky",
+    "salty"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten",
+    "egg"
+   ],
+   "mayContain": [
+    "dairy"
+   ],
+   "about": "Fried onion rings served with smoky pulled pork."
+  },
+  {
+   "id": "d45",
+   "name": "Onion rings vegan",
+   "section": "side",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "fried",
+    "crispy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Vegan battered and fried onion rings."
+  },
+  {
+   "id": "d46",
+   "name": "Corn ribs bbq",
+   "section": "side",
+   "price": "€ 10,00",
+   "features": [
+    "plant",
+    "grilled",
+    "smoky",
+    "sweet"
+   ],
+   "contains": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Corn cob pieces glazed with barbecue sauce."
+  },
+  {
+   "id": "d47",
+   "name": "Wings chili cheese",
+   "section": "side",
+   "price": "€ 7,50",
+   "features": [
+    "poultry",
+    "fried",
+    "spicy",
+    "cheese",
+    "creamy"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Chicken wings with chili and melted cheese sauce."
+  },
+  {
+   "id": "d48",
+   "name": "Wings with pulled pork",
+   "section": "side",
+   "price": "€ 9,00",
+   "features": [
+    "poultry",
+    "pork",
+    "fried",
+    "smoky",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "pork",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Chicken wings served with smoky pulled pork."
+  },
+  {
+   "id": "d49",
+   "name": "Corn ribs vegan",
+   "section": "side",
+   "price": "€ 9,00",
+   "features": [
+    "plant",
+    "grilled",
+    "sweet",
+    "smoky",
+    "light"
+   ],
+   "contains": [],
+   "mayContain": [
+    "gluten"
+   ],
+   "about": "Vegan corn cob pieces, grilled and seasoned."
+  },
+  {
+   "id": "d50",
+   "name": "Wings truffle-parmesan",
+   "section": "side",
+   "price": "€ 4,00",
+   "features": [
+    "poultry",
+    "fried",
+    "umami",
+    "cheese",
+    "rich"
+   ],
+   "contains": [
+    "meat",
+    "dairy",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Chicken wings with truffle flavour and parmesan."
+  },
+  {
+   "id": "d51",
+   "name": "Wings",
+   "section": "side",
+   "price": "€ 5,00",
+   "features": [
+    "poultry",
+    "fried",
+    "crispy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "meat",
+    "gluten"
+   ],
+   "mayContain": [
+    "egg"
+   ],
+   "about": "Plain crispy fried chicken wings."
+  },
+  {
+   "id": "d52",
+   "name": "Buddha with tofu",
+   "section": "main",
+   "price": "€ 16,00",
+   "features": [
+    "plant",
+    "fresh",
+    "light",
+    "herby",
+    "sour"
+   ],
+   "contains": [
+    "soy"
+   ],
+   "mayContain": [
+    "sesame",
+    "nuts"
+   ],
+   "about": "Fresh salad with crispy tofu and vegetables."
+  },
+  {
+   "id": "d53",
+   "name": "Caesar bowl",
+   "section": "main",
+   "price": "€ 15,00",
+   "features": [
+    "fresh",
+    "creamy",
+    "salty",
+    "umami",
+    "light"
+   ],
+   "contains": [
+    "egg",
+    "dairy",
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Romaine lettuce, parmesan, croutons and Caesar dressing in a bowl."
+  },
+  {
+   "id": "d54",
+   "name": "Cobb with tofu",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "plant",
+    "fresh",
+    "creamy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "egg",
+    "dairy",
+    "soy"
+   ],
+   "mayContain": [],
+   "about": "Cobb salad with tofu, egg, avocado and cheese."
+  },
+  {
+   "id": "d55",
+   "name": "Caesar with chicken",
+   "section": "main",
+   "price": "€ 16,00",
+   "features": [
+    "poultry",
+    "fresh",
+    "creamy",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "meat",
+    "egg",
+    "dairy",
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Caesar salad with grilled chicken, parmesan and croutons."
+  },
+  {
+   "id": "d56",
+   "name": "Caesar salad",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "fresh",
+    "creamy",
+    "salty",
+    "umami",
+    "light"
+   ],
+   "contains": [
+    "egg",
+    "dairy",
+    "fish",
+    "gluten"
+   ],
+   "mayContain": [],
+   "about": "Romaine lettuce, parmesan, croutons and Caesar dressing."
+  },
+  {
+   "id": "d57",
+   "name": "Greek salad",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "fresh",
+    "herby",
+    "salty",
+    "sour",
+    "light"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Tomato, cucumber, olives and feta with oregano dressing."
+  },
+  {
+   "id": "d58",
+   "name": "Buddha bowl",
+   "section": "main",
+   "price": "€ 12,00",
+   "features": [
+    "plant",
+    "fresh",
+    "herby",
+    "light",
+    "sweet"
+   ],
+   "contains": [],
+   "mayContain": [
+    "soy",
+    "sesame"
+   ],
+   "about": "Vegetable and grain bowl with a fresh dressing."
+  },
+  {
+   "id": "d59",
+   "name": "Greek with chicken",
+   "section": "main",
+   "price": "€ 15,50",
+   "features": [
+    "poultry",
+    "fresh",
+    "herby",
+    "salty",
+    "light"
+   ],
+   "contains": [
+    "meat",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Greek salad with grilled chicken and feta."
+  },
+  {
+   "id": "d60",
+   "name": "Greek bowl",
+   "section": "main",
+   "price": "€ 12,50",
+   "features": [
+    "fresh",
+    "herby",
+    "salty",
+    "sour",
+    "light"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Greek-style bowl with vegetables, olives and feta."
+  },
+  {
+   "id": "d61",
+   "name": "Cobb bowl",
+   "section": "main",
+   "price": "€ 13,50",
+   "features": [
+    "fresh",
+    "creamy",
+    "salty",
+    "smoky",
+    "rich"
+   ],
+   "contains": [
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [
+    "meat"
+   ],
+   "about": "Cobb salad bowl with egg, avocado and cheese, often with chicken and bacon."
+  },
+  {
+   "id": "d62",
+   "name": "Cookie dough peanut butter",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "rich",
+    "baked",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Cookie dough dessert with peanut butter and milk shake."
+  },
+  {
+   "id": "d63",
+   "name": "Cookie dough salted caramel",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "salty",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Cookie dough dessert with salted caramel."
+  },
+  {
+   "id": "d64",
+   "name": "Sundae vanilla",
+   "section": "dessert",
+   "price": "€ 7,50",
+   "features": [
+    "sweet",
+    "creamy",
+    "light",
+    "classic",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Vanilla ice cream sundae."
+  },
+  {
+   "id": "d65",
+   "name": "Brownie chocolate",
+   "section": "dessert",
+   "price": "€ 8,00",
+   "features": [
+    "sweet",
+    "rich",
+    "baked",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Chocolate brownie with ice cream and chocolate sauce."
+  },
+  {
+   "id": "d66",
+   "name": "Milkshake salted caramel",
+   "section": "dessert",
+   "price": "€ 6,50",
+   "features": [
+    "sweet",
+    "salty",
+    "creamy",
+    "rich",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Thick milkshake with salted caramel."
+  },
+  {
+   "id": "d67",
+   "name": "Sundae strawberry",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "sour",
+    "creamy",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Ice cream sundae with strawberry sauce."
+  },
+  {
+   "id": "d68",
+   "name": "Sundae salted caramel",
+   "section": "dessert",
+   "price": "€ 7,00",
+   "features": [
+    "sweet",
+    "salty",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Ice cream sundae with salted caramel sauce."
+  },
+  {
+   "id": "d69",
+   "name": "Milkshake vanilla",
+   "section": "dessert",
+   "price": "€ 9,00",
+   "features": [
+    "sweet",
+    "creamy",
+    "light",
+    "classic",
+    "cheese"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Thick vanilla milkshake."
+  },
+  {
+   "id": "d70",
+   "name": "Milkshake strawberry",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "sour",
+    "creamy",
+    "light",
+    "fresh"
+   ],
+   "contains": [
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Thick strawberry milkshake."
+  },
+  {
+   "id": "d71",
+   "name": "Churros Oreo",
+   "section": "dessert",
+   "price": "€ 5,50",
+   "features": [
+    "sweet",
+    "fried",
+    "crispy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Fried churros with Oreo cookie topping."
+  },
+  {
+   "id": "d72",
+   "name": "Cookie dough chocolate",
+   "section": "dessert",
+   "price": "€ 8,00",
+   "features": [
+    "sweet",
+    "rich",
+    "creamy",
+    "baked",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Cookie dough dessert with chocolate."
+  },
+  {
+   "id": "d73",
+   "name": "Sundae peanut butter",
+   "section": "dessert",
+   "price": "€ 6,00",
+   "features": [
+    "sweet",
+    "salty",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Ice cream sundae with peanut butter sauce."
+  },
+  {
+   "id": "d74",
+   "name": "Brownie strawberry",
+   "section": "dessert",
+   "price": "€ 9,00",
+   "features": [
+    "sweet",
+    "rich",
+    "baked",
+    "sour",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [
+    "nuts"
+   ],
+   "about": "Chocolate brownie with strawberry and ice cream."
+  },
+  {
+   "id": "d75",
+   "name": "Milkshake peanut butter",
+   "section": "dessert",
+   "price": "€ 7,00",
+   "features": [
+    "sweet",
+    "salty",
+    "creamy",
+    "rich",
+    "classic"
+   ],
+   "contains": [
+    "dairy",
+    "nuts"
+   ],
+   "mayContain": [],
+   "about": "Thick milkshake with peanut butter."
+  },
+  {
+   "id": "d76",
+   "name": "Brownie Oreo",
+   "section": "dessert",
+   "price": "€ 5,00",
+   "features": [
+    "sweet",
+    "rich",
+    "baked",
+    "creamy",
+    "classic"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Chocolate brownie with Oreo pieces."
+  },
+  {
+   "id": "d77",
+   "name": "Churros strawberry",
+   "section": "dessert",
+   "price": "€ 8,50",
+   "features": [
+    "sweet",
+    "fried",
+    "crispy",
+    "sour",
+    "creamy"
+   ],
+   "contains": [
+    "gluten",
+    "egg",
+    "dairy"
+   ],
+   "mayContain": [],
+   "about": "Fried churros with strawberry sauce."
+  },
+  {
+   "id": "d78",
+   "name": "De Kromme Haring NEIPA",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hazy, juicy IPA with soft bitterness and tropical fruit flavour."
+  },
+  {
+   "id": "d79",
+   "name": "Uiltje Stout",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Dark, roasty stout with coffee and chocolate notes."
+  },
+  {
+   "id": "d80",
+   "name": "Two Chefs Pale ale",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Amber-gold pale ale with balanced malt and hop flavour."
+  },
+  {
+   "id": "d81",
+   "name": "De Kromme Haring Tripel",
+   "section": "drink",
+   "price": "€ 8,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d82",
+   "name": "De Kromme Haring Pale ale",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Amber-gold pale ale with balanced malt and hop flavour."
+  },
+  {
+   "id": "d83",
+   "name": "De Kromme Haring Sour",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Tart, fruity beer with a sharp, refreshing acidity."
+  },
+  {
+   "id": "d84",
+   "name": "Two Chefs NEIPA",
+   "section": "drink",
+   "price": "€ 8,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hazy, juicy IPA with soft bitterness and tropical fruit flavour."
+  },
+  {
+   "id": "d85",
+   "name": "De Kromme Haring Saison",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Dry, fruity farmhouse ale with a peppery spice."
+  },
+  {
+   "id": "d86",
+   "name": "Vandestreek Saison",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Dry, fruity farmhouse ale with a peppery spice."
+  },
+  {
+   "id": "d87",
+   "name": "De Kromme Haring Pils",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager",
+   "note": "Crisp, clean pale lager with light bitterness."
+  },
+  {
+   "id": "d88",
+   "name": "Two Chefs Sour",
+   "section": "drink",
+   "price": "€ 8,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Tart, fruity beer with a sharp, refreshing acidity."
+  },
+  {
+   "id": "d89",
+   "name": "Two Chefs Tripel",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d90",
+   "name": "De Kromme Haring Stout",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Dark, roasty stout with coffee and chocolate notes."
+  },
+  {
+   "id": "d91",
+   "name": "Maallust Pale ale",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Amber-gold pale ale with balanced malt and hop flavour."
+  },
+  {
+   "id": "d92",
+   "name": "Uiltje Tripel",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d93",
+   "name": "Oersoep Saison",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Dry, fruity farmhouse ale with a peppery spice."
+  },
+  {
+   "id": "d94",
+   "name": "Vandestreek Tripel",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d95",
+   "name": "Oersoep Pale ale",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Amber-gold pale ale with balanced malt and hop flavour."
+  },
+  {
+   "id": "d96",
+   "name": "Uiltje Weizen",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-wheat",
+   "note": "Cloudy wheat beer with banana and clove notes."
+  },
+  {
+   "id": "d97",
+   "name": "Kompaan Tripel",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d98",
+   "name": "Oersoep Pils",
+   "section": "drink",
+   "price": "€ 8,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager",
+   "note": "Crisp, clean pale lager with light bitterness."
+  },
+  {
+   "id": "d99",
+   "name": "Uiltje Pale ale",
+   "section": "drink",
+   "price": "€ 9,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Amber-gold pale ale with balanced malt and hop flavour."
+  },
+  {
+   "id": "d100",
+   "name": "Maallust Stout",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Dark, roasty stout with coffee and chocolate notes."
+  },
+  {
+   "id": "d101",
+   "name": "Maallust Weizen",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-wheat",
+   "note": "Cloudy wheat beer with banana and clove notes."
+  },
+  {
+   "id": "d102",
+   "name": "Maallust Pils",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager",
+   "note": "Crisp, clean pale lager with light bitterness."
+  },
+  {
+   "id": "d103",
+   "name": "Eem Tripel",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d104",
+   "name": "De Kromme Haring IPA",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d105",
+   "name": "Uiltje Pils",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager",
+   "note": "Crisp, clean pale lager with light bitterness."
+  },
+  {
+   "id": "d106",
+   "name": "Oersoep Tripel",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d107",
+   "name": "Vandestreek Weizen",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-wheat",
+   "note": "Cloudy wheat beer with banana and clove notes."
+  },
+  {
+   "id": "d108",
+   "name": "Two Chefs IPA",
+   "section": "drink",
+   "price": "€ 4,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d109",
+   "name": "Eem Stout",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Dark, roasty stout with coffee and chocolate notes."
+  },
+  {
+   "id": "d110",
+   "name": "Kompaan Stout",
+   "section": "drink",
+   "price": "€ 4,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Dark, roasty stout with coffee and chocolate notes."
+  },
+  {
+   "id": "d111",
+   "name": "Eem Pils",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-lager",
+   "note": "Crisp, clean pale lager with light bitterness."
+  },
+  {
+   "id": "d112",
+   "name": "Kompaan Saison",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Dry, fruity farmhouse ale with a peppery spice."
+  },
+  {
+   "id": "d113",
+   "name": "Maallust Sour",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Tart, fruity beer with a sharp, refreshing acidity."
+  },
+  {
+   "id": "d114",
+   "name": "La Trappe IPA",
+   "section": "drink",
+   "price": "€ 6,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d115",
+   "name": "Brewdog 10",
+   "section": "drink",
+   "price": "€ 7,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong, rich ale with malty sweetness and warming alcohol."
+  },
+  {
+   "id": "d116",
+   "name": "Brewdog IPA",
+   "section": "drink",
+   "price": "€ 11,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d117",
+   "name": "Orval Tripel",
+   "section": "drink",
+   "price": "€ 6,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d118",
+   "name": "Tripel Karmeliet Punk IPA",
+   "section": "drink",
+   "price": "€ 5,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d119",
+   "name": "La Trappe Punk IPA",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d120",
+   "name": "Tripel Karmeliet Hazy",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Cloudy, hoppy ale with soft bitterness and fruity flavour."
+  },
+  {
+   "id": "d121",
+   "name": "Brewdog Tripel",
+   "section": "drink",
+   "price": "€ 8,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "note": "Strong golden Belgian ale with fruity and spicy flavour."
+  },
+  {
+   "id": "d122",
+   "name": "Orval Punk IPA",
+   "section": "drink",
+   "price": "€ 8,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-hoppy",
+   "note": "Hoppy pale ale with bitter citrus and pine flavours."
+  },
+  {
+   "id": "d123",
+   "name": "La Trappe Blauw",
+   "section": "drink",
+   "price": "€ 8,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Strong dark Belgian ale with malty, dried-fruit flavour."
+  },
+  {
+   "id": "d124",
+   "name": "Westmalle Quadrupel",
+   "section": "drink",
+   "price": "€ 7,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Very strong dark Belgian ale with rich, dried-fruit flavour."
+  },
+  {
+   "id": "d125",
+   "name": "Rochefort 10",
+   "section": "drink",
+   "price": "€ 5,50",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Strong dark Belgian ale with rich, dried-fruit flavour."
+  },
+  {
+   "id": "d126",
+   "name": "Orval Quadrupel",
+   "section": "drink",
+   "price": "€ 9,00",
+   "features": [],
+   "contains": [
+    "alcohol",
+    "gluten"
+   ],
+   "mayContain": [],
+   "drinkKind": "beer",
+   "drinkStyle": "beer-dark",
+   "note": "Very strong dark Belgian ale with rich, dried-fruit flavour."
+  }
+ ]
+}

@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { muteNotifications, onNotificationTap, registerForTableNews, setUpNotifications } from '../services/push';
 import { purchases } from '../services/purchases';
 import { startSync } from '../services/sync';
-import { hydrate, setSubscribed, useStore } from '../state/store';
+import { hydrate, paywallOn, setSubscribed, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
 import { count } from '../services/count';
 import { claimPendingInvite } from '../services/invites';
@@ -48,9 +48,12 @@ export default function RootLayout() {
   }, [hydrated]);
 
   // Ask the store whether Lumesa+ is still active, and tie purchases to the signed-in account.
+  // Only while Lumesa+ is for sale (the `paywall` switch), or for someone who already bought it:
+  // with the switch off, the app never talks to the App Store or RevenueCat.
   const accountId = useStore((s) => (s.account && !s.account.id.startsWith('demo-') ? s.account.id : null));
+  const storeNeeded = useStore((s) => paywallOn(s) || s.plan.sub);
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !storeNeeded) return;
     purchases
       .identify(accountId)
       .then(() => purchases.isSubscribed())
@@ -58,7 +61,8 @@ export default function RootLayout() {
         if (active !== null) setSubscribed(active);
       })
       .catch(() => {});
-  }, [hydrated, accountId]);
+    return purchases.onChange(setSubscribed);
+  }, [hydrated, accountId, storeNeeded]);
 
   // Notifications: show them while the app is open, keep this phone tied to the account
   // (only if they were already allowed: the question itself is asked at a table), and open the

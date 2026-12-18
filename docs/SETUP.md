@@ -122,7 +122,7 @@ Apple ID. That needs a key:
 The code is in `src/services/purchases.ts` and uses RevenueCat. It only runs in a real build, not Expo Go.
 
 1. **App Store Connect** > your app > Subscriptions: create a group "Lumesa+" with two auto-renewing products,
-   for example `lumesa_plus_monthly` (€5.99) and `lumesa_plus_yearly` (€39.99). Give both a **7-day free
+   for example `lumesa_plus_month` (€5.99) and `lumesa_plus_year` (€39.99). Give both a **7-day free
    introductory offer** (the paywall says "First 7 days free"; `trialDays` in `src/services/config.ts`).
    Under In-App Purchases, add a consumable `lumesa_pack_3` (€3.99) for 3 extra picks.
    You also need the Paid Apps agreement, tax and bank details filled in.
@@ -134,6 +134,10 @@ The code is in `src/services/purchases.ts` and uses RevenueCat. It only runs in 
 3. Copy RevenueCat's public iOS API key (starts with `appl_`) into the build's environment variables as
    `EXPO_PUBLIC_REVENUECAT_IOS_KEY`.
 4. Test with a Sandbox tester (App Store Connect > Users and Access > Sandbox) on a TestFlight build.
+5. Server side: run `migrations/0015_payments.sql`, deploy the `revenuecat` function and point RevenueCat's
+   webhook at it, so `morning_numbers()` counts payers.
+
+The full click-by-click list is in `docs/payments-checklist.md`.
 
 The app asks the store at start-up whether Lumesa+ is still active, so a cancelled subscription switches
 itself off. Purchases are tied to the signed-in account. The student plan (€17.99 a year) still says "opens soon".

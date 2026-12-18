@@ -26,6 +26,11 @@ export interface PurchaseService {
   isSubscribed(): Promise<boolean | null>;
   /** Ties purchases to the signed-in account, so they follow the person to a new phone. */
   identify(userId: string | null): Promise<void>;
+  /**
+   * Calls back whenever the store says Lumesa+ started or stopped while the app is open (a renewal,
+   * an expiry, a purchase finished in the background). Returns a function that stops listening.
+   */
+  onChange(listener: (active: boolean) => void): () => void;
 }
 
 const fallbackProducts: Product[] = [
@@ -50,6 +55,9 @@ const demoPurchases: PurchaseService = {
     return null;
   },
   async identify() {},
+  onChange() {
+    return () => {};
+  },
 };
 
 /** Used when a server is set but the store isn't connected: show prices, refuse to "sell". */
@@ -68,6 +76,9 @@ const notConnected: PurchaseService = {
     return null;
   },
   async identify() {},
+  onChange() {
+    return () => {};
+  },
 };
 
 /** The RevenueCat entitlement that means "has Lumesa+". */
@@ -113,7 +124,8 @@ function revenueCat(apiKey: string): PurchaseService {
       try {
         const { customerInfo } = await client().purchasePackage(await packageFor(id));
         if (id === 'pack') return { kind: 'pack', picks: config.packPicks };
-        if (!active(customerInfo)) throw new Error('not active');
+        // The sandbox can take a moment to show a fresh subscription: ask once more before calling it failed.
+        if (!active(customerInfo) && !active(await client().getCustomerInfo())) throw new Error('not active');
         return { kind: 'sub' };
       } catch (e) {
         if ((e as { userCancelled?: boolean }).userCancelled) throw new PurchaseCancelled();
@@ -137,6 +149,14 @@ function revenueCat(apiKey: string): PurchaseService {
       } catch {
         // Logging out an anonymous user throws; nothing to do.
       }
+    },
+    onChange(listener) {
+      const rc = client();
+      const cb = (info: { entitlements: { active: Record<string, unknown> } }) => listener(active(info));
+      rc.addCustomerInfoUpdateListener(cb);
+      return () => {
+        rc.removeCustomerInfoUpdateListener(cb);
+      };
     },
   };
 }

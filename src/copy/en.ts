@@ -1,3 +1,5 @@
+import { mealNow, partOfDay } from '../engine/time';
+
 /**
  * Every sentence Lumesa says lives here.
  *
@@ -129,6 +131,8 @@ export const copy = {
     near: 'Ready near you',
     nearPick: 'Pick here',
     nearWeb: 'From their website. Dishes and prices may have changed.',
+    // A menu found online that is only for one meal, so nobody gets a lunch pick at dinner unawares.
+    nearWebMeal: (meal: 'lunch' | 'breakfast') => `Their ${meal} menu, from their website. It may have changed.`,
     nearScan: 'Read from the menu by someone at the table.',
     nearAsk: 'Want menus near you ready before you sit down?',
     nearAllow: 'Use my location',
@@ -212,12 +216,18 @@ export const copy = {
       },
       {
         key: 'drinking',
-        q: 'Drinking tonight?',
-        options: [
-          ['none', 'Not tonight'],
-          ['some', 'A glass'],
-          ['lots', 'It’s that kind of night'],
-        ],
+        // Follows the clock: "today" at lunch, "tonight" in the evening.
+        get q() {
+          return partOfDay() === 'today' ? 'Drinking today?' : 'Drinking tonight?';
+        },
+        get options(): readonly (readonly [string, string])[] {
+          const day = partOfDay() === 'today';
+          return [
+            ['none', day ? 'Not today' : 'Not tonight'],
+            ['some', 'A glass'],
+            ['lots', day ? 'It’s that kind of day' : 'It’s that kind of night'],
+          ];
+        },
       },
       {
         key: 'craving',
@@ -464,7 +474,7 @@ export const copy = {
     close: 'Close',
     title: (year: number) => `Your ${year} at the table.`,
     empty: 'Nothing to wrap yet. Eat first.',
-    dinners: 'dinners',
+    dinners: 'meals out',
     places: 'places',
     favourite: (place: string, n: number) => `You went back to ${place} ${n} times. Loyal.`,
     taste: (words: string) => `You kept ordering ${words}.`,
@@ -474,7 +484,7 @@ export const copy = {
     score: (right: number, judged: number) => `I was right ${right} out of ${judged} times.`,
     best: (dish: string, place: string) => `Best call: the ${dish}${place ? ` at ${place}` : ''}.`,
     share: 'Share it',
-    shareMessage: (year: number, dinners: number, places: number) => `My ${year} with Lumesa: ${dinners} dinners at ${places} places.`,
+    shareMessage: (year: number, dinners: number, places: number) => `My ${year} with Lumesa: ${dinners} meals out at ${places} places.`,
   },
 
   map: {
@@ -507,6 +517,33 @@ export const copy = {
     toTry: 'Add to To try',
     onList: 'On your list',
     notFound: (place: string) => `There’s no ${place} near you that I can find. Tell me if I’m wrong: pin it when you’re there.`,
+  },
+
+  invite: {
+    title: 'Bring a friend.',
+    sub: 'Every friend who joins with your code gives you a free week of Lumesa+.',
+    yourCode: 'Your code',
+    share: 'Send your link',
+    joined: (n: number) => (n === 1 ? '1 friend joined' : `${n} friends joined`),
+    banked: (n: number) => (n === 1 ? '1 free week waiting for you' : `${n} free weeks waiting for you`),
+    bankedNote: 'Lumesa is free right now, so your weeks wait until Lumesa+ starts.',
+    message: (code: string, link: string) =>
+      `I use Lumesa to choose what to eat when I'm out. Get it at numinalabs.app/lumesa and use my code ${code} when you make an account. Already have it? ${link}`,
+    gotCode: 'Got a code from a friend?',
+    claimTitle: 'A friend sent you?',
+    claimSub: 'Enter their code and they get a free week of Lumesa+ for bringing you.',
+    placeholder: 'ABC234',
+    claim: 'Use code',
+    logIn: 'Log in to use the code',
+    loggedOut: 'Make an account first, then the code counts for your friend.',
+    results: {
+      ok: 'Done. Your friend owes you one.',
+      unknown: 'That code doesn\u2019t exist. Check it with your friend.',
+      self: 'That\u2019s your own code. Nice try.',
+      already: 'A friend\u2019s code is already counted for you.',
+      'too-late': 'Codes only count in your first two weeks with an account.',
+      offline: 'I couldn\u2019t reach the server. Try again in a moment.',
+    },
   },
 
   you: {
@@ -551,7 +588,7 @@ export const copy = {
     },
     drinksLabel: 'Your glass',
     drinksTitle: 'What do you drink?',
-    drinksNone: 'So I never pair your dinner with something you’d leave.',
+    drinksNone: 'So I never pair your food with something you’d leave.',
     drinksSome: (yes: string, no: string) => [yes ? `Yes to ${yes}.` : '', no ? `No to ${no}.` : ''].filter(Boolean).join(' '),
     drinksCta: 'Set my drinks',
     drinksSetTitle: 'Your glass',
@@ -579,7 +616,11 @@ export const copy = {
       sub: 'Every place I pick for you will glow here.',
     },
     friends: {
-      title: 'Dinner\u2019s better together.',
+      // Follows the clock, so it never says dinner at lunchtime.
+      get title() {
+        const meal = mealNow();
+        return meal === 'breakfast' ? 'Brunch is better together.' : meal === 'lunch' ? 'Lunch is better together.' : 'Dinner\u2019s better together.';
+      },
       sub: 'Tables for the people you eat with. Vote on where, and what.',
     },
     toTry: {
@@ -609,14 +650,14 @@ export const copy = {
     close: 'Not now',
     left: 'picks left',
     title: 'That’s your free picks for this month.',
-    sub: 'Two more arrive on the 1st. Or keep me at the table with Lumesa+: every dinner, and everything I build next.',
-    subHasPicks: 'Lumesa+ is every dinner, and everything I build next.',
+    sub: 'Two more arrive on the 1st. Or keep me at the table with Lumesa+: every meal out, and everything I build next.',
+    subHasPicks: 'Lumesa+ is every meal out, and everything I build next.',
     trial: (days: number) => `First ${days} days free`,
     year: 'Lumesa+ for a year',
     yearPerMonth: (price: string) => `${price} a month`,
     month: 'Lumesa+ by the month',
     pack: 'Just 3 more picks',
-    lampSub: 'dinners',
+    lampSub: 'meals',
     lampPack: 'more picks',
     choose: 'Choose a plan',
     cta: 'Keep me at the table',

@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { config, demoMode } from './config';
 import { supabase } from './supabase';
+import { outsideQuietHours } from '../engine/time';
 
 /**
  * Notifications. Two kinds:
@@ -116,7 +117,10 @@ export function tellTable(crewId: string, kind: 'joined' | 'place' | 'day', what
 
 const verdictId = (visitId: string) => `verdict-${visitId}`;
 
-/** The day after a meal: "How was the …?" Only if notifications are already allowed. */
+/**
+ * The day after a meal: "How was the …?" Only if notifications are already allowed.
+ * Never at night: a reminder that would land between 22:00 and 10:00 comes at 12:30 instead.
+ */
 export async function remindVerdict(visitId: string, title: string, body: string, hours = 20): Promise<void> {
   const N = load();
   if (!N || muted) return;
@@ -126,7 +130,7 @@ export async function remindVerdict(visitId: string, title: string, body: string
     await N.scheduleNotificationAsync({
       identifier: verdictId(visitId),
       content: { title, body, data: { open: 'you' } },
-      trigger: { type: N.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: hours * 3600 },
+      trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: outsideQuietHours(new Date(Date.now() + hours * 3600_000)) },
     });
   } catch {
     // A missed reminder is fine.

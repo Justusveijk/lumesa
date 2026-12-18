@@ -24,7 +24,8 @@ const STALE_AFTER = 60 * 24 * 60 * 60 * 1000;
 
 function greeting() {
   const h = new Date().getHours();
-  return h < 12 ? copy.home.greeting.morning : h < 18 ? copy.home.greeting.afternoon : copy.home.greeting.evening;
+  // Past midnight it's still the evening out, not the morning.
+  return h >= 5 && h < 12 ? copy.home.greeting.morning : h >= 12 && h < 18 ? copy.home.greeting.afternoon : copy.home.greeting.evening;
 }
 
 export default function Scan() {
@@ -243,7 +244,9 @@ export default function Scan() {
             <Pressable key={m.id} onPress={() => pickNear(m.id)} accessibilityRole="button" style={[styles.place, { borderTopColor: theme.line }]}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Strong>{m.name}</Strong>
-                <Fine>{m.source === 'web' ? copy.home.nearWeb : copy.home.nearScan}</Fine>
+                <Fine>
+                  {m.source !== 'web' ? copy.home.nearScan : m.meal === 'lunch' || m.meal === 'breakfast' ? copy.home.nearWebMeal(m.meal) : copy.home.nearWeb}
+                </Fine>
               </View>
               <Caps>{copy.home.nearPick}</Caps>
             </Pressable>

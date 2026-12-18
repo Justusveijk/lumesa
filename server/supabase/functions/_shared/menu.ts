@@ -70,6 +70,29 @@ export function parseAnswer(text: string): Answer | null {
   }
 }
 
+/**
+ * Puts the answers for the parts of one menu back together, in page order. A dish that shows up
+ * on two parts (a page read twice, or a dish repeated in a summary) is kept once. The menu is
+ * shared plates when most parts say so; the name is the first one printed.
+ */
+export function mergeAnswers(parts: Answer[]): Answer {
+  const menus = parts.filter((p) => p.isMenu && Array.isArray(p.dishes) && p.dishes.length > 0);
+  if (menus.length === 0) return { isMenu: false, place: "", dishes: [] };
+  const seen = new Set<string>();
+  const dishes: Record<string, unknown>[] = [];
+  for (const part of menus) {
+    for (const d of part.dishes ?? []) {
+      const key = `${typeof d.section === "string" ? d.section : ""}:${nameKey(typeof d.name === "string" ? d.name : "")}`;
+      if (key.endsWith(":") || seen.has(key)) continue;
+      seen.add(key);
+      dishes.push(d);
+    }
+  }
+  const place = parts.map((p) => (typeof p.place === "string" ? p.place.trim() : "")).find(Boolean) ?? "";
+  const sharing = menus.filter((p) => p.sharing === true).length * 2 >= menus.length;
+  return { isMenu: true, place, sharing, dishes };
+}
+
 const only = (value: unknown, allowed: string[]) => (Array.isArray(value) ? value.filter((x) => allowed.includes(x)) : []);
 
 export const nameKey = (name: string) => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");

@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { fonts, useTheme } from '../theme';
@@ -44,6 +45,14 @@ export function Lamp({ size, tone = 'wine', mood = 'idle', level = 5, halo = 1, 
   const shiftX = useRef(new Animated.Value(0)).current;
   const shiftY = useRef(new Animated.Value(0)).current;
   const reduceMotion = useRef(false);
+
+  // The lamp is felt as well as seen when it reacts: a firm tap when it finds the pick (a menu
+  // is read), a light one when it's proud, relights, or dims. Breathing and thinking stay silent.
+  useEffect(() => {
+    if (mood === 'flare') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    else if (mood === 'happy' || mood === 'pop') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    else if (mood === 'sad') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => {});
+  }, [mood]);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((v) => (reduceMotion.current = v)).catch(() => {});

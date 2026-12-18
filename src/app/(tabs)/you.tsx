@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, Share, View } from 'react-native';
 import { SoonBadge, useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp, type LampMood } from '../../components/Lamp';
@@ -10,6 +10,7 @@ import { tasteTitle } from '../../engine/lines';
 import { lampLevel } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
 import type { DrinkStyle } from '../../engine/types';
+import { inviteLink, myInvite, type MyInvite } from '../../services/invites';
 import { stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
@@ -21,6 +22,8 @@ export default function You() {
   const visits = useStore((s) => s.visits);
   const palate = useStore((s) => s.palate);
   const palateOn = useFeature('palate');
+  const inviteOn = useFeature('invite');
+  const [invite, setInvite] = useState<MyInvite | null>(null);
   const account = useStore((s) => s.account);
   const person = useStore((s) => s.person);
   const [lampMood, setLampMood] = useState<LampMood>('idle');
@@ -34,6 +37,16 @@ export default function You() {
     .map(([k]): string | undefined => copy.drinks.styles[k]?.[0])
     .filter((n): n is string => !!n);
   const SHOW = 5;
+  const accountId = account?.id;
+  useEffect(() => {
+    if (!inviteOn || !accountId) return;
+    let alive = true;
+    myInvite().then((i) => alive && setInvite(i)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [inviteOn, accountId]);
+  const ci = copy.invite;
   const tag = (label: string) => (
     <View key={label} style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: theme.line, justifyContent: 'center' }}>
       <Fine style={{ color: theme.text }}>{label}</Fine>
@@ -120,6 +133,31 @@ export default function You() {
           <SoonBadge />
         </Row>
       )}
+
+      {inviteOn ? (
+        <Box>
+          <H2>{ci.title}</H2>
+          <Body style={{ fontSize: 15 }}>{ci.sub}</Body>
+          {invite ? (
+            <>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <Caps>{ci.yourCode}</Caps>
+                <Strong style={{ fontSize: 20, letterSpacing: 3 }}>{invite.code}</Strong>
+              </Row>
+              {invite.joined > 0 ? <Fine>{ci.joined(invite.joined)}</Fine> : null}
+              {invite.banked > 0 ? <Fine>{`${ci.banked(invite.banked)}. ${ci.bankedNote}`}</Fine> : null}
+              <Row wrap gap={8}>
+                <Pill label={ci.share} onPress={() => Share.share({ message: ci.message(invite.code, inviteLink(invite.code)) }).catch(() => {})} />
+                <Pill label={ci.gotCode} onPress={() => router.push('/invite')} />
+              </Row>
+            </>
+          ) : (
+            <Row wrap gap={8}>
+              <Pill label={ci.gotCode} onPress={() => router.push('/invite')} />
+            </Row>
+          )}
+        </Box>
+      ) : null}
 
       {!account ? (
         <Row>

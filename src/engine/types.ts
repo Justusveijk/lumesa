@@ -85,6 +85,8 @@ export type Menu = {
   scanId?: string;
   /** True when the server already saved it under a real place. */
   linked?: boolean;
+  /** For a menu found online: which meal it is for, when the website said so. */
+  meal?: 'dinner' | 'lunch' | 'breakfast' | 'all-day';
 };
 
 export type Weights = Partial<Record<Feature, number>>;

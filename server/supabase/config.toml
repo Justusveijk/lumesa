@@ -25,3 +25,8 @@ verify_jwt = true
 # The restaurant form on the website. Public, so it has no login check.
 [functions.restaurant-lead]
 verify_jwt = false
+
+# Lumesa+ purchases from RevenueCat. RevenueCat sends its own secret (REVENUECAT_WEBHOOK_AUTH),
+# not a Supabase login token, so the built-in token check is off and the function checks the secret.
+[functions.revenuecat]
+verify_jwt = false

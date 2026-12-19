@@ -722,6 +722,7 @@ export const copy = {
     privacy: 'Privacy',
     contact: 'Contact',
     linkSoon: 'This page isn’t published yet.',
+    contactFallback: (email: string) => `No mail app here. Write to ${email}.`,
     danger: 'Start over',
     reset: 'Forget my taste',
     resetConfirm: 'This wipes your taste, food rules and history on this phone.',

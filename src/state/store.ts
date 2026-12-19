@@ -5,7 +5,7 @@ import { STYLE_NAMES } from '../engine/types';
 import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Mood, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
 import { config, demoMode } from '../services/config';
-import { defaultFlags, fetchFlags, type FeatureFlags } from '../services/features';
+import { defaultFlags, fetchFlags, withLaunched, type FeatureFlags } from '../services/features';
 import type { Grant } from '../services/purchases';
 import { count } from '../services/count';
 
@@ -103,7 +103,7 @@ const fresh = (): Saved => ({
   appearance: 'auto',
   shareStats: true,
   notify: true,
-  features: defaultFlags,
+  features: withLaunched(defaultFlags),
   beta: false,
   profile: emptyProfile(),
   account: null,
@@ -166,7 +166,7 @@ export async function hydrate() {
     const raw = await AsyncStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<Saved>;
-      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: demoMode ? defaultFlags : { ...defaultFlags, ...saved.features } };
+      state = { ...state, ...fresh(), ...saved, profile: { ...emptyProfile(), ...saved.profile }, features: withLaunched(demoMode ? defaultFlags : { ...defaultFlags, ...saved.features }) };
       // The sample menu once got pinned wherever the phone was. It has no real place.
       if (state.spots?.['demo-cafe-linde']) {
         const { ['demo-cafe-linde']: _demo, ...spots } = state.spots;
@@ -188,7 +188,7 @@ export async function hydrate() {
 /** Picks up switches flipped on the server. Safe to call often; does nothing in demo mode. */
 export async function refreshFeatures() {
   const flags = await fetchFlags();
-  if (flags) set({ features: { ...defaultFlags, ...flags } });
+  if (flags) set({ features: withLaunched({ ...defaultFlags, ...flags }) });
 }
 
 export function setBeta(beta: boolean) {

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Share, View } from 'react-native';
-import { SoonBadge, useFeature } from '../../components/Feature';
+import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp, type LampMood } from '../../components/Lamp';
 import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
@@ -127,12 +127,7 @@ export default function You() {
             ))}
           </Row>
         </Box>
-      ) : (
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Body style={{ fontSize: 15 }}>{copy.you.palateShort}</Body>
-          <SoonBadge />
-        </Row>
-      )}
+      ) : null}
 
       {inviteOn ? (
         <Box>

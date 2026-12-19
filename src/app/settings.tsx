@@ -23,6 +23,9 @@ export default function Settings() {
   const beta = useStore((s) => s.beta);
   const [code, setCode] = useState('');
   const [betaNote, setBetaNote] = useState('');
+  // The tester code field stays out of sight in the store version: seven taps on the version line show it.
+  const [taps, setTaps] = useState(0);
+  const showBeta = beta || taps >= 7;
 
   const joinBeta = async () => {
     const ok = await redeemBetaCode(code);
@@ -168,6 +171,7 @@ export default function Settings() {
         </Row>
       </Stack>
 
+      {showBeta ? (
       <Stack>
         <Caps>{c.betaLabel}</Caps>
         {beta ? (
@@ -196,6 +200,7 @@ export default function Settings() {
         )}
         {betaNote ? <Fine>{betaNote}</Fine> : null}
       </Stack>
+      ) : null}
 
       <Stack>
         <Caps>{c.notifyLabel}</Caps>
@@ -251,7 +256,7 @@ export default function Settings() {
         )}
       </Stack>
 
-      <Fine>{`${c.version(Constants.expoConfig?.version ?? '1.0.0')} · ${copy.byline}`}</Fine>
+      <Fine onPress={() => setTaps((n) => n + 1)} suppressHighlighting>{`${c.version(Constants.expoConfig?.version ?? '1.0.0')} · ${copy.byline}`}</Fine>
     </Screen>
   );
 }

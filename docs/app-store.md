@@ -108,7 +108,7 @@ Accounts are optional. Sign in with Apple is offered, as well as a one-time code
 
 The app has no purchases in this version. Everything is free.
 
-This version has two tabs: Scan and You. Features still in testing are hidden from everyone except invited testers.
+This version has five tabs: Scan, Map, To try, Friends and You. Friends needs a free account, because tables are shared with other people; Sign in with Apple works. Everything else works without one. Features still in testing are hidden from everyone except invited testers.
 
 Menu photos are sent to our server to be read, and are not stored with the person's name. Allergen information is a guess from the menu text; the app says so and tells people to check with the waiter.
 
@@ -116,7 +116,7 @@ Camera is used to photograph menus. Location is used to tie a menu to the right 
 
 ## 7. Before you press "Submit for Review"
 
-0. Don't put a beta code in the review notes (since 19 Dec, unfinished tabs are hidden; a code would show Beta-badged features to the reviewer, which guideline 2.2 frowns on).
+0. Don't put a beta code in the review notes. Since 19 Dec the tester code field is hidden too: testers tap the version line at the bottom of Settings seven times to show it.
 1. Give Apple its own beta code and stop using `lamp` (anyone can guess it). In Supabase → SQL editor:
    ```sql
    insert into beta_codes (code, active) values ('applereview26', true);

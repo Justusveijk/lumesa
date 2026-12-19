@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Share, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Feature } from '../components/Feature';
+import { Feature, OnlyWhen, useFeature } from '../components/Feature';
 import { Lamp } from '../components/Lamp';
 import { Body, Cta, H1, H2, Pill, Row, Screen, Stack, Stat, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
@@ -17,7 +17,16 @@ const words = (features: TasteFeature[]) => {
 };
 
 /** The year so far, in Lumesa's words. Everything is counted from what's on this phone. */
-export default function Wrapped() {
+export default function WrappedGate() {
+  const on = useFeature('wrapped');
+  return (
+    <OnlyWhen on={on}>
+      <Wrapped />
+    </OnlyWhen>
+  );
+}
+
+function Wrapped() {
   const visits = useStore((s) => s.visits);
   const on = useStore((s) => s.features.wrapped !== 'off');
   const w = wrapped(visits);

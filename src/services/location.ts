@@ -23,6 +23,18 @@ export async function askLocation(): Promise<'granted' | 'denied' | 'blocked'> {
   }
 }
 
+/** True when the person said no and the phone won't ask again: only Settings can change it. */
+export async function locationBlocked(): Promise<boolean> {
+  const Location = load();
+  if (!Location) return false;
+  try {
+    const p = await Location.getForegroundPermissionsAsync();
+    return !p.granted && !p.canAskAgain;
+  } catch {
+    return false;
+  }
+}
+
 /** Whether the phone may say where it is, without asking. */
 export async function locationAllowed(): Promise<boolean> {
   const Location = load();

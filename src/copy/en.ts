@@ -76,8 +76,8 @@ export const copy = {
     google: 'Continue with Google',
     email: 'Use email',
     later: 'Not now',
-    note: 'Skipping is fine. You only need an account to subscribe.',
-    unavailable: 'Accounts aren’t switched on in this build yet.',
+    note: 'Skipping is fine. You need an account for tables with friends, and to keep your taste on a new phone.',
+    unavailable: 'That didn’t work. Try again, or use email.',
     emailMain: 'Continue with email',
   },
 
@@ -369,7 +369,7 @@ export const copy = {
 
   intro: {
     cta: 'Got it',
-    friends: { label: 'Friends', title: 'A table for every group you eat with.', text: 'Tap a dark spot to set a table. Tap a table to invite people and vote on where, when and what.' },
+    friends: { label: 'Friends', title: 'A table for every group you eat with.', text: 'Tap a dark spot to set a table. Tap a table to invite people and vote on where and when.' },
     map: { label: 'Map', title: 'Your places, lit up.', text: 'Every place I picked for you glows here. Tap any restaurant to say you’re there, or save it for later.' },
     toTry: { label: 'To try', title: 'The places you keep meaning to go.', text: 'Add a place and it waits here as an unlit lamp. It lights up once you’ve eaten there.' },
   },
@@ -689,8 +689,8 @@ export const copy = {
     notifySub: 'News from your tables, and one question the day after a meal: how was your pick?',
     notifyOn: 'On',
     notifyOff: 'Off',
-    notifyBlocked: 'Notifications are switched off for Lumesa on this iPhone.',
-    notifyOpen: 'Open iPhone Settings',
+    notifyBlocked: 'Notifications are switched off for Lumesa in Settings.',
+    notifyOpen: 'Open Settings',
     statsLabel: 'Helping restaurants',
     statsSub: 'Restaurants may see combined numbers, like how often a dish was picked. Never your name, and only when at least 10 people are behind a number.',
     statsOn: 'Count my picks',

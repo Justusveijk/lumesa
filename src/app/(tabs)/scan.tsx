@@ -80,7 +80,9 @@ export default function Scan() {
     if (busy.current) return;
     if (!canPick()) return router.push('/paywall');
     if (!permission?.granted) {
-      if (permission?.canAskAgain !== false) await requestPermission();
+      // After a no, the lamp takes them where the camera can be switched back on.
+      if (permission?.canAskAgain === false) Linking.openSettings().catch(() => {});
+      else await requestPermission();
       return;
     }
     if (!ready || !camera.current) return;

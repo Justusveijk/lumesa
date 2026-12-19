@@ -7,7 +7,7 @@ import { Intro, Sheet } from '../../components/Sheet';
 import { Body, Box, Cta, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, tabSwipe } from '../../nav';
-import { askLocation, currentSpot, directionsUrl, locatePlace } from '../../services/location';
+import { askLocation, currentSpot, directionsUrl, locatePlace, locationBlocked } from '../../services/location';
 import { menusFor, type ReadyMenu } from '../../services/nearby';
 import { findPlaces, placesIn, type Place } from '../../services/places';
 import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
@@ -85,6 +85,12 @@ function PlaceMap() {
     const v = visits.find((x) => x.menuId === menuId);
     return v ? (v.picks[v.chosen] ?? v.picks[0])?.dish.name : undefined;
   };
+
+  // Coming back after a no: show the way to Settings straight away, not a Continue that can't ask.
+  useEffect(() => {
+    if (!pinPlaces) locationBlocked().then((b) => b && setNote(c.blocked));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinPlaces]);
 
   // With no lamps yet, the map still opens: centred on where you are.
   useEffect(() => {

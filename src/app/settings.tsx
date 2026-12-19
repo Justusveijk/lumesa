@@ -66,6 +66,8 @@ export default function Settings() {
     muteNotifications(false);
     const ok = await allowNotifications();
     setBlocked(!ok);
+    // A no from the phone means they're off: the switch shows that instead of a hopeful "On".
+    if (!ok) setNotify(false);
     if (ok) registerForTableNews(false);
   };
   const notifyOff = () => {

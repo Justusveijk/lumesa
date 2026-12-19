@@ -347,6 +347,7 @@ export const copy = {
     placeholder: 'A place or a dish',
     already: (name: string) => `${name} is already on your list.`,
     noHits: (text: string) => `No “${text}” near you that I know of. Tap Add and I’ll keep it anyway.`,
+    anywhere: 'I can’t see where you are, so these may be far away. Add a town to your search to narrow it down.',
     add: 'Add',
     done: 'Remove',
     at: (place: string) => `At ${place}`,

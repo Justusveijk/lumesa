@@ -45,6 +45,8 @@ function Shelf() {
   // As you type, real restaurants near you come up, so a place is saved with its address and its spot on the map.
   const [hits, setHits] = useState<Place[]>([]);
   const [searched, setSearched] = useState('');
+  // Without a location the search covers the whole world, so say that the results can be far away.
+  const [anywhere, setAnywhere] = useState(false);
   useEffect(() => {
     const q = text.trim();
     if (q.length < 3) {
@@ -54,8 +56,10 @@ function Shelf() {
     }
     let live = true;
     const timer = setTimeout(async () => {
-      const found = await searchPlaces(q, await currentSpot());
+      const spot = await currentSpot();
+      const found = await searchPlaces(q, spot);
       if (!live) return;
+      setAnywhere(!spot);
       setHits(found.slice(0, 4));
       setSearched(q);
     }, 450);
@@ -102,6 +106,7 @@ function Shelf() {
         <Pill label={c.add} onPress={add} disabled={text.trim() === ''} />
       </Row>
 
+      {hits.length > 0 && anywhere ? <Fine>{c.anywhere}</Fine> : null}
       {hits.length > 0 ? (
         <Box style={{ gap: 0, paddingVertical: 6 }}>
           {hits.map((p) => (

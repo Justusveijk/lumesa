@@ -95,13 +95,15 @@ function PlaceMap() {
     const allow = async () => {
       const res = await askLocation();
       if (res === 'granted') setPinPlaces(true);
-      else setNote(c.denied);
+      else setNote(res === 'blocked' ? c.blocked : c.denied);
     };
+    // After a no the phone won't ask again: point to Settings instead of a button that does nothing.
+    const blocked = note === c.blocked;
     return (
       <Stack gap={18}>
         <H1>{c.askTitle}</H1>
         <Body>{c.askSub}</Body>
-        <Cta label={c.askCta} onPress={allow} />
+        {blocked ? <Pill label={c.openSettings} onPress={() => Linking.openSettings().catch(() => {})} /> : <Cta label={c.askCta} onPress={allow} />}
         {note ? <Fine>{note}</Fine> : null}
       </Stack>
     );

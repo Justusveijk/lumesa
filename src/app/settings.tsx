@@ -9,7 +9,7 @@ import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
 import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotifications, muteNotifications } from '../services/push';
 import { config } from '../services/config';
-import { redeemBetaCode } from '../services/features';
+import { CODE_ENTRY, redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
 import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
@@ -168,6 +168,7 @@ export default function Settings() {
         </Row>
       </Stack>
 
+      {beta || CODE_ENTRY ? (
       <Stack>
         <Caps>{c.betaLabel}</Caps>
         {beta ? (
@@ -196,6 +197,7 @@ export default function Settings() {
         )}
         {betaNote ? <Fine>{betaNote}</Fine> : null}
       </Stack>
+      ) : null}
 
       <Stack>
         <Caps>{c.notifyLabel}</Caps>

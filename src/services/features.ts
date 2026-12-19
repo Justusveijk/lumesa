@@ -10,7 +10,7 @@ import { config, demoMode } from './config';
  * The defaults below are what the app ships with. Once the server is connected, the `features`
  * table overrides them, so a feature can be turned on or off without releasing a new version.
  */
-export const FEATURES = ['map', 'friends', 'toTry', 'whereWhat', 'table', 'palate', 'wrapped', 'invite', 'paywall', 'nearby'] as const;
+export const FEATURES = ['map', 'friends', 'toTry', 'whereWhat', 'table', 'palate', 'wrapped', 'invite', 'paywall', 'nearby', 'friendsHere'] as const;
 export type FeatureKey = (typeof FEATURES)[number];
 export type FeatureState = 'off' | 'beta' | 'on';
 export type FeatureFlags = Record<FeatureKey, FeatureState>;
@@ -32,6 +32,9 @@ export const defaultFlags: FeatureFlags = {
   paywall: 'off',
   // Menus Lumesa already has for places near you, some found online (server: functions/nearby).
   nearby: 'off',
+  // Lumesa+: friends who shared their visits show up when you scan the same place
+  // (server: migrations/0016_friends_here.sql). Only shown to Lumesa+ and beta.
+  friendsHere: 'off',
 };
 
 const clean = (raw: unknown): Partial<FeatureFlags> => {

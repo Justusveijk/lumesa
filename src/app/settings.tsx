@@ -10,8 +10,9 @@ import { clearCrews } from '../services/crews';
 import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotifications, muteNotifications } from '../services/push';
 import { config } from '../services/config';
 import { redeemBetaCode } from '../services/features';
+import { useFeature } from '../components/Feature';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, resetTaste, setShareStats, setShareVisits, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -58,6 +59,8 @@ export default function Settings() {
 
   /** Clears every screen on the stack, then lets the gate decide where to go. */
   const shareStats = useStore((st) => st.shareStats !== false);
+  const shareVisits = useStore((st) => st.shareVisits === true);
+  const friendsHereOn = useFeature('friendsHere');
   const selling = useStore((st) => paywallOn(st));
   const notify = useStore((st) => st.notify !== false);
   const [blocked, setBlocked] = useState(false);
@@ -218,6 +221,17 @@ export default function Settings() {
           <Chip label={c.statsOff} on={!shareStats} onPress={() => setShareStats(false)} />
         </Row>
       </Stack>
+
+      {friendsHereOn && account ? (
+        <Stack>
+          <Caps>{c.friendsHereLabel}</Caps>
+          <Fine>{c.friendsHereSub}</Fine>
+          <Row wrap>
+            <Chip label={c.friendsHereOn} on={shareVisits} onPress={() => setShareVisits(true)} />
+            <Chip label={c.friendsHereOff} on={!shareVisits} onPress={() => setShareVisits(false)} />
+          </Row>
+        </Stack>
+      ) : null}
 
       <Stack>
         <Caps>{c.about}</Caps>

@@ -59,6 +59,8 @@ type Saved = {
   appearance: Appearance;
   /** May this person's picks be counted in the anonymous statistics restaurants see? On unless switched off. */
   shareStats: boolean;
+  /** May friends at this person's tables see where they ate and what they had (Friends were here)? Off unless switched on. */
+  shareVisits: boolean;
   /** False once the person has switched Lumesa's notifications off in Settings. */
   notify: boolean;
   /** The last feature switches the server sent, kept so the app opens the same way offline. */
@@ -102,6 +104,7 @@ const fresh = (): Saved => ({
   onboarded: false,
   appearance: 'auto',
   shareStats: true,
+  shareVisits: false,
   notify: true,
   features: defaultFlags,
   beta: false,
@@ -360,6 +363,10 @@ export function setNotify(notify: boolean) {
 
 export function setShareStats(shareStats: boolean) {
   set({ shareStats });
+}
+
+export function setShareVisits(shareVisits: boolean) {
+  set({ shareVisits });
 }
 
 // ---------- account and plan ----------

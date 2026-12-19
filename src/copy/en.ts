@@ -272,6 +272,9 @@ export const copy = {
     noDrinks: 'Snap the drinks page too and I’ll pair something.',
     chosen: 'Good choice',
     allergens: 'I’m guessing on allergens. Ask your waiter.',
+    friendsHereTitle: 'Friends were here',
+    friendsHereMore: 'What they had',
+    friendsHereNote: 'Only friends from your tables who chose to share their visits. Nobody knows you looked.',
     mayContain: (what: string) => `May contain ${what}. Ask your waiter.`,
     nothingTitle: 'Nothing fits',
     nothingLine:
@@ -637,6 +640,7 @@ export const copy = {
     invite: { title: 'Bring a friend.', sub: 'Soon you\u2019ll both get a free pick when they join.' },
     paywall: { title: 'Lumesa+ is coming.', sub: 'For now, every pick is on the house.' },
     nearby: { title: 'Menus, ready before you sit down.', sub: 'I\u2019m getting menus near you ready, so there\u2019s nothing to scan.' },
+    friendsHere: { title: 'Has anyone you know eaten here?', sub: 'Soon, when you scan a place, I\u2019ll show which friends were here and what they had.' },
     label: 'Coming soon',
   },
   beta: {
@@ -690,6 +694,10 @@ export const copy = {
     statsSub: 'Restaurants may see combined numbers, like how often a dish was picked. Never your name, and only when at least 10 people are behind a number.',
     statsOn: 'Count my picks',
     statsOff: 'Leave me out',
+    friendsHereLabel: 'Friends were here',
+    friendsHereSub: 'When someone from your tables scans a place you’ve been, they see that you were there and what you had. They’re never told when you visit, and you can switch this off any time.',
+    friendsHereOn: 'Share with my tables',
+    friendsHereOff: 'Keep to myself',
     deletingTitle: 'Clearing your table.',
     deletingSub: 'Removing your account and everything I know about you.',
     guest: 'You’re a guest on this phone.',

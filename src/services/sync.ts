@@ -14,6 +14,13 @@ let pulledFor = '';
 
 const signedIn = (s: State) => !!supabase && !!s.account && !s.account.id.startsWith('demo-');
 
+/**
+ * Friends were here needs two extra things on the server (migrations/0016_friends_here.sql).
+ * Until that migration has run the switch stays 'off', and sending the new columns would make
+ * every sync fail, so they're only sent once the server knows the switch.
+ */
+const friendsHereReady = (s: State) => (s.features.friendsHere ?? 'off') !== 'off';
+
 function profileRow(s: State, userId: string) {
   const { weights, bias, signals, rules, note, avoid, drinks } = s.profile;
   return {
@@ -21,13 +28,17 @@ function profileRow(s: State, userId: string) {
     name: s.person.name || null,
     handle: s.person.handle || null,
     share_stats: s.shareStats !== false,
+    ...(friendsHereReady(s) ? { share_visits: s.shareVisits === true } : {}),
     taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {} },
     updated_at: new Date().toISOString(),
   };
 }
 
-function visitRow(v: Visit, userId: string) {
+function visitRow(v: Visit, userId: string, s: State) {
+  // Which place it was at, so friends who scan the same place can see it (only if this person shares).
+  const refs = friendsHereReady(s) ? { menu_ref: v.menuId || null, scan_ref: s.menus[v.menuId]?.scanId ?? null } : {};
   return {
+    ...refs,
     user_id: userId,
     client_id: v.id,
     place: v.place || null,
@@ -68,11 +79,11 @@ async function push() {
     if (!error) lastProfile = key;
   }
   const changed = now.visits
-    .map((v) => ({ v, key: JSON.stringify([v.chosen, v.verdict, v.reason, v.tookDrink, v.picks.length]) }))
+    .map((v) => ({ v, key: JSON.stringify([v.chosen, v.verdict, v.reason, v.tookDrink, v.picks.length, friendsHereReady(now)]) }))
     .filter(({ v, key: k }) => sentVisits.get(v.id) !== k)
     .slice(0, 50);
   if (changed.length > 0) {
-    const { error } = await supabase.from('visits').upsert(changed.map(({ v }) => visitRow(v, userId)), { onConflict: 'user_id,client_id' });
+    const { error } = await supabase.from('visits').upsert(changed.map(({ v }) => visitRow(v, userId, now)), { onConflict: 'user_id,client_id' });
     if (!error) changed.forEach(({ v, key: k }) => sentVisits.set(v.id, k));
   }
 }

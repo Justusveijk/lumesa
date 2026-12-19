@@ -2,6 +2,7 @@ import { Slot, router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFeature } from '../../components/Feature';
 import { Lamp } from '../../components/Lamp';
 import { FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
@@ -11,11 +12,12 @@ import { WHITE, WINE } from '../../theme/colors';
 
 const TABS = [
   { path: '/you', label: copy.tabs.you },
-  { path: '/map', label: copy.tabs.map },
+  { path: '/map', label: copy.tabs.map, feature: 'map' },
   { path: '/scan', label: '' },
-  { path: '/friends', label: copy.tabs.friends },
-  { path: '/to-try', label: copy.tabs.toTry },
+  { path: '/friends', label: copy.tabs.friends, feature: 'friends' },
+  { path: '/to-try', label: copy.tabs.toTry, feature: 'toTry' },
 ] as const;
+type Tab = (typeof TABS)[number];
 
 type Spot = { x: number; width: number };
 
@@ -36,6 +38,15 @@ export default function TabsLayout() {
   const tall = useRef(new Animated.Value(0)).current; // 0: a tab pill, 1: the lamp's circle
   const placed = useRef(false);
   const fade = useRef(new Animated.Value(1)).current;
+  // A tab whose feature this phone can't use yet isn't shown at all: no "coming soon" pages in the
+  // bar (App Review treats those as unfinished). Testers with beta access still see every tab.
+  const mapOn = useFeature('map');
+  const friendsOn = useFeature('friends');
+  const toTryOn = useFeature('toTry');
+  const shown = useMemo(
+    () => TABS.filter((t: Tab) => !('feature' in t) || { map: mapOn, friends: friendsOn, toTry: toTryOn }[t.feature]),
+    [mapOn, friendsOn, toTryOn],
+  );
 
   // Slide the light to the selected tab. On the scan tab the wine pill travels to the lamp, rounds
   // into its circle and hands over to the lamp, which fades in. Eased, not sprung: no wobble.
@@ -66,13 +77,14 @@ export default function TabsLayout() {
   // Two more ways to move between tabs, next to tapping:
   //  - slide a finger along the bar, and the light follows it from tab to tab;
   //  - swipe the page sideways to go to the tab next door (not on the map, which needs sideways drags itself).
-  const live = useRef({ path, spots, barX: 0 });
+  const live = useRef({ path, spots, barX: 0, shown });
   live.current.path = path;
   live.current.spots = spots;
+  live.current.shown = shown;
   const go = (to: string) => {
     if (to !== live.current.path) {
       live.current.path = to;
-      router.replace(to as (typeof TABS)[number]['path']);
+      router.replace(to as Tab['path']);
     }
   };
   const barDrag = useMemo(
@@ -84,7 +96,7 @@ export default function TabsLayout() {
           const x = g.moveX - live.current.barX;
           let best = '';
           let bestGap = Infinity;
-          for (const tab of TABS) {
+          for (const tab of live.current.shown) {
             const s = live.current.spots[tab.path];
             if (!s) continue;
             const gap = Math.abs(s.x + s.width / 2 - x);
@@ -113,8 +125,9 @@ export default function TabsLayout() {
         },
         onPanResponderRelease: (_e, g) => {
           if (Math.abs(g.dx) < 70 && Math.abs(g.vx) < 0.5) return;
-          const i = TABS.findIndex((t) => t.path === live.current.path);
-          const next = TABS[i + (g.dx < 0 ? 1 : -1)];
+          const tabs = live.current.shown;
+          const i = tabs.findIndex((t) => t.path === live.current.path);
+          const next = tabs[i + (g.dx < 0 ? 1 : -1)];
           if (i >= 0 && next) go(next.path);
         },
       }),
@@ -135,7 +148,7 @@ export default function TabsLayout() {
       <View
         {...barDrag.panHandlers}
         onLayout={(e) => (live.current.barX = e.nativeEvent.layout.x)}
-        style={[styles.bar, { backgroundColor: theme.soft, bottom: Math.max(insets.bottom, 12) }]}
+        style={[styles.bar, shown.length < TABS.length && styles.barFew, { backgroundColor: theme.soft, bottom: Math.max(insets.bottom, 12) }]}
         accessibilityRole="tablist"
       >
         <Animated.View
@@ -154,7 +167,7 @@ export default function TabsLayout() {
             },
           ]}
         />
-        {TABS.map((tab) => {
+        {shown.map((tab) => {
           const on = path === tab.path;
           if (tab.path === '/scan') {
             return (
@@ -212,6 +225,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     elevation: 12,
   },
+  // With fewer tabs, spread them evenly instead of pushing them to the ends.
+  barFew: { justifyContent: 'space-evenly' },
   light: { position: 'absolute' },
   tab: { height: 44, minWidth: 54, paddingHorizontal: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },

@@ -108,7 +108,7 @@ Accounts are optional. Sign in with Apple is offered, as well as a one-time code
 
 The app has no purchases in this version. Everything is free.
 
-Some features are still in testing (Friends, Map, To try) and are shown to invited testers only. To see them, go to You → Settings → Beta and enter the code: [PUT THE REVIEW CODE HERE]. Without the code those tabs show a "Coming soon" page.
+This version has two tabs: Scan and You. Features still in testing are hidden from everyone except invited testers.
 
 Menu photos are sent to our server to be read, and are not stored with the person's name. Allergen information is a guess from the menu text; the app says so and tells people to check with the waiter.
 
@@ -116,6 +116,7 @@ Camera is used to photograph menus. Location is used to tie a menu to the right 
 
 ## 7. Before you press "Submit for Review"
 
+0. Don't put a beta code in the review notes (since 19 Dec, unfinished tabs are hidden; a code would show Beta-badged features to the reviewer, which guideline 2.2 frowns on).
 1. Give Apple its own beta code and stop using `lamp` (anyone can guess it). In Supabase → SQL editor:
    ```sql
    insert into beta_codes (code, active) values ('applereview26', true);

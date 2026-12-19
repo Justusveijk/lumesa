@@ -43,13 +43,16 @@
         "expo-camera",
         {
           "cameraPermission": "Lumesa uses the camera to read the menu in front of you.",
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Lumesa reads a menu from a photo you choose."
+          "photosPermission": "Lumesa reads a menu from a photo you choose.",
+          "microphonePermission": false,
+          "cameraPermission": "Lumesa uses the camera to read the menu in front of you."
         }
       ],
       [
@@ -63,14 +66,19 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Lumesa finds menus near you and pins the restaurants it picks for you on your map."
+          "locationWhenInUsePermission": "Lumesa finds menus near you and pins the restaurants it picks for you on your map.",
+          "locationAlwaysAndWhenInUsePermission": "Lumesa only uses your location while the app is open, to find menus near you and pin the restaurants it picks for you.",
+          "locationAlwaysPermission": "Lumesa only uses your location while the app is open, to find menus near you and pin the restaurants it picks for you.",
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": "Lumesa uses your precise location to tell which restaurant you're in."
         }
       ],
       "expo-apple-authentication",
       [
         "expo-calendar",
         {
-          "calendarPermission": "Lumesa adds the dinner your table planned to your calendar."
+          "calendarPermission": "Lumesa adds the dinner your table planned to your calendar.",
+          "remindersPermission": "Lumesa doesn't use your reminders. It only adds the dinner your table planned to your calendar."
         }
       ],
       "expo-notifications"

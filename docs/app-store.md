@@ -116,7 +116,7 @@ Camera is used to photograph menus. Location is used to tie a menu to the right 
 
 ## 7. Before you press "Submit for Review"
 
-0. Don't put a beta code in the review notes. Since 19 Dec the tester code field is hidden too: testers tap the version line at the bottom of Settings seven times to show it.
+0. Don't put a beta code in the review notes. Since 19 Dec the tester code field is hidden too, and nothing in the app opens it. Phones that already joined keep their access. To bring the field back in a later version, set `CODE_ENTRY` in `src/services/features.ts` to `true`.
 1. Give Apple its own beta code and stop using `lamp` (anyone can guess it). In Supabase → SQL editor:
    ```sql
    insert into beta_codes (code, active) values ('applereview26', true);

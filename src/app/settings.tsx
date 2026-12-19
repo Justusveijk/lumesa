@@ -9,7 +9,7 @@ import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
 import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotifications, muteNotifications } from '../services/push';
 import { config } from '../services/config';
-import { redeemBetaCode } from '../services/features';
+import { CODE_ENTRY, redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
 import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
@@ -23,9 +23,6 @@ export default function Settings() {
   const beta = useStore((s) => s.beta);
   const [code, setCode] = useState('');
   const [betaNote, setBetaNote] = useState('');
-  // The tester code field stays out of sight in the store version: seven taps on the version line show it.
-  const [taps, setTaps] = useState(0);
-  const showBeta = beta || taps >= 7;
 
   const joinBeta = async () => {
     const ok = await redeemBetaCode(code);
@@ -171,7 +168,7 @@ export default function Settings() {
         </Row>
       </Stack>
 
-      {showBeta ? (
+      {beta || CODE_ENTRY ? (
       <Stack>
         <Caps>{c.betaLabel}</Caps>
         {beta ? (
@@ -256,7 +253,7 @@ export default function Settings() {
         )}
       </Stack>
 
-      <Fine onPress={() => setTaps((n) => n + 1)} suppressHighlighting>{`${c.version(Constants.expoConfig?.version ?? '1.0.0')} · ${copy.byline}`}</Fine>
+      <Fine>{`${c.version(Constants.expoConfig?.version ?? '1.0.0')} · ${copy.byline}`}</Fine>
     </Screen>
   );
 }

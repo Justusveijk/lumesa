@@ -71,6 +71,12 @@ export async function fetchFlags(): Promise<Partial<FeatureFlags> | null> {
 }
 
 /**
+ * Whether Settings shows the field to enter a code. Off in the App Store version of 1.0.0.
+ * Phones that already joined keep their access, and still see how to leave.
+ */
+export const CODE_ENTRY = false as boolean;
+
+/**
  * Checks a beta code. In demo mode the code is whatever EXPO_PUBLIC_BETA_CODE says (default "lamp"),
  * so you can try the beta view on your own phone.
  */

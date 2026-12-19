@@ -172,11 +172,16 @@ export default function Scan() {
           </>
         ) : (
           <Stack center gap={14} style={{ padding: 24 }}>
-            <Body center>{copy.home.cameraOff}</Body>
             {permission?.canAskAgain === false ? (
-              <Pill label={copy.home.cameraSettings} onPress={() => Linking.openSettings()} />
+              <>
+                <Body center>{copy.home.cameraDenied}</Body>
+                <Pill label={copy.home.cameraSettings} onPress={() => Linking.openSettings().catch(() => {})} />
+              </>
             ) : (
-              <Pill label={copy.home.cameraAllow} onPress={() => requestPermission()} />
+              <>
+                <Body center>{copy.home.cameraOff}</Body>
+                <Pill label={copy.home.cameraContinue} onPress={() => requestPermission()} />
+              </>
             )}
           </Stack>
         )}

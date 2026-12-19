@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { copy } from '../copy/en';
@@ -77,6 +78,14 @@ export function useFeature(name: FeatureKey): boolean {
   const state = useStore((s) => s.features[name]);
   const hasBeta = useStore((s) => s.beta);
   return visible(state, hasBeta);
+}
+
+/**
+ * For whole pages behind a switch (reachable by a link such as lumesa://where): with the switch off
+ * for this phone, the link lands on the scan screen instead of a page that isn't ready.
+ */
+export function OnlyWhen({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <>{children}</> : <Redirect href="/scan" />;
 }
 
 /**

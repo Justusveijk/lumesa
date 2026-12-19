@@ -1,3 +1,4 @@
+import { OnlyWhen, useFeature } from '../components/Feature';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
@@ -10,7 +11,16 @@ import { useStore } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 /** Opened from a friend's link (lumesa://invite?code=ABC234), or from You to type a code. */
-export default function Invite() {
+export default function InviteGate() {
+  const on = useFeature('invite');
+  return (
+    <OnlyWhen on={on}>
+      <Invite />
+    </OnlyWhen>
+  );
+}
+
+function Invite() {
   const theme = useTheme();
   const { code: fromLink } = useLocalSearchParams<{ code?: string }>();
   const account = useStore((s) => s.account);

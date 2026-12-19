@@ -66,7 +66,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Lumesa finds menus near you and pins the restaurants it picks for you on your map.",
+          "locationWhenInUsePermission": "Lumesa pins the restaurants it picks for you on your map and ties each menu to the right place.",
           "locationAlwaysAndWhenInUsePermission": "Lumesa only uses your location while the app is open, to find menus near you and pin the restaurants it picks for you.",
           "locationAlwaysPermission": "Lumesa only uses your location while the app is open, to find menus near you and pin the restaurants it picks for you.",
           "motionUsagePermission": false,

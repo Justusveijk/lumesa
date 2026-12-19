@@ -34,6 +34,19 @@ export const defaultFlags: FeatureFlags = {
   nearby: 'off',
 };
 
+/**
+ * Part of the App Store version: always on for everyone, whatever the server or a saved state says,
+ * so nobody (App Review included) meets a "coming soon" page or a Beta badge on these tabs.
+ */
+export const LAUNCHED: readonly FeatureKey[] = ['map', 'toTry', 'friends'];
+
+/** Applies LAUNCHED on top of whatever flags came from the server, the phone or the defaults. */
+export const withLaunched = (flags: FeatureFlags): FeatureFlags => {
+  const out = { ...flags };
+  for (const key of LAUNCHED) out[key] = 'on';
+  return out;
+};
+
 const clean = (raw: unknown): Partial<FeatureFlags> => {
   const out: Partial<FeatureFlags> = {};
   const r = (raw ?? {}) as Record<string, unknown>;

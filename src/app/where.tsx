@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { Feature } from '../components/Feature';
+import { Feature, OnlyWhen, useFeature } from '../components/Feature';
 import { Lamp } from '../components/Lamp';
 import { SwipeDeck } from '../components/SwipeDeck';
 import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
@@ -16,7 +16,16 @@ import { reveal as revealPalette } from '../theme/colors';
  * "Where and what": swipe real dishes from places Lumesa knows, and get one answer:
  * go here, order this. Until the server exists it only knows menus scanned on this phone.
  */
-export default function Where() {
+export default function WhereGate() {
+  const on = useFeature('whereWhat');
+  return (
+    <OnlyWhen on={on}>
+      <Where />
+    </OnlyWhen>
+  );
+}
+
+function Where() {
   const profile = useStore((s) => s.profile);
   const menus = useStore((s) => s.menus);
   const spots = useStore((s) => s.spots);

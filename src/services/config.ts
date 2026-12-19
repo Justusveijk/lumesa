@@ -16,7 +16,7 @@ export const config = {
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL || 'https://numinalabs.app/lumesa/terms',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://numinalabs.app/lumesa/privacy',
-  contactEmail: process.env.EXPO_PUBLIC_CONTACT_EMAIL ?? '',
+  contactEmail: process.env.EXPO_PUBLIC_CONTACT_EMAIL || 'justus@numinalabs.app',
   /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
   freePicksPerMonth: 2,
   packPicks: 3,

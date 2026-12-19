@@ -1,3 +1,4 @@
+import { OnlyWhen } from '../components/Feature';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
@@ -6,10 +7,19 @@ import { Body, Cta, Fine, H1, Option, Pill, Row, Screen, Stack, TopBar } from '.
 import { copy } from '../copy/en';
 import { config } from '../services/config';
 import { PurchaseCancelled, purchases, type Product, type ProductId } from '../services/purchases';
-import { applyGrant, picksAvailable, useStore } from '../state/store';
+import { applyGrant, paywallOn, picksAvailable, useStore } from '../state/store';
 
 /** The lamp has gone dark. Choosing a plan relights it. */
-export default function Paywall() {
+export default function PaywallGate() {
+  const on = useStore((s) => paywallOn(s) || s.plan.sub);
+  return (
+    <OnlyWhen on={on}>
+      <Paywall />
+    </OnlyWhen>
+  );
+}
+
+function Paywall() {
   const account = useStore((s) => s.account);
   const plan = useStore((s) => s.plan);
   const [products, setProducts] = useState<Product[]>([]);

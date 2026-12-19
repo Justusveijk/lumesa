@@ -38,6 +38,8 @@ export default function Settings() {
   const c = copy.settings;
 
   const open = (url: string) => (url ? Linking.openURL(url).catch(() => {}) : setMessage(c.linkSoon));
+  // Without a mail app the phone can't open the address, so show it instead.
+  const contact = () => Linking.openURL(`mailto:${config.contactEmail}`).catch(() => setMessage(c.contactFallback(config.contactEmail)));
 
   const restore = async () => {
     try {
@@ -66,6 +68,8 @@ export default function Settings() {
     muteNotifications(false);
     const ok = await allowNotifications();
     setBlocked(!ok);
+    // A no from the phone means they're off: the switch shows that instead of a hopeful "On".
+    if (!ok) setNotify(false);
     if (ok) registerForTableNews(false);
   };
   const notifyOff = () => {
@@ -224,7 +228,7 @@ export default function Settings() {
         <Rows>
           <RowItem label={c.terms} onPress={() => open(config.termsUrl)} />
           <RowItem label={c.privacy} onPress={() => open(config.privacyUrl)} />
-          <RowItem label={c.contact} onPress={() => open(config.contactEmail ? `mailto:${config.contactEmail}` : '')} />
+          <RowItem label={c.contact} onPress={contact} />
         </Rows>
         {message ? <Fine>{message}</Fine> : null}
       </Stack>

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import { readAsStringAsync } from 'expo-file-system/legacy';
-import { Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
@@ -80,7 +80,9 @@ export default function Scan() {
     if (busy.current) return;
     if (!canPick()) return router.push('/paywall');
     if (!permission?.granted) {
-      if (permission?.canAskAgain !== false) await requestPermission();
+      // After a no, the lamp takes them where the camera can be switched back on.
+      if (permission?.canAskAgain === false) Linking.openSettings().catch(() => {});
+      else await requestPermission();
       return;
     }
     if (!ready || !camera.current) return;
@@ -140,6 +142,8 @@ export default function Scan() {
     router.push({ pathname: '/reading', params: { mode: 'shared', menuId: id } });
   };
   const compact = useCompact();
+  // Short screens (an iPad runs the app at 375x667): a lower camera box keeps photo and PDF above the tab bar.
+  const short = useWindowDimensions().height < 720;
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const selling = useStore((s) => paywallOn(s));
@@ -155,7 +159,7 @@ export default function Scan() {
 
       {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
 
-      <View style={[styles.camera, compact && { aspectRatio: 1.2 }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
+      <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
             {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}

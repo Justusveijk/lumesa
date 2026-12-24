@@ -115,7 +115,8 @@ export const copy = {
     title: 'Where are we eating?',
     sub: 'Point me at the menu and tap the lamp. You keep talking.',
     pages: (n: number) => (n === 1 ? '1 page' : `${n} pages`),
-    morePages: 'More pages? Tap the lamp again.',
+    gotPages: (n: number) => (n === 1 ? 'Got page 1.' : `Got ${n} pages.`),
+    nextStep: 'Tap “Read it”, or tap the lamp for another page.',
     pagesFull: 'That\u2019s plenty of pages.',
     readIt: 'Read it',
     startOver: 'Start over',
@@ -147,6 +148,29 @@ export const copy = {
     cameraDenied: 'The camera is off for Lumesa. Turn it on in Settings, or use a photo or a PDF below.',
     cameraSettings: 'Open Settings',
     scanLabel: 'Scan the menu',
+  },
+
+  /** The three-step guide: once before the first scan, and again from the scan screen. */
+  how: {
+    open: 'How it works',
+    skip: 'Skip',
+    next: 'Next',
+    done: 'Got it',
+    step: (n: number, of: number) => `Step ${n} of ${of}`,
+    steps: {
+      photo: {
+        title: 'Take a photo of the menu.',
+        text: 'Point your phone at it and tap me: the round lamp at the bottom, in the middle. More pages? Tap once for each.',
+      },
+      read: {
+        title: 'Tap “Read\u00a0it”.',
+        text: 'I read the whole menu for you. Meanwhile I ask three quick questions. Answer them or skip them, then I’ll pick.',
+      },
+      picks: {
+        title: 'I pick three dishes.',
+        text: 'My favourite for you comes first. Swipe up to see the other two. Any allergies? Always ask your waiter.',
+      },
+    },
   },
 
   reading: {

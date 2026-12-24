@@ -1,26 +1,28 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DocumentPicker from 'expo-document-picker';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import { Linking, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
-import { Body, Caps, Cta, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
+import { Body, Caps, Cta, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { askLocation, currentSpot, locationAllowed } from '../../services/location';
 import { nearbyMenus, type NearbyMenu } from '../../services/nearby';
 import { prepareMenuPhoto } from '../../services/photo';
-import { canPick, knownPlaces, paywallOn, picksAvailable, useStore } from '../../state/store';
+import { canPick, knownPlaces, markSeen, paywallOn, picksAvailable, useStore } from '../../state/store';
 import { ThemeProvider, useTheme } from '../../theme';
 import { night } from '../../theme/colors';
 
 const ASK_AFTER = 20 * 60 * 1000;
 const STALE_AFTER = 60 * 24 * 60 * 60 * 1000;
+/** Everything above and below the camera once there is a photo, apart from the heading: top bar, "Read it", the two small buttons, the tab bar and the gaps between them. */
+const AROUND_CAMERA = 12 + 36 + 3 * 22 + 52 + 12 + 36 + 68 + 12;
 
 function greeting() {
   const h = new Date().getHours();
@@ -143,7 +145,25 @@ export default function Scan() {
   };
   const compact = useCompact();
   // Short screens (an iPad runs the app at 375x667): a lower camera box keeps photo and PDF above the tab bar.
-  const short = useWindowDimensions().height < 720;
+  const { width, height } = useWindowDimensions();
+  const short = height < 720;
+  // Once there is a photo, "Read it" is the next step, so it has to be in view: the camera gives up
+  // the height that the heading, the buttons and the floating tab bar need.
+  const insets = useSafeAreaInsets();
+  const [headHeight, setHeadHeight] = useState(80);
+  const cameraWithPages = Math.max(140, Math.min((width - 48) * (4 / 3), height - insets.top - Math.max(insets.bottom, 12) - headHeight - AROUND_CAMERA));
+  // The guide opens by itself once, before the first scan. The short wait lets a page that opens
+  // right after onboarding (your name) go first; the guide then follows when that one closes.
+  const path = usePathname();
+  const showGuide = useStore((s) => s.hydrated && s.visits.length === 0 && !s.seen.includes('how'));
+  useEffect(() => {
+    if (path !== '/scan' || !showGuide) return;
+    const t = setTimeout(() => {
+      markSeen('how');
+      router.push('/how');
+    }, 400);
+    return () => clearTimeout(t);
+  }, [path, showGuide]);
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const selling = useStore((s) => paywallOn(s));
@@ -151,15 +171,30 @@ export default function Scan() {
 
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
-      <TopBar left={copy.brand} right={selling ? <Pill label={picksLabel} onPress={() => router.push('/paywall')} /> : undefined} />
-      <Stack gap={8} center>
-        <H1 center>{`${greeting()} ${copy.home.title}`}</H1>
-        <Body center>{copy.home.sub}</Body>
-      </Stack>
+      <TopBar
+        left={copy.brand}
+        right={
+          <Row>
+            {selling ? <Pill label={picksLabel} onPress={() => router.push('/paywall')} /> : null}
+            <Pill label={copy.how.open} onPress={() => router.push('/how')} />
+          </Row>
+        }
+      />
+      {pages.length > 0 ? (
+        <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)} accessibilityLiveRegion="polite" style={{ gap: 4 }}>
+          <H2 center>{copy.home.gotPages(pages.length)}</H2>
+          <Body center>{pages.length >= MAX_PAGES ? copy.home.pagesFull : copy.home.nextStep}</Body>
+        </View>
+      ) : (
+        <Stack gap={8} center>
+          <H1 center>{`${greeting()} ${copy.home.title}`}</H1>
+          <Body center>{copy.home.sub}</Body>
+        </Stack>
+      )}
 
-      {toJudge ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
+      {toJudge && pages.length === 0 ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
 
-      <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
+      <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, pages.length > 0 && { aspectRatio: undefined, height: cameraWithPages }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
             {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}
@@ -194,7 +229,6 @@ export default function Scan() {
       {pages.length > 0 ? (
         <Stack center>
           <Cta label={`${copy.home.readIt} \u00b7 ${copy.home.pages(pages.length)}`} onPress={readPages} />
-          <Fine center>{pages.length >= MAX_PAGES ? copy.home.pagesFull : copy.home.morePages}</Fine>
           <Row>
             {pages.length < MAX_PAGES ? <Pill label={copy.home.pickPhoto} onPress={usePhotos} /> : null}
             <Pill label={copy.home.startOver} onPress={() => setPages([])} />

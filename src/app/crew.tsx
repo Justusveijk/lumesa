@@ -23,7 +23,7 @@ export default function CrewScreen() {
   }, [loaded]);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Screen scroll>
         <TopBar left={<Pill label={copy.common.back} onPress={() => router.back()} />} right={crew ? copy.crew.count(crew.members.length) : undefined} />
         {crew ? <Table crew={crew} busy={busy} /> : loaded ? <Body>{copy.crew.gone}</Body> : null}
@@ -216,7 +216,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
         <Pill label={leaving ? c.leaveSure : c.leave} onPress={() => (leaving ? run(() => crews.leave(crew.id)).then(() => router.back()) : setLeaving(true))} />
       </Row>
 
-      <Sheet open={sheet === 'rename'} onClose={() => setSheet(null)}>
+      <Sheet typing open={sheet === 'rename'} onClose={() => setSheet(null)}>
         <H2 style={{ fontSize: 26, lineHeight: 29 }}>{copy.friends.renameTitle}</H2>
         <TextInput autoFocus value={name} onChangeText={setName} maxLength={40} returnKeyType="done" accessibilityLabel={c.rename} style={[styles.sheetInput, { color: theme.text, backgroundColor: theme.bg }]} />
         <Cta tone="inverse" label={copy.friends.save} disabled={!name.trim() || busy} onPress={() => run(() => crews.rename(crew.id, name)).then(() => setSheet(null))} />

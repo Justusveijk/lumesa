@@ -58,10 +58,12 @@ const appleReady = Platform.OS === 'ios' && realBuild && process.env.EXPO_PUBLIC
 /**
  * Google needs the OAuth client ids from Google Cloud: the web one (what Supabase checks) and the iOS one.
  * The native module only exists in real builds that were made with the iOS client id set (app.config.ts).
+ * Android needs its own client in Google Cloud, tied to the app's signing key. Until that exists the button
+ * would only fail, so it stays hidden there; set EXPO_PUBLIC_GOOGLE_ANDROID=on once it does.
  */
 const googleWebId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '';
 const googleIosId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
-const googleReady = realBuild && !!googleWebId && (Platform.OS !== 'ios' || !!googleIosId);
+const googleReady = realBuild && !!googleWebId && (Platform.OS === 'ios' ? !!googleIosId : process.env.EXPO_PUBLIC_GOOGLE_ANDROID === 'on');
 
 type GoogleModule = typeof import('@react-native-google-signin/google-signin');
 let google: GoogleModule | null = null;

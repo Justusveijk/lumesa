@@ -220,6 +220,7 @@ export const copy = {
     ],
     pdf: 'Reading the PDF.',
     first: 'You’re the first to scan this place, so this lamp is yours on the map.',
+    firstNoMap: 'You’re the first to scan this place.',
     failTitle: 'I couldn’t read that.',
     failSub: 'Try again with the whole menu in view and a bit more light.',
     retry: 'Try again',
@@ -595,6 +596,7 @@ export const copy = {
         : `${right} out of ${total} so far. I’m working on the ${total - right === 1 ? 'other one' : 'rest'}.`,
     stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
     statsToggle: 'What do these mean?',
+    visitedNoMap: 'Every restaurant where I picked for you.',
     statsHelp: {
       visited: ['Places visited.', 'Every restaurant where I picked for you. Each one lights up as a lamp on your map.'],
       first: ['First to scan.', 'Places where you were the first person to add the menu.'],

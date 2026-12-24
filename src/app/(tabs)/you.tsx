@@ -23,6 +23,7 @@ export default function You() {
   const palate = useStore((s) => s.palate);
   const palateOn = useFeature('palate');
   const inviteOn = useFeature('invite');
+  const mapOn = useFeature('map');
   const [invite, setInvite] = useState<MyInvite | null>(null);
   const account = useStore((s) => s.account);
   const person = useStore((s) => s.person);
@@ -76,7 +77,7 @@ export default function You() {
       </Pressable>
       {help ? (
         <Box>
-          {[h.visited, h.first, h.wildcards].map(([title, text]) => (
+          {[mapOn ? h.visited : [h.visited[0], copy.you.visitedNoMap], h.first, h.wildcards].map(([title, text]) => (
             <Body key={title} style={{ fontSize: 14, lineHeight: 20 }}>
               <Strong style={{ fontSize: 14 }}>{title} </Strong>
               {text}

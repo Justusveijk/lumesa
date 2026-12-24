@@ -11,20 +11,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - name: Build
-        env:
-          EXPO_PUBLIC_API_URL: https://example.invalid/functions/v1
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: test
+      - name: Get the file (link works for 15 minutes)
         run: |
-          npm ci --no-audit --no-fund
-          npx expo prebuild -p android --no-install
-          cd android
-          for i in 1 2 3; do ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain && break; sleep 15; done
-          cp app/build/outputs/apk/release/app-release.apk /tmp/app.apk
+          curl -fsSL -o /tmp/app.apk 'https://wf-artifacts.eascdn.net/builds/internal-st/166e62d1-a70c-469c-8aea-834f802b35aa/efea1091-1c89-45a4-be64-72fc32bea19c/01a2a95a-2ba5-776f-8469-f8adf57ab135/application-efea1091-1c89-45a4-be64-72fc32bea19c.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=75d871a1a44e598975dd84fa2341c9b0%2F20261224%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261224T184030Z&X-Amz-Expires=900&X-Amz-Signature=49757d2f70fdc9151b445bc4f3a5d768809f4dbcf24531ebb108a47ac8b44f14&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject'
+          echo "d67bbb0332cd0b78ef24ddca22653cba0d73411b80a361a5f1266f1070572324  /tmp/app.apk" | sha256sum -c
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

@@ -15,7 +15,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Get the file (link works for 15 minutes)
         run: |
-          curl -fsSL -o /tmp/app.apk 'https://wf-artifacts.eascdn.net/builds/internal-st/166e62d1-a70c-469c-8aea-834f802b35aa/efea1091-1c89-45a4-be64-72fc32bea19c/01a2a95a-2ba5-776f-8469-f8adf57ab135/application-efea1091-1c89-45a4-be64-72fc32bea19c.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=75d871a1a44e598975dd84fa2341c9b0%2F20261224%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261224T184457Z&X-Amz-Expires=900&X-Amz-Signature=c2f23c110b93c9db3802ca52c8c57f100c880acf8debd16789a59bc25fae9aa3&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject'
+          curl -fsSL -o /tmp/app.apk 'https://wf-artifacts.eascdn.net/builds/internal-st/166e62d1-a70c-469c-8aea-834f802b35aa/efea1091-1c89-45a4-be64-72fc32bea19c/01a2a95a-2ba5-776f-8469-f8adf57ab135/application-efea1091-1c89-45a4-be64-72fc32bea19c.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=75d871a1a44e598975dd84fa2341c9b0%2F20261224%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261224T184909Z&X-Amz-Expires=900&X-Amz-Signature=da2a02a582da2d46d7e0407040fe0427bfce69e95c6296af274a651a70a92a68&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject'
           echo "d67bbb0332cd0b78ef24ddca22653cba0d73411b80a361a5f1266f1070572324  /tmp/app.apk" | sha256sum -c
           python3 .github/scripts/repack.py /tmp/app.apk /tmp/re.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/3[5-9]* | tail -1)
@@ -44,6 +44,7 @@ jobs:
           echo "PID: $(adb shell pidof app.numinalabs.lumesa || echo NOT RUNNING)"
           adb exec-out screencap -p > /tmp/shots/open.png
           pip install -q pillow; python3 .github/scripts/walk.py
+          echo ==== after the walk; adb logcat -d -b crash | head -100; adb logcat -d -s ReactNativeJS:* | tail -40
           adb logcat -d -b crash | head -150
           echo ==== app log
           adb logcat -d | grep -i "ReactNative\|AndroidRuntime\|DEBUG  \|SoLoader\|Expo\|lumesa" | head -200

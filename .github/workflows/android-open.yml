@@ -8,7 +8,7 @@ permissions:
 jobs:
   open:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - name: Allow the emulator to use KVM
         run: |
@@ -17,12 +17,14 @@ jobs:
       - name: Start Android 14, open the app, read the log
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           curl -fsSL -o /tmp/app.apk https://expo.dev/artifacts/eas/klk9IKafKgE7j5qwbtWJ-fJVXMy9PVZ1Ih_BZDBd-Wo.apk
           IMG="system-images;android-34;google_apis;x86_64"
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6
           nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emu.log 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 20; cat /tmp/emu.log; pgrep -f qemu-system
+          timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist
           adb install -r /tmp/app.apk
           adb logcat -c

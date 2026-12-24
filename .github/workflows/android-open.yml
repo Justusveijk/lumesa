@@ -8,8 +8,22 @@ permissions:
 jobs:
   open:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Build
+        env:
+          EXPO_PUBLIC_API_URL: https://example.invalid/functions/v1
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: test
+        run: |
+          npm ci --no-audit --no-fund
+          npx expo prebuild -p android --no-install
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
+          cp app/build/outputs/apk/release/app-release.apk /tmp/app.apk
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -18,7 +32,6 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-          curl -fsSL -o /tmp/app.apk https://expo.dev/artifacts/eas/klk9IKafKgE7j5qwbtWJ-fJVXMy9PVZ1Ih_BZDBd-Wo.apk
           IMG="system-images;android-34;google_apis;x86_64"
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6
@@ -27,10 +40,14 @@ jobs:
           timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist
           adb install -r /tmp/app.apk
-          adb logcat -c
+          adb logcat -c; mkdir -p /tmp/shots
           adb shell am start -W -n app.numinalabs.lumesa/.MainActivity
           sleep 30
           echo "PID: $(adb shell pidof app.numinalabs.lumesa || echo NOT RUNNING)"
+          adb exec-out screencap -p > /tmp/shots/open.png
           adb logcat -d -b crash | head -150
           echo ==== app log
           adb logcat -d | grep -i "ReactNative\|AndroidRuntime\|DEBUG  \|SoLoader\|Expo\|lumesa" | head -200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: /tmp/shots }

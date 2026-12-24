@@ -85,7 +85,15 @@
           "remindersPermission": "Lumesa doesn't use your reminders. It only adds the dinner your table planned to your calendar."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# Android's WorkManager (used by react-native-maps) makes its Room database by name before the app opens. Without this rule the release build drops the constructor and the app crashes at launch.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

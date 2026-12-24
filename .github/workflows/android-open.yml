@@ -22,7 +22,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx expo prebuild -p android --no-install
-          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain -q
+          cd android
+          for i in 1 2 3; do ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain && break; sleep 15; done
           cp app/build/outputs/apk/release/app-release.apk /tmp/app.apk
       - name: Allow the emulator to use KVM
         run: |

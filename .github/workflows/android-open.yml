@@ -46,6 +46,7 @@ jobs:
           sleep 30
           echo "PID: $(adb shell pidof app.numinalabs.lumesa || echo NOT RUNNING)"
           adb exec-out screencap -p > /tmp/shots/open.png
+          pip install -q pillow; python3 .github/scripts/walk.py
           adb logcat -d -b crash | head -150
           echo ==== app log
           adb logcat -d | grep -i "ReactNative\|AndroidRuntime\|DEBUG  \|SoLoader\|Expo\|lumesa" | head -200

@@ -15,8 +15,13 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Get the file (link works for 15 minutes)
         run: |
-          curl -fsSL -o /tmp/app.apk 'https://wf-artifacts.eascdn.net/builds/internal-st/166e62d1-a70c-469c-8aea-834f802b35aa/efea1091-1c89-45a4-be64-72fc32bea19c/01a2a95a-2ba5-776f-8469-f8adf57ab135/application-efea1091-1c89-45a4-be64-72fc32bea19c.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=75d871a1a44e598975dd84fa2341c9b0%2F20261224%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261224T184030Z&X-Amz-Expires=900&X-Amz-Signature=49757d2f70fdc9151b445bc4f3a5d768809f4dbcf24531ebb108a47ac8b44f14&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject'
+          curl -fsSL -o /tmp/app.apk 'https://wf-artifacts.eascdn.net/builds/internal-st/166e62d1-a70c-469c-8aea-834f802b35aa/efea1091-1c89-45a4-be64-72fc32bea19c/01a2a95a-2ba5-776f-8469-f8adf57ab135/application-efea1091-1c89-45a4-be64-72fc32bea19c.apk?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=75d871a1a44e598975dd84fa2341c9b0%2F20261224%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261224T184457Z&X-Amz-Expires=900&X-Amz-Signature=c2f23c110b93c9db3802ca52c8c57f100c880acf8debd16789a59bc25fae9aa3&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject'
           echo "d67bbb0332cd0b78ef24ddca22653cba0d73411b80a361a5f1266f1070572324  /tmp/app.apk" | sha256sum -c
+          python3 .github/scripts/repack.py /tmp/app.apk /tmp/re.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/3[5-9]* | tail -1)
+          $BT/zipalign -P 16 -f 4 /tmp/re.apk /tmp/al.apk
+          keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android -alias k -keyalg RSA -dname CN=test
+          $BT/apksigner sign --ks /tmp/k.jks --ks-pass pass:android /tmp/al.apk
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -32,7 +37,7 @@ jobs:
           sleep 20; cat /tmp/emu.log; pgrep -f qemu-system
           timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist
-          adb install -r /tmp/app.apk
+          adb install -r --abi arm64-v8a /tmp/al.apk
           adb logcat -c; mkdir -p /tmp/shots
           adb shell am start -W -n app.numinalabs.lumesa/.MainActivity
           sleep 30

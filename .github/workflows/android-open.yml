@@ -1,0 +1,34 @@
+# Installs the Android test file on an emulator, opens Lumesa and shows what the phone logged.
+name: Android opens
+on:
+  push:
+    branches: [claude/project-thread-nb47sh]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start Android 14, open the app, read the log
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          curl -fsSL -o /tmp/app.apk https://expo.dev/artifacts/eas/klk9IKafKgE7j5qwbtWJ-fJVXMy9PVZ1Ih_BZDBd-Wo.apk
+          IMG="system-images;android-34;google_apis;x86_64"
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6
+          nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell getprop ro.product.cpu.abilist
+          adb install -r /tmp/app.apk
+          adb logcat -c
+          adb shell am start -W -n app.numinalabs.lumesa/.MainActivity
+          sleep 30
+          echo "PID: $(adb shell pidof app.numinalabs.lumesa || echo NOT RUNNING)"
+          adb logcat -d -b crash | head -150
+          echo ==== app log
+          adb logcat -d | grep -i "ReactNative\|AndroidRuntime\|DEBUG  \|SoLoader\|Expo\|lumesa" | head -200

@@ -21,17 +21,17 @@ Written 7 December 2026 for the first release, with Lumesa+ switched off (free f
 
 **Promotional text (170 max)**
 
-Skip the menu. Keep the conversation. Point Lumesa at it and get your pick in ten seconds, with a drink to match.
+Skip the menu. Keep the conversation. Point Lumesa at it and get your pick, with a drink to match.
 
 **Description**
 
 Lumesa reads the menu so you don't have to.
 
-Point your phone at any restaurant menu, or add a photo or a PDF. Ten seconds later you get your pick: N°1, with N°2 and N°3 behind it, and a drink that goes with it.
+Point your phone at any restaurant menu, or add a photo or a PDF. You get your pick: N°1, with N°2 and N°3 behind it, and a drink that goes with it.
 
 HOW IT WORKS
-• Scan the menu with your camera, or use a photo or PDF.
-• Answer one quick question about how hungry you are, or skip it.
+• Take a photo of the menu, or use a photo or PDF you already have. Then tap "Read it".
+• Answer three quick questions about what you feel like, or skip them.
 • Get three picks, ranked for you, with a drink pairing.
 • Don't know a dish? Tap "Tell me more" and Lumesa explains it in plain words.
 
@@ -51,9 +51,10 @@ Made in Amsterdam by Numina Labs.
 
 menu,restaurant,food,dinner,scan,order,dish,recommendation,wine,pairing,eat,taste,picker,what to eat
 
-**What's New** (not shown for the first version; for later updates)
+**What's New** (1.0.1)
 
-First release.
+• Fixed: after you take a photo, "Read it" now stays in view instead of slipping behind the bar at the bottom.
+• New: How it works. Three short steps, shown before your first scan. You can open them again from the scan screen.
 
 ## 3. Screenshots
 
@@ -61,6 +62,7 @@ Eight connected screenshots are in `brand/app-store/` (`lumesa-1.png` to `lumesa
 Upload them in that order: the phone in 1 continues into 2, and the one in 7 continues into 8.
 They show only what is in the first release (no Friends, Map or To try), all with the sample restaurant Café Linde.
 The camera view in 1-2 is drawn; the other screens come from the app itself.
+Picture 4 changed on 24 December 2026: "in ten seconds" became "and your drink". Replace it in every size you uploaded.
 
 ## 4. Age rating answers
 
@@ -100,9 +102,9 @@ Lumesa reads a restaurant menu and recommends three dishes with a drink.
 
 No account is needed. To try it:
 1. Open the app and tap "Skip the taste test" (or do the short taste test).
-2. If a login question appears, tap "Not now". (Skipping the taste test goes straight to the app.)
+2. If a login question appears, tap "Not now". (Skipping the taste test goes straight to the app.) A three-step guide opens once; tap "Skip" to close it.
 3. On the Scan tab, point the camera at any menu, or tap "Use photos" / "Use a PDF" and choose the menu attached to this submission.
-4. Tap "Read it", then "Skip, just pick". The three picks appear in about ten seconds.
+4. Tap "Read it", then "Skip, just pick". The three picks appear once the menu has been read.
 
 Accounts are optional. Sign in with Apple is offered, as well as a one-time code by email. An account can be deleted in the app: You → Settings → Delete my account.
 

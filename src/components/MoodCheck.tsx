@@ -51,8 +51,9 @@ export function MoodCheck({ onProgress }: { onProgress?: (answered: number, fini
 
   return (
     <View style={[styles.card, { backgroundColor: theme.soft }]}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Caps>{copy.mood.intro}</Caps>
+      {/* Label and dots side by side when they fit; on narrower phones the dots move to their own line. */}
+      <Row wrap style={{ justifyContent: 'space-between' }}>
+        <Caps style={{ flexShrink: 1 }}>{copy.mood.intro}</Caps>
         <View style={styles.dots} accessible accessibilityLabel={`${Math.min(step, steps.length)} of ${steps.length}`}>
           {steps.map((s, i) => (
             <View key={s.key} style={[styles.dot, { backgroundColor: i < step ? WINE : theme.line }]} />

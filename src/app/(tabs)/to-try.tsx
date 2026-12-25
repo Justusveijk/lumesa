@@ -4,7 +4,7 @@ import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { Feature, useFeature } from '../../components/Feature';
 import { Lamp } from '../../components/Lamp';
 import { Intro } from '../../components/Sheet';
-import { Box, Fine, H1, H2, Pill, Row, Screen, Stack } from '../../components/ui';
+import { Box, Fine, H1, H2, Pill, Row, Screen, Stack, FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
@@ -90,6 +90,7 @@ function Shelf() {
       <H1>{c.title}</H1>
       <Row gap={8}>
         <TextInput
+          maxFontSizeMultiplier={FONT_CAP}
           value={text}
           onChangeText={(t) => {
             setText(t);

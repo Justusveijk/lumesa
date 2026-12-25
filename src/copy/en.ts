@@ -300,6 +300,8 @@ export const copy = {
     chosen: 'Good choice',
     allergens: 'I’m guessing on allergens. Ask your waiter.',
     mayContain: (what: string) => `May contain ${what}. Ask your waiter.`,
+    /** Only when every dish left on the menu has something they ticked as "not for me". */
+    disliked: (what: string) => `Has ${what}, I know. Everything else I could pick did too. Ask if they can leave it out.`,
     nothingTitle: 'Nothing fits',
     nothingLine:
       'With everything you ruled out, this menu has nothing for you. Ask the waiter what the kitchen can do.',
@@ -356,6 +358,54 @@ export const copy = {
     },
     ruled: 'You told me no alcohol, so I only pair without it.',
     count: (n: number, of: number) => `${n} of ${of} answered. Skip what you don’t know.`,
+  },
+
+  /** The page that shows what Lumesa thinks you like, and lets you correct it. */
+  taste: {
+    back: 'Back',
+    title: 'Your taste.',
+    sub: 'What I think you like. If I’m wrong, fix me.',
+    open: 'See my taste',
+    openTitle: 'What you like, and what you don’t',
+    likes: 'You go for',
+    lessSo: 'Less so',
+    unknown: 'I don’t know yet. Take the taste test and I’ll have a first idea.',
+    redo: 'Redo my taste',
+    start: 'Take the taste test',
+    no: 'Not for me',
+    noEmpty: 'Coriander? Olives? Tell me and I’ll steer around it.',
+    add: 'Add ingredients',
+    remove: (name: string) => `Remove ${name}`,
+    noteTitle: 'You once told me',
+    noteAsk: 'Shall I leave these out of your picks?',
+    noteNo: 'No, that’s fine',
+    rules: 'Food rules',
+    rulesNone: 'None. You eat everything.',
+    rulesEdit: 'Edit my food rules',
+    /** The menu reader's words, the way people say them. */
+    words: {
+      beef: 'Beef', pork: 'Pork', lamb: 'Lamb', poultry: 'Chicken & duck', fish: 'Fish', shellfish: 'Shellfish', egg: 'Eggs', cheese: 'Cheese', plant: 'Vegetables', pasta: 'Pasta', bread: 'Bread',
+      raw: 'Raw', grilled: 'Grilled', fried: 'Fried', slow: 'Slow-cooked', baked: 'Baked', fresh: 'Fresh',
+      rich: 'Rich', light: 'Light', spicy: 'Spicy', sweet: 'Sweet', salty: 'Salty', sour: 'Sour', smoky: 'Smoky', creamy: 'Creamy', crispy: 'Crispy', umami: 'Savoury', herby: 'Herby',
+      classic: 'Classics', adventurous: 'Adventurous',
+    },
+  },
+
+  dislikes: {
+    title: 'Not for me.',
+    sub: 'Tick what you’d rather not eat. I won’t pick dishes that mention it.',
+    ticked: (n: number) => (n === 0 ? 'Nothing ticked' : `${n} ticked`),
+    done: 'Done',
+    search: 'Search ingredients',
+    all: 'All',
+    onlyTicked: 'Ticked',
+    count: (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`),
+    byKind: 'Sorted by kind',
+    byName: 'Sorted A to Z',
+    usual: 'Usual suspects',
+    empty: 'I don’t have that one on my list.',
+    emptyTicked: 'Nothing ticked yet.',
+    note: 'This is about taste, not allergies. I only know what the menu says, so for an allergy always ask your waiter.',
   },
 
   palate: {

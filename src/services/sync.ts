@@ -15,13 +15,13 @@ let pulledFor = '';
 const signedIn = (s: State) => !!supabase && !!s.account && !s.account.id.startsWith('demo-');
 
 function profileRow(s: State, userId: string) {
-  const { weights, bias, signals, rules, note, avoid, drinks } = s.profile;
+  const { weights, bias, signals, rules, note, avoid, drinks, dislikes } = s.profile;
   return {
     user_id: userId,
     name: s.person.name || null,
     handle: s.person.handle || null,
     share_stats: s.shareStats !== false,
-    taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {} },
+    taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {}, dislikes: dislikes ?? [] },
     updated_at: new Date().toISOString(),
   };
 }

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
 import { Lamp } from '../components/Lamp';
-import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, RowItem, Rows, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, RowItem, Rows, Screen, Stack, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
@@ -182,6 +182,7 @@ export default function Settings() {
         ) : (
           <Row>
             <TextInput
+              maxFontSizeMultiplier={FONT_CAP}
               value={code}
               onChangeText={setCode}
               autoCapitalize="none"

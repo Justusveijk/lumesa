@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { emptyProfile, learn, pick, withMood, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
+import { setDislike as withDislike } from '../engine/ingredients';
 import { STYLE_NAMES } from '../engine/types';
 import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Mood, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
@@ -143,9 +144,9 @@ export function subscribe(listener: () => void) {
   };
 }
 
-/** Takes over a taste profile from the server, keeping this phone's food rules if the server has none. */
+/** Takes over a taste profile from the server, keeping this phone's food rules and ticked ingredients if the server has none. */
 export function adoptProfile(remote: Partial<TasteProfile>, name: string, handle: string) {
-  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules };
+  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules, dislikes: remote.dislikes && remote.dislikes.length > 0 ? remote.dislikes : state.profile.dislikes };
   set({ profile, person: { name: name || state.person.name, handle: handle || state.person.handle } });
 }
 
@@ -203,11 +204,21 @@ export function recordSwipe(features: Feature[], liked: boolean, key?: string) {
 }
 
 export function resetTaste() {
-  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note, drinks: state.profile.drinks } });
+  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note, drinks: state.profile.drinks, dislikes: state.profile.dislikes } });
 }
 
 export function setRules(rules: Rule[]) {
   set({ profile: { ...state.profile, rules } });
+}
+
+/** Tick or untick an ingredient as "not for me". */
+export function setDislike(id: string, on: boolean) {
+  set({ profile: withDislike(state.profile, id, on) });
+}
+
+/** Lets a dish someone once said "nope" to back into their picks. */
+export function allowDish(key: string) {
+  set({ profile: setAvoid(state.profile, key, false) });
 }
 
 export function setNote(note: string) {

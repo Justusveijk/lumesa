@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
-import { Body, Caps, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Caps, Cta, Fine, H1, Pill, Screen, Stack, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { getState, setPerson } from '../state/store';
 import { fonts, useTheme } from '../theme';
@@ -21,9 +21,9 @@ export default function Name() {
         </Stack>
         <Stack>
           <Caps nativeID="firstLabel">{copy.name.first}</Caps>
-          <TextInput value={name} onChangeText={setName} maxLength={30} autoCapitalize="words" accessibilityLabelledBy="firstLabel" placeholder={copy.name.firstPlaceholder} placeholderTextColor={theme.dim} style={input} />
+          <TextInput maxFontSizeMultiplier={FONT_CAP} value={name} onChangeText={setName} maxLength={30} autoCapitalize="words" accessibilityLabelledBy="firstLabel" placeholder={copy.name.firstPlaceholder} placeholderTextColor={theme.dim} style={input} />
           <Caps nativeID="handleLabel" style={{ marginTop: 8 }}>{copy.name.handle}</Caps>
-          <TextInput value={handle} onChangeText={(t) => setHandle(`@${t.replace(/[@\s]/g, '').toLowerCase()}`)} onFocus={() => setHandle((h) => h || '@')} onBlur={() => setHandle((h) => (h === '@' ? '' : h))} maxLength={24} autoCapitalize="none" autoCorrect={false} accessibilityLabelledBy="handleLabel" placeholder={copy.name.handlePlaceholder} placeholderTextColor={theme.dim} style={input} />
+          <TextInput maxFontSizeMultiplier={FONT_CAP} value={handle} onChangeText={(t) => setHandle(`@${t.replace(/[@\s]/g, '').toLowerCase()}`)} onFocus={() => setHandle((h) => h || '@')} onBlur={() => setHandle((h) => (h === '@' ? '' : h))} maxLength={24} autoCapitalize="none" autoCorrect={false} accessibilityLabelledBy="handleLabel" placeholder={copy.name.handlePlaceholder} placeholderTextColor={theme.dim} style={input} />
         </Stack>
         <Stack center>
           <Cta

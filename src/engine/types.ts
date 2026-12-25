@@ -100,6 +100,8 @@ export type TasteProfile = {
   note: string;
   /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
   avoid?: string[];
+  /** Ids of ingredients ticked as "not for me" (src/engine/ingredients.ts). Taste, not allergies. */
+  dislikes?: string[];
   /** Drink styles the person said yes or no to. A no is never paired. */
   drinks?: Partial<Record<DrinkStyle, boolean>>;
 };
@@ -114,6 +116,8 @@ export type Pick = {
   why: Feature[];
   warnings: Contains[];
   pairing?: Dish;
+  /** Ticked ingredients this dish has anyway. Only filled when nothing on the menu was without them. */
+  disliked?: string[];
 };
 
 /** Tonight's vibe, asked while the menu is read. It shapes this visit only, never the saved taste. */

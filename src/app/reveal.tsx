@@ -32,6 +32,8 @@ export default function Reveal() {
   const steps = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0))).current;
   const [pageHeight, setPageHeight] = useState(0);
   const [page, setPage] = useState(0);
+  // With a long dish name or larger text the first page fills up: then the swipe hint steps aside.
+  const [roomForHint, setRoomForHint] = useState(true);
   // "Tell me more" and "What's a …?" open in a sheet, so a pick never grows past its page.
   const [info, setInfo] = useState<{ title: string; text: string } | null>(null);
   // "Show the table": pick which table gets this place put up for a vote.
@@ -168,7 +170,7 @@ export default function Reveal() {
                           <Pill label={copy.reveal.more} onPress={() => setInfo({ title: p.dish.name, text: p.dish.about || copy.reveal.noInfo })} />
                         </Row>
                       </Animated.View>
-                      <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]}>
+                      <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]} onLayout={anim ? (e) => setRoomForHint(e.nativeEvent.layout.y + e.nativeEvent.layout.height < pageHeight - HINT_SPACE) : undefined}>
                         {pair ? <Strong style={{ fontSize: 15 }}>{pair}</Strong> : null}
                         {i === 0 && !pair && !hasDrinks ? <Fine>{copy.reveal.noDrinks}</Fine> : null}
                         {p.pairing?.note ? (
@@ -176,6 +178,7 @@ export default function Reveal() {
                             <Pill label={copy.reveal.whatIsIt(p.pairing.name)} onPress={() => setInfo({ title: p.pairing!.name, text: p.pairing!.note! })} />
                           </Row>
                         ) : null}
+                        {p.disliked ? <Fine>{copy.reveal.disliked(p.disliked.map((n) => n.toLowerCase()).join(', '))}</Fine> : null}
                         {warn ? <Fine>{copy.reveal.mayContain(warn)}</Fine> : null}
                         {i === 0 && lastDish && visitId && renewed === 'no' ? (
                           <Row>
@@ -199,7 +202,7 @@ export default function Reveal() {
                           </Row>
                         ) : null}
                       </Animated.View>
-                      {i === 0 && picks.length > 1 ? (
+                      {i === 0 && picks.length > 1 && roomForHint ? (
                         <Animated.View
                           pointerEvents="none"
                           style={[styles.nudge, { opacity: steps[4], transform: [{ translateY: nudge.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) }] }]}
@@ -274,6 +277,9 @@ export default function Reveal() {
     </ThemeProvider>
   );
 }
+
+/** What the arrow and "Swipe up" need at the bottom of the page. */
+const HINT_SPACE = 52;
 
 const styles = StyleSheet.create({
   flood: { position: 'absolute', left: 24, top: 170, width: 190, height: 190, borderRadius: 95, backgroundColor: WINE },

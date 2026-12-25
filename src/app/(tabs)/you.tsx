@@ -106,6 +106,13 @@ export default function You() {
       ) : null}
 
       <Box>
+        <H2>{copy.taste.openTitle}</H2>
+        <Row>
+          <Pill label={copy.taste.open} onPress={() => router.push('/taste')} />
+        </Row>
+      </Box>
+
+      <Box>
         <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>
         {liked.length ? (
           <Row wrap gap={8}>

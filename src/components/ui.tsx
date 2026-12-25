@@ -142,7 +142,7 @@ export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Pre
       hitSlop={6}
       style={({ pressed }) => [styles.pill, { backgroundColor: t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.pillText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -174,11 +174,12 @@ export function RowItem({ label, note, onPress, tone, arrow = true }: { label: s
 }
 
 /** A choice that can be on or off. */
-export function Chip({ label, on, onPress, small }: Press & { on?: boolean; small?: boolean }) {
+export function Chip({ label, on, onPress, small, accessibilityLabel }: Press & { on?: boolean; small?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
       onPress={onPress}
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
       style={({ pressed }) => [styles.chip, small && styles.chipSmall, { backgroundColor: on ? t.inverseBg : t.tint, opacity: pressed ? 0.7 : 1 }]}
@@ -200,10 +201,10 @@ export function Option({ label, note, price, on, onPress }: { label: string; not
       style={[styles.option, { borderColor: t.text, backgroundColor: on ? t.inverseBg : 'transparent' }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[styles.strong, { color: fg }]}>{label}</Text>
-        {note ? <Text style={[styles.optionNote, { color: fg }]}>{note}</Text> : null}
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.strong, { color: fg }]}>{label}</Text>
+        {note ? <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.optionNote, { color: fg }]}>{note}</Text> : null}
       </View>
-      <Text style={[styles.strong, { color: fg }]}>{price}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.strong, { color: fg }]}>{price}</Text>
     </Pressable>
   );
 }

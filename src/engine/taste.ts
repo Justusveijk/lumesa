@@ -1,3 +1,4 @@
+import { dislikedIn } from './ingredients';
 import { DRINK_STYLES, STYLE_NAMES, type Contains, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
@@ -93,13 +94,16 @@ const FOOD: Dish['section'][] = ['starter', 'main'];
 
 /** Everything the reveal needs to show one dish to this person. */
 export function toPick(profile: TasteProfile, menu: Menu, dish: Dish, role: Pick['role']): Pick {
+  const disliked = dislikedIn(dish, profile).map((i) => i.name);
+  const drinks = profile.dislikes?.length ? { ...menu, dishes: menu.dishes.filter((d) => d.section !== 'drink' || dislikedIn(d, profile).length === 0) } : menu;
   return {
     dish,
     role,
     score: score(profile, dish.features),
     why: reasons(profile, dish),
     warnings: warningsFor(dish, profile.rules),
-    pairing: pairingFor(dish, menu, profile.rules, profile.drinks),
+    pairing: pairingFor(dish, drinks, profile.rules, profile.drinks),
+    disliked: disliked.length > 0 ? disliked : undefined,
   };
 }
 
@@ -136,11 +140,15 @@ export function avoided(dish: Dish, profile: TasteProfile): boolean {
  *   best      = the highest score
  *   different = the best dish that isn't a near-copy of the first
  *   wildcard  = a dish the person would probably like that sits outside their usual pattern
+ * Dishes with a ticked ingredient are left out, unless that leaves nothing at all.
  */
 export function pick(profile: TasteProfile, menu: Menu): Pick[] {
-  const fits = (d: Dish) => allowed(d, profile.rules) && !avoided(d, profile);
-  let pool = menu.dishes.filter((d) => FOOD.includes(d.section) && fits(d));
-  if (pool.length === 0) pool = menu.dishes.filter((d) => d.section !== 'drink' && fits(d));
+  const fits = (d: Dish) => d.section !== 'drink' && allowed(d, profile.rules) && !avoided(d, profile);
+  const able = menu.dishes.filter(fits);
+  const liked = able.filter((d) => dislikedIn(d, profile).length === 0);
+  const left = liked.length > 0 ? liked : able;
+  let pool = left.filter((d) => FOOD.includes(d.section));
+  if (pool.length === 0) pool = left;
   if (pool.length === 0) return [];
 
   // Mains first when scores are close: people ask "what should I get", not "which starter".
@@ -235,6 +243,15 @@ export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reaso
     if (reason === 'Too spicy') next = nudge(next, { spicy: -0.6 });
   }
   return next;
+}
+
+/** The words this person leans towards and away from, strongest first. For showing, not for picking. */
+export function leanings(profile: TasteProfile): { likes: Feature[]; lessSo: Feature[] } {
+  const all = (Object.entries(profile.weights) as [Feature, number][]).sort((a, b) => b[1] - a[1]);
+  return {
+    likes: all.filter(([, w]) => w > 0.1).slice(0, 6).map(([f]) => f),
+    lessSo: all.filter(([, w]) => w < -0.1).reverse().slice(0, 4).map(([f]) => f),
+  };
 }
 
 /** 1 to 5: how well Lumesa knows this person. Drives how bright their lamp is. */

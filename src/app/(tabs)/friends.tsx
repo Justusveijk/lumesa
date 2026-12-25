@@ -4,7 +4,7 @@ import { StyleSheet, TextInput } from 'react-native';
 import { Feature } from '../../components/Feature';
 import { Floor } from '../../components/Floor';
 import { Intro, Sheet } from '../../components/Sheet';
-import { Body, Chip, Cta, Fine, H1, H2, Pill, Row, Screen } from '../../components/ui';
+import { Body, Chip, Cta, Fine, H1, H2, Pill, Row, Screen, FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE } from '../../nav';
 import { demoMode } from '../../services/config';
@@ -57,8 +57,9 @@ function Tables() {
 
   return (
     <>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <H1 style={{ flex: 1 }}>{c.title}</H1>
+      {/* On a narrow phone the button drops below, so the title never breaks inside a word. */}
+      <Row wrap style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <H1 style={{ flex: 1, minWidth: 170 }}>{c.title}</H1>
         <Pill label={c.join} onPress={signedIn ? () => show('join') : logIn} />
       </Row>
       {signedIn ? null : <Body>{c.loggedOutSub}</Body>}
@@ -81,6 +82,7 @@ function Tables() {
       <Sheet open={open !== null} onClose={() => show(null)}>
         <H2 style={{ fontSize: 26, lineHeight: 29 }}>{open === 'join' ? c.joinTitle : c.nameTitle}</H2>
         <TextInput
+          maxFontSizeMultiplier={FONT_CAP}
           autoFocus
           value={text}
           onChangeText={setText}

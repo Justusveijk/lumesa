@@ -19,6 +19,8 @@ Keep your sign-in to yourself. You can delete your account at any time in the ap
 ## Fair use
 Don't misuse Lumesa: no automated scanning, reselling the menu data, or trying to break the service.
 
+At a shared table, don't use names or text that insult, threaten or harass people, or that are against the law. You can report a table or a person from the table's page. We can remove a table or close an account that breaks these rules.
+
 ## Restaurant information
 Menus, prices and dishes come from photos, PDFs and the restaurants themselves. They may be incomplete or out of date. Restaurant names belong to their owners.
 

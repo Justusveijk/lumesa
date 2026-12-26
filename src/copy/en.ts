@@ -478,6 +478,30 @@ export const copy = {
     gone: 'This table has been cleared.',
   },
 
+  /** Report a table or someone at it. Nobody at the table hears about it. */
+  report: {
+    open: 'Report',
+    title: 'Something off?',
+    sub: 'Tell us what’s wrong and we’ll look at it. Nobody at the table will know.',
+    who: 'Who or what',
+    table: 'The table',
+    why: 'What’s wrong',
+    reasons: { offensive: 'Offensive name or text', bothering: 'Bothering me', spam: 'Spam', other: 'Something else' },
+    more: 'Anything to add (optional)',
+    morePlaceholder: 'What happened?',
+    send: 'Send report',
+    sending: 'Sending…',
+    failed: 'That didn’t arrive. Try again, or send it by email.',
+    email: 'Email it instead',
+    emailSubject: 'Report from Lumesa',
+    emailBody: (about: string, table: string, code: string, why: string, details: string) =>
+      `About: ${about}\nTable: ${table} (code ${code})\nWhat’s wrong: ${why}\n\n${details}`,
+    emailFail: (address: string) => `Couldn’t open your email. Write to ${address}.`,
+    sentTitle: 'Got it. Thanks.',
+    sentSub: 'We’ll look at it. If you’d rather not sit here any longer, you can leave this table.',
+    done: 'Back to the table',
+  },
+
   where: {
     entry: 'Not sure where to eat?',
     title: 'What looks good?',

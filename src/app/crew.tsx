@@ -212,8 +212,9 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
 
       {note ? <Fine>{note}</Fine> : null}
 
-      <Row>
+      <Row wrap gap={8}>
         <Pill label={leaving ? c.leaveSure : c.leave} onPress={() => (leaving ? run(() => crews.leave(crew.id)).then(() => router.back()) : setLeaving(true))} />
+        <Pill label={copy.report.open} onPress={() => router.push({ pathname: '/report', params: { id: crew.id } })} />
       </Row>
 
       <Sheet typing open={sheet === 'rename'} onClose={() => setSheet(null)}>

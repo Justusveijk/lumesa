@@ -220,6 +220,7 @@ export const copy = {
     ],
     pdf: 'Reading the PDF.',
     first: 'You’re the first to scan this place, so this lamp is yours on the map.',
+    firstNoMap: 'You’re the first to scan this place.',
     failTitle: 'I couldn’t read that.',
     failSub: 'Try again with the whole menu in view and a bit more light.',
     retry: 'Try again',
@@ -477,6 +478,30 @@ export const copy = {
     gone: 'This table has been cleared.',
   },
 
+  /** Report a table or someone at it. Nobody at the table hears about it. */
+  report: {
+    open: 'Report',
+    title: 'Something off?',
+    sub: 'Tell us what’s wrong and we’ll look at it. Nobody at the table will know.',
+    who: 'Who or what',
+    table: 'The table',
+    why: 'What’s wrong',
+    reasons: { offensive: 'Offensive name or text', bothering: 'Bothering me', spam: 'Spam', other: 'Something else' },
+    more: 'Anything to add (optional)',
+    morePlaceholder: 'What happened?',
+    send: 'Send report',
+    sending: 'Sending…',
+    failed: 'That didn’t arrive. Try again, or send it by email.',
+    email: 'Email it instead',
+    emailSubject: 'Report from Lumesa',
+    emailBody: (about: string, table: string, code: string, why: string, details: string) =>
+      `About: ${about}\nTable: ${table} (code ${code})\nWhat’s wrong: ${why}\n\n${details}`,
+    emailFail: (address: string) => `Couldn’t open your email. Write to ${address}.`,
+    sentTitle: 'Got it. Thanks.',
+    sentSub: 'We’ll look at it. If you’d rather not sit here any longer, you can leave this table.',
+    done: 'Back to the table',
+  },
+
   where: {
     entry: 'Not sure where to eat?',
     title: 'What looks good?',
@@ -595,6 +620,7 @@ export const copy = {
         : `${right} out of ${total} so far. I’m working on the ${total - right === 1 ? 'other one' : 'rest'}.`,
     stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
     statsToggle: 'What do these mean?',
+    visitedNoMap: 'Every restaurant where I picked for you.',
     statsHelp: {
       visited: ['Places visited.', 'Every restaurant where I picked for you. Each one lights up as a lamp on your map.'],
       first: ['First to scan.', 'Places where you were the first person to add the menu.'],

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { config, demoMode } from './config';
 
 /**
@@ -40,10 +41,18 @@ export const defaultFlags: FeatureFlags = {
  */
 export const LAUNCHED: readonly FeatureKey[] = ['map', 'toTry', 'friends'];
 
-/** Applies LAUNCHED on top of whatever flags came from the server, the phone or the defaults. */
+/**
+ * Always off on Android, whatever the server says. These show restaurants from Apple's place data, which
+ * may only be shown on an Apple map (Apple Developer Program License Agreement, Attachment 6, 2.4), and
+ * Android has Google's map. See also services/places.ts.
+ */
+const NOT_ON_ANDROID: readonly FeatureKey[] = ['map', 'nearby'];
+
+/** Applies LAUNCHED (and what Android leaves out) on top of whatever flags came from the server, the phone or the defaults. */
 export const withLaunched = (flags: FeatureFlags): FeatureFlags => {
   const out = { ...flags };
   for (const key of LAUNCHED) out[key] = 'on';
+  if (Platform.OS === 'android') for (const key of NOT_ON_ANDROID) out[key] = 'off';
   return out;
 };
 

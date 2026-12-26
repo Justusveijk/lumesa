@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
-import { Linking, Modal, StyleSheet, View } from 'react-native';
+import { Linking, Modal, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Feature, useFeature } from '../../components/Feature';
 import { Intro, Sheet } from '../../components/Sheet';
@@ -373,6 +373,8 @@ function PlaceMap() {
 export default function MapTab() {
   const on = useStore((s) => s.features.map !== 'off');
   const pinPlaces = useStore((s) => s.pinPlaces);
+  // No map on Android yet (services/features.ts): a link to it lands on Scan, not on a "coming soon" page.
+  if (Platform.OS === 'android') return <Redirect href="/scan" />;
   return (
     <Screen scroll edges={['top']} style={{ paddingBottom: BAR_SPACE + 24 }}>
       <Feature name="map">

@@ -4,24 +4,36 @@ import { useStore, markSeen } from '../state/store';
 import { useTheme } from '../theme';
 import { Body, Caps, Cta, H2 } from './ui';
 
-/** A panel that rises from the bottom, above the tab bar and the keyboard. Tap outside to close. */
-export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: React.ReactNode }) {
+/**
+ * A panel that rises from the bottom, above the tab bar and the keyboard. Tap outside to close.
+ * Set `typing` when it holds a text field. On Android the page can miss that the keyboard opened while a
+ * Modal is open, so such a panel sits at the top of the screen there, where the keyboard never reaches.
+ */
+export function Sheet({ open, onClose, typing = false, children }: { open: boolean; onClose: () => void; typing?: boolean; children: React.ReactNode }) {
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <SafeAreaProvider>
-        <Panel onClose={onClose}>{children}</Panel>
+        <Panel onClose={onClose} atTop={typing && Platform.OS === 'android'}>{children}</Panel>
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function Panel({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+function Panel({ onClose, atTop, children }: { onClose: () => void; atTop: boolean; children: React.ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[styles.fill, atTop && styles.fillTop]} behavior="padding">
       <Pressable style={styles.shade} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
-      <View style={[styles.panel, { backgroundColor: theme.soft.startsWith('rgba') ? '#7B2231' : theme.soft, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>{children}</View>
+      <View
+        style={[
+          styles.panel,
+          { backgroundColor: theme.soft.startsWith('rgba') ? '#7B2231' : theme.soft, paddingBottom: Math.max(insets.bottom, 16) + 12 },
+          atTop && [styles.panelTop, { paddingTop: insets.top + 20 }],
+        ]}
+      >
+        {children}
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -46,6 +58,8 @@ export function Intro({ id, label, title, text, cta }: { id: string; label: stri
 
 const styles = StyleSheet.create({
   fill: { flex: 1, justifyContent: 'flex-end' },
+  fillTop: { justifyContent: 'flex-start' },
   shade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(12,6,7,0.62)' },
   panel: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 26, gap: 14 },
+  panelTop: { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, paddingBottom: 26 },
 });

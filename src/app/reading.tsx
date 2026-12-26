@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Easing, View } from 'react-native';
+import { useFeature } from '../components/Feature';
 import { Lamp } from '../components/Lamp';
 import { MoodCheck } from '../components/MoodCheck';
 import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
@@ -37,6 +38,7 @@ export default function Reading() {
   const [line, setLine] = useState(0);
   const [found, setFound] = useState(false);
   const [first, setFirst] = useState(false);
+  const mapOn = useFeature('map');
   const [place, setPlace] = useState('');
   const [failed, setFailed] = useState<null | MenuError['kind']>(null);
   const [attempt, setAttempt] = useState(0);
@@ -205,7 +207,7 @@ export default function Reading() {
           setMoodDone(finished);
         }}
       />
-      {first ? <Fine>{copy.reading.first}</Fine> : null}
+      {first ? <Fine>{mapOn ? copy.reading.first : copy.reading.firstNoMap}</Fine> : null}
     </Screen>
   );
 }

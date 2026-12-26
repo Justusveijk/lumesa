@@ -13,6 +13,17 @@
       "distribution": "internal",
       "environment": "preview"
     },
+    "android-test": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "environment": "production",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production"
@@ -22,6 +33,10 @@
     "production": {
       "ios": {
         "ascAppId": "6842968394"
+      },
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
       }
     }
   }

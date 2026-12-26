@@ -1,7 +1,7 @@
 import { OnlyWhen, useFeature } from '../components/Feature';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, TextInput } from 'react-native';
 import { Lamp } from '../components/Lamp';
 import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
@@ -49,7 +49,7 @@ function Invite() {
 
   const done = result === 'ok';
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Screen fit>
         <TopBar left={copy.brand} right={<Pill label={copy.common.close} onPress={() => (router.canGoBack() ? router.back() : router.replace('/scan'))} />} />
         <Stack gap={20}>

@@ -1,4 +1,5 @@
 import { mealNow, partOfDay } from '../engine/time';
+import { config } from '../services/config';
 
 /**
  * Every sentence Lumesa says lives here.
@@ -271,15 +272,40 @@ export const copy = {
         ],
       },
     ],
+    /** Asked last, once the menu is read and has more than one course. */
+    courses: {
+      q: 'What are you having?',
+      sub: 'Tap all that apply.',
+      names: { starter: 'Starter', main: 'Main', dessert: 'Dessert' },
+      go: 'Pick for me',
+    },
     done: ['Noted.', 'Got the vibe.', 'Say no more.'],
     skip: 'Skip, just pick',
+  },
+
+  privacyNotice: {
+    title: 'The privacy policy changed',
+    text: 'It now says more about what I count, internet addresses and your menu photos.',
+    read: 'Read it',
+    ok: 'Got it',
   },
 
   reveal: {
     close: 'Close',
     scrollHint: (n: number) => (n > 2 ? 'Swipe up for N°2 and N°3' : 'Swipe up for N°2'),
+    comboHint: 'Swipe up for another combination',
     share: 'Show the table',
     sharePick: 'Share my pick',
+    /** The same, short enough to sit next to two other buttons. */
+    shareShort: 'Share',
+    justLooking: 'Just looking',
+    justLookingHint: 'Keeps this in your past picks, but not as a place you ate at.',
+    toStart: 'To start',
+    theMain: 'The main',
+    then: 'Then',
+    toFinish: 'To finish',
+    onThePlates: 'What you’d be eating',
+    noCourse: (course: string) => `I found no ${course} for you here.`,
     more: 'Tell me more',
     noInfo: 'The menu keeps this one a secret, and I won’t guess. Your waiter knows.',
     gotIt: 'Got it',
@@ -289,6 +315,8 @@ export const copy = {
     noTables: 'You don’t have a table yet. Set one for the people you’re eating with.',
     setTable: 'Set a table',
     menu: 'Whole menu',
+    /** The same, for narrow phones. */
+    menuShort: 'Menu',
     whatIsIt: (drink: string) => `What’s ${/^[aeiou]/i.test(drink) ? 'an' : 'a'} ${drink}?`,
     chooseThis: 'I’m having this one',
     backAgain: (dish: string) => `Back again. Last time: the ${dish}.`,
@@ -305,8 +333,8 @@ export const copy = {
     nothingTitle: 'Nothing fits',
     nothingLine:
       'With everything you ruled out, this menu has nothing for you. Ask the waiter what the kitchen can do.',
-    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.`,
-    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.`,
+    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.\n${config.shareUrl}`,
+    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.\n${config.shareUrl}`,
   },
 
   menu: {
@@ -646,7 +674,7 @@ export const copy = {
     stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
     statsToggle: 'What do these mean?',
     statsHelp: {
-      visited: ['Places visited.', 'Every restaurant where I picked for you. Each one lights up as a lamp on your map.'],
+      visited: ['Places visited.', 'Every restaurant where I picked for you, unless you were just looking. Each one lights up as a lamp on your map.'],
       first: ['First to scan.', 'Places where you were the first person to add the menu.'],
       wildcards: ['Wildcards tried.', 'Times you ordered my N°3, the one outside your usual.'],
     },
@@ -664,7 +692,7 @@ export const copy = {
       drinkYes: 'I did',
       drinkNo: 'Not this time',
       notYet: 'Haven’t eaten yet',
-      seePicks: 'Show my picks again',
+      didntGo: 'Didn’t go',
     },
     drinksLabel: 'Your glass',
     drinksTitle: 'What do you drink?',
@@ -675,6 +703,8 @@ export const copy = {
     drinksEdit: 'Change my drinks',
     drinksMore: (n: number) => `+${n} more`,
     past: 'Past picks',
+    justLooked: 'just looked',
+    pastHint: 'Shows these picks again',
     pastEmpty: 'Nothing yet. Your first pick will show up here.',
     palateLabel: 'Your palate',
     palateTitle: 'Teach me more, one cuisine at a time.',

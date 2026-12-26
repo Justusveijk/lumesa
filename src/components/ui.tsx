@@ -104,7 +104,7 @@ export function Row({ children, gap = 10, style, wrap }: { children: React.React
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, wrap && { flexWrap: 'wrap' }, style]}>{children}</View>;
 }
 
-type Press = { label: string; onPress: () => void; disabled?: boolean; accessibilityLabel?: string };
+type Press = { label: string; onPress: () => void; disabled?: boolean; accessibilityLabel?: string; accessibilityHint?: string };
 
 /** The one main action on a screen. */
 export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?: 'wine' | 'inverse' | 'white' | 'ghostWhite' }) {
@@ -131,7 +131,7 @@ export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?
 }
 
 /** A quiet secondary action: a small rounded pill, never underlined text. */
-export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Press & { tone?: 'danger' }) {
+export function Pill({ label, onPress, disabled, accessibilityLabel, accessibilityHint, tone, on }: Press & { tone?: 'danger'; /** For a pill that switches something on and off. */ on?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
@@ -139,10 +139,12 @@ export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Pre
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={on === undefined ? undefined : { selected: on }}
       hitSlop={6}
-      style={({ pressed }) => [styles.pill, { backgroundColor: t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.pill, { backgroundColor: on ? t.inverseBg : t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, { color: tone === 'danger' ? t.danger : on ? t.inverseText : t.text }]}>{label}</Text>
     </Pressable>
   );
 }

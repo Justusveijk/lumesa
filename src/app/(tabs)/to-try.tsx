@@ -11,14 +11,14 @@ import { demoMode } from '../../services/config';
 import { crews, refreshCrews, useCrews } from '../../services/crews';
 import { currentSpot } from '../../services/location';
 import { placesOff, searchPlaces, type Place } from '../../services/places';
-import { removeToTry, toggleToTry, useStore, type ToTry, type Visit } from '../../state/store';
+import { ateAt, removeToTry, toggleToTry, useStore, type ToTry, type Visit } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 
 const key = (s: string) => s.trim().toLowerCase();
 
 /** Been there: a visit at that place, or at the menu the dish was saved from. */
 const beenThere = (t: ToTry, visits: Visit[]) =>
-  visits.some((v) => (t.menuId && v.menuId === t.menuId) || (v.place && key(v.place) === key(t.place || t.name)));
+  ateAt(visits).some((v) => (t.menuId && v.menuId === t.menuId) || (v.place && key(v.place) === key(t.place || t.name)));
 
 const line = (t: ToTry) => (t.place && t.place !== t.name ? `${t.name} (${t.place})` : t.name);
 

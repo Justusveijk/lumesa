@@ -10,7 +10,7 @@ import { BAR_SPACE, tabSwipe } from '../../nav';
 import { askLocation, currentSpot, directionsUrl, locatePlace, locationBlocked } from '../../services/location';
 import { menusFor, type ReadyMenu } from '../../services/nearby';
 import { findPlaces, placesIn, type Place } from '../../services/places';
-import { canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
+import { ateAt, onlyLooked, canPick, removeSpot, removeToTry, setHereAt, setPinPlaces, setSpot, toggleToTry, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 import { WHITE, WINE } from '../../theme/colors';
 
@@ -76,13 +76,13 @@ function PlaceMap() {
   };
   const c = copy.map;
 
-  const known = Object.values(menus).filter((m) => m.place && m.source !== 'demo');
+  const known = Object.values(menus).filter((m) => m.place && m.source !== 'demo' && !onlyLooked(visits, m.id));
   const hasSample = Object.values(menus).some((m) => m.source === 'demo');
   const pinned = known.filter((m) => spots[m.id]);
   const unpinned = known.filter((m) => !spots[m.id]);
-  const count = (menuId: string) => visits.filter((v) => v.menuId === menuId).length;
+  const count = (menuId: string) => ateAt(visits).filter((v) => v.menuId === menuId).length;
   const lastDish = (menuId: string) => {
-    const v = visits.find((x) => x.menuId === menuId);
+    const v = ateAt(visits).find((x) => x.menuId === menuId);
     return v ? (v.picks[v.chosen] ?? v.picks[0])?.dish.name : undefined;
   };
 

@@ -9,13 +9,14 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
+import { PrivacyNotice, usePrivacyNotice } from '../../components/PrivacyNotice';
 import { Body, Caps, Cta, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { askLocation, currentSpot, locationAllowed } from '../../services/location';
 import { nearbyMenus, type NearbyMenu } from '../../services/nearby';
 import { prepareMenuPhoto } from '../../services/photo';
-import { canPick, knownPlaces, markSeen, paywallOn, picksAvailable, useStore } from '../../state/store';
+import { ateAt, canPick, knownPlaces, markSeen, paywallOn, picksAvailable, useStore } from '../../state/store';
 import { ThemeProvider, useTheme } from '../../theme';
 import { night } from '../../theme/colors';
 
@@ -45,7 +46,7 @@ export default function Scan() {
   const [note, setNote] = useState('');
   const places = knownPlaces(visits, menus);
   // Ask how it was once they've had time to eat, not while the plate is still on its way.
-  const toJudge = visits.find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
+  const toJudge = ateAt(visits).find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
   const stale = (iso: string) => Date.now() - new Date(iso).getTime() > STALE_AFTER;
 
   const addPage = useCallback((base64: string | null | undefined) => {
@@ -164,6 +165,7 @@ export default function Scan() {
     }, 400);
     return () => clearTimeout(t);
   }, [path, showGuide]);
+  const privacyNotice = usePrivacyNotice();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const selling = useStore((s) => paywallOn(s));
@@ -193,6 +195,7 @@ export default function Scan() {
       )}
 
       {toJudge && pages.length === 0 ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
+      {privacyNotice && !toJudge && pages.length === 0 ? <PrivacyNotice /> : null}
 
       <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, pages.length > 0 && { aspectRatio: undefined, height: cameraWithPages }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
@@ -267,10 +270,10 @@ export default function Scan() {
         </SafeAreaProvider>
       </Modal>
 
-      {whereOn || (wrappedOn && visits.length > 0) ? (
+      {whereOn || (wrappedOn && ateAt(visits).length > 0) ? (
         <Row wrap style={{ justifyContent: 'center' }}>
           {whereOn ? <Pill label={copy.where.entry} onPress={() => router.push('/where')} /> : null}
-          {wrappedOn && visits.length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
+          {wrappedOn && ateAt(visits).length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
         </Row>
       ) : null}
 

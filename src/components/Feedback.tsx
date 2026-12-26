@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
+import { plateNames } from '../engine/lines';
+import { platesOf } from '../engine/taste';
 import { cancelVerdictReminder } from '../services/push';
-import { giveVerdict, reopenVisit, type Visit } from '../state/store';
+import { giveVerdict, reopenVisit, setLooked, type Visit } from '../state/store';
 import { useTheme } from '../theme';
 import type { LampMood } from './Lamp';
 import { Body, Box, Chip, H2, Pill, Row, Stack, Strong } from './ui';
@@ -14,7 +16,7 @@ export function Feedback({ visit, onMood }: { visit: Visit; onMood?: (mood: Lamp
   const answer = useRef<{ right: boolean; reason?: string }>({ right: true });
   const c = copy.you.feedback;
   const chosen = visit.picks[visit.chosen] ?? visit.picks[0];
-  const dish = chosen.dish;
+  const dish = plateNames(platesOf(chosen));
   const drink = chosen.pairing?.name;
 
   // Records the answer once the lamp has had its moment.
@@ -36,7 +38,7 @@ export function Feedback({ visit, onMood }: { visit: Visit; onMood?: (mood: Lamp
   return (
     <Box>
       <H2>{c.title}</H2>
-      <Body>{visit.place ? c.about(dish.name, visit.place) : c.aboutNoPlace(dish.name)}</Body>
+      <Body>{visit.place ? c.about(dish, visit.place) : c.aboutNoPlace(dish)}</Body>
       {stage === 'ask' ? (
         <Stack gap={12}>
           <Row>
@@ -47,11 +49,20 @@ export function Feedback({ visit, onMood }: { visit: Visit; onMood?: (mood: Lamp
               onPress={() => judged(true)}
             />
           </Row>
-          <Row>
+          <Row wrap gap={8}>
             <Pill
-              label={`${c.notYet} · ${c.seePicks}`}
+              label={c.notYet}
+              accessibilityHint={copy.you.pastHint}
               onPress={() => {
                 if (reopenVisit(visit.id)) router.push('/reveal');
+              }}
+            />
+            <Pill
+              label={c.didntGo}
+              accessibilityHint={copy.reveal.justLookingHint}
+              onPress={() => {
+                cancelVerdictReminder(visit.id);
+                setLooked(visit.id, true);
               }}
             />
           </Row>

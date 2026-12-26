@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { emptyProfile, learn, pick, withMood, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
+import { emptyProfile, learn, pick, pickCourses, platesOf, withMood, setAvoid, setDrink as withDrink, toPick, verdict } from '../engine/taste';
+import { setDislike as withDislike } from '../engine/ingredients';
 import { STYLE_NAMES } from '../engine/types';
 import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Mood, Pick, Rule, TasteProfile } from '../engine/types';
 import type { Account } from '../services/auth';
@@ -15,7 +16,7 @@ export type Visit = {
   place: string;
   date: string;
   /** The three dishes Lumesa picked, in order. */
-  picks: { dish: Dish; role: Pick['role']; pairing?: { name: string; kind: DrinkKind; style?: DrinkStyle } }[];
+  picks: { dish: Dish; /** The other courses, when the pick was a combination. */ also?: Dish[]; role: Pick['role']; pairing?: { name: string; kind: DrinkKind; style?: DrinkStyle } }[];
   /** Which pick the person says they ordered. Defaults to N°1. */
   chosen: number;
   verdict?: 'right' | 'wrong';
@@ -23,6 +24,8 @@ export type Visit = {
   /** Whether they ordered the drink Lumesa suggested. Only asked when there was one. */
   tookDrink?: boolean;
   firstScan: boolean;
+  /** They only looked at the menu, or didn't go in the end. Stays in past picks, but counts nowhere else. */
+  looked?: boolean;
   /** The vibe they gave that night, if any. */
   mood?: Mood;
 };
@@ -143,9 +146,9 @@ export function subscribe(listener: () => void) {
   };
 }
 
-/** Takes over a taste profile from the server, keeping this phone's food rules if the server has none. */
+/** Takes over a taste profile from the server, keeping this phone's food rules and ticked ingredients if the server has none. */
 export function adoptProfile(remote: Partial<TasteProfile>, name: string, handle: string) {
-  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules };
+  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules, dislikes: remote.dislikes && remote.dislikes.length > 0 ? remote.dislikes : state.profile.dislikes };
   set({ profile, person: { name: name || state.person.name, handle: handle || state.person.handle } });
 }
 
@@ -203,19 +206,32 @@ export function recordSwipe(features: Feature[], liked: boolean, key?: string) {
 }
 
 export function resetTaste() {
-  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note, drinks: state.profile.drinks } });
+  set({ profile: { ...emptyProfile(), rules: state.profile.rules, note: state.profile.note, drinks: state.profile.drinks, dislikes: state.profile.dislikes } });
 }
 
 export function setRules(rules: Rule[]) {
   set({ profile: { ...state.profile, rules } });
 }
 
+/** Tick or untick an ingredient as "not for me". */
+export function setDislike(id: string, on: boolean) {
+  set({ profile: withDislike(state.profile, id, on) });
+}
+
+/** Lets a dish someone once said "nope" to back into their picks. */
+export function allowDish(key: string) {
+  set({ profile: setAvoid(state.profile, key, false) });
+}
+
 export function setNote(note: string) {
   set({ profile: { ...state.profile, note: note.trim() } });
 }
 
+/** The notice about a changed privacy policy. New people start with the current one, so only earlier users see it. */
+export const PRIVACY_NOTICE = `privacy-${config.privacyVersion}`;
+
 export function finishOnboarding() {
-  set({ onboarded: true });
+  set({ onboarded: true, seen: state.seen.includes(PRIVACY_NOTICE) ? state.seen : [...state.seen, PRIVACY_NOTICE] });
 }
 
 // ---------- picks ----------
@@ -244,6 +260,18 @@ export function sameMenu(menus: Record<string, Menu>, menu: Menu): Menu | undefi
   return menus[menu.id] ?? Object.values(menus).find((m) => placeKey(m.place) === key);
 }
 
+/** What a visit remembers of its picks. */
+const keep = (picks: Pick[]): Visit['picks'] =>
+  picks.map((p) => ({
+    dish: p.dish,
+    also: p.also,
+    role: p.role,
+    pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind, style: p.pairing.drinkStyle } : undefined,
+  }));
+
+/** Picks for tonight: their taste, nudged by the vibe, for the courses they're having. */
+const tonightsPicks = (menu: Menu) => pickCourses(withMood(state.profile, state.tonight), menu, state.tonight?.courses);
+
 /**
  * Turns a menu into this visit's picks and spends one pick.
  * Returns false when there are no picks left, so the caller can show the paywall.
@@ -253,7 +281,7 @@ export function startVisit(scanned: Menu): boolean {
   // A new scan of a place this phone already knows keeps that place's id, so its history and pin carry over.
   const same = sameMenu(state.menus, scanned);
   const menu = same && same.id !== scanned.id ? { ...scanned, id: same.id, firstScan: false } : scanned;
-  const picks = pick(withMood(state.profile, state.tonight), menu);
+  const picks = tonightsPicks(menu);
   const menus = { ...state.menus, [menu.id]: menu };
   if (picks.length === 0) {
     // Nothing fits their rules. Show that, but don't charge a pick for it.
@@ -265,11 +293,7 @@ export function startVisit(scanned: Menu): boolean {
     menuId: menu.id,
     place: menu.place,
     date: new Date().toISOString(),
-    picks: picks.map((p) => ({
-      dish: p.dish,
-      role: p.role,
-      pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind, style: p.pairing.drinkStyle } : undefined,
-    })),
+    picks: keep(picks),
     chosen: 0,
     firstScan: menu.firstScan === true && !state.menus[menu.id],
     mood: state.tonight ?? undefined,
@@ -292,9 +316,23 @@ export function setTonight(mood: Mood | null) {
   set({ tonight: mood });
 }
 
+/** The visits where they actually went, leaving out the ones where they were just looking. */
+export const ateAt = (visits: Visit[]) => visits.filter((v) => !v.looked);
+
+/** True when all they ever did with this place is look at its menu. Then it gets no lamp on the map. */
+export const onlyLooked = (visits: Visit[], menuId: string) => {
+  const here = visits.filter((v) => v.menuId === menuId);
+  return here.length > 0 && here.every((v) => v.looked);
+};
+
+/** "Just looking" and "Didn't go": keeps the picks, but not as a place they ate at. */
+export function setLooked(visitId: string, looked: boolean) {
+  set({ visits: state.visits.map((v) => (v.id === visitId ? { ...v, looked } : v)) });
+}
+
 /** Earlier visits to the same place, newest first, not counting the one on screen. */
 export function earlierVisits(visits: Visit[], menuId: string, currentId: string | null) {
-  return visits.filter((v) => v.menuId === menuId && v.id !== currentId);
+  return ateAt(visits).filter((v) => v.menuId === menuId && v.id !== currentId);
 }
 
 /**
@@ -304,15 +342,15 @@ export function earlierVisits(visits: Visit[], menuId: string, currentId: string
 export function pickSomethingNew(): boolean {
   const session = state.session;
   if (!session || !session.visitId) return false;
-  const before = new Set(earlierVisits(state.visits, session.menu.id, session.visitId).map((v) => (v.picks[v.chosen] ?? v.picks[0]).dish.id));
+  const before = new Set(earlierVisits(state.visits, session.menu.id, session.visitId).flatMap((v) => platesOf(v.picks[v.chosen] ?? v.picks[0]).map((d) => d.id)));
   const menu = { ...session.menu, dishes: session.menu.dishes.filter((d) => !before.has(d.id)) };
-  const picks = pick(withMood(state.profile, state.tonight), menu);
+  const picks = tonightsPicks(menu);
   if (picks.length === 0) return false;
   set({
     session: { ...session, picks },
     visits: state.visits.map((v) =>
       v.id === session.visitId
-        ? { ...v, chosen: 0, picks: picks.map((p) => ({ dish: p.dish, role: p.role, pairing: p.pairing?.drinkKind ? { name: p.pairing.name, kind: p.pairing.drinkKind, style: p.pairing.drinkStyle } : undefined })) }
+        ? { ...v, chosen: 0, picks: keep(picks) }
         : v,
     ),
   });
@@ -324,7 +362,7 @@ export function reopenVisit(visitId: string): boolean {
   const visit = state.visits.find((v) => v.id === visitId);
   const menu = visit ? state.menus[visit.menuId] : undefined;
   if (!visit || !menu) return false;
-  set({ session: { menu, picks: visit.picks.map((p) => toPick(state.profile, menu, p.dish, p.role)), visitId } });
+  set({ session: { menu, picks: visit.picks.map((p) => toPick(state.profile, menu, p.dish, p.role, p.also)), visitId } });
   return true;
 }
 
@@ -340,7 +378,7 @@ export function giveVerdict(visitId: string, right: boolean, reason?: string, to
   const visit = state.visits.find((v) => v.id === visitId);
   if (!visit) return;
   const chosen = visit.picks[visit.chosen] ?? visit.picks[0];
-  let profile = chosen ? verdict(state.profile, chosen.dish, right, reason) : state.profile;
+  let profile = chosen ? verdict(state.profile, chosen.dish, right, reason, chosen.also) : state.profile;
   // Ordering the drink is a yes to that kind. Skipping it says nothing: maybe they just weren't drinking.
   const style = chosen?.pairing?.style;
   if (tookDrink && style && profile.drinks?.[style] === undefined) profile = withDrink(profile, style, true);
@@ -432,7 +470,8 @@ export function wipeAfterDelete() {
 
 // ---------- derived ----------
 
-export function stats(visits: Visit[]) {
+export function stats(all: Visit[]) {
+  const visits = ateAt(all);
   const judged = visits.filter((v) => v.verdict);
   return {
     visited: new Set(visits.map((v) => v.menuId)).size,
@@ -449,7 +488,7 @@ export function stats(visits: Visit[]) {
 export function knownPlaces(visits: Visit[], menus: Record<string, Menu>) {
   const seen = new Set<string>();
   const out: { menu: Menu; lastDish: string }[] = [];
-  for (const v of visits) {
+  for (const v of ateAt(visits)) {
     if (seen.has(v.menuId)) continue;
     seen.add(v.menuId);
     const menu = menus[v.menuId];
@@ -485,7 +524,7 @@ export function whereAnswer(liked: { menu: Menu; dish: Dish; score: number }[]) 
 
 /** The year so far, for Wrapped. Counts only this calendar year. */
 export function wrapped(visits: Visit[], year = new Date().getFullYear()) {
-  const mine = visits.filter((v) => new Date(v.date).getFullYear() === year);
+  const mine = ateAt(visits).filter((v) => new Date(v.date).getFullYear() === year);
   const chosen = mine.map((v) => v.picks[v.chosen] ?? v.picks[0]).filter(Boolean);
   const count = <T extends string>(items: T[]) => {
     const tally = new Map<T, number>();

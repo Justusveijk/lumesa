@@ -1,4 +1,5 @@
 import { mealNow, partOfDay } from '../engine/time';
+import { config } from '../services/config';
 
 /**
  * Every sentence Lumesa says lives here.
@@ -271,15 +272,40 @@ export const copy = {
         ],
       },
     ],
+    /** Asked last, once the menu is read and has more than one course. */
+    courses: {
+      q: 'What are you having?',
+      sub: 'Tap all that apply.',
+      names: { starter: 'Starter', main: 'Main', dessert: 'Dessert' },
+      go: 'Pick for me',
+    },
     done: ['Noted.', 'Got the vibe.', 'Say no more.'],
     skip: 'Skip, just pick',
+  },
+
+  privacyNotice: {
+    title: 'The privacy policy changed',
+    text: 'It now says more about what I count, internet addresses and your menu photos.',
+    read: 'Read it',
+    ok: 'Got it',
   },
 
   reveal: {
     close: 'Close',
     scrollHint: (n: number) => (n > 2 ? 'Swipe up for N°2 and N°3' : 'Swipe up for N°2'),
+    comboHint: 'Swipe up for another combination',
     share: 'Show the table',
     sharePick: 'Share my pick',
+    /** The same, short enough to sit next to two other buttons. */
+    shareShort: 'Share',
+    justLooking: 'Just looking',
+    justLookingHint: 'Keeps this in your past picks, but not as a place you ate at.',
+    toStart: 'To start',
+    theMain: 'The main',
+    then: 'Then',
+    toFinish: 'To finish',
+    onThePlates: 'What you’d be eating',
+    noCourse: (course: string) => `I found no ${course} for you here.`,
     more: 'Tell me more',
     noInfo: 'The menu keeps this one a secret, and I won’t guess. Your waiter knows.',
     gotIt: 'Got it',
@@ -289,6 +315,8 @@ export const copy = {
     noTables: 'You don’t have a table yet. Set one for the people you’re eating with.',
     setTable: 'Set a table',
     menu: 'Whole menu',
+    /** The same, for narrow phones. */
+    menuShort: 'Menu',
     whatIsIt: (drink: string) => `What’s ${/^[aeiou]/i.test(drink) ? 'an' : 'a'} ${drink}?`,
     chooseThis: 'I’m having this one',
     backAgain: (dish: string) => `Back again. Last time: the ${dish}.`,
@@ -300,11 +328,13 @@ export const copy = {
     chosen: 'Good choice',
     allergens: 'I’m guessing on allergens. Ask your waiter.',
     mayContain: (what: string) => `May contain ${what}. Ask your waiter.`,
+    /** Only when every dish left on the menu has something they ticked as "not for me". */
+    disliked: (what: string) => `Has ${what}, I know. Everything else I could pick did too. Ask if they can leave it out.`,
     nothingTitle: 'Nothing fits',
     nothingLine:
       'With everything you ruled out, this menu has nothing for you. Ask the waiter what the kitchen can do.',
-    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.`,
-    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.`,
+    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.\n${config.shareUrl}`,
+    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.\n${config.shareUrl}`,
   },
 
   menu: {
@@ -356,6 +386,54 @@ export const copy = {
     },
     ruled: 'You told me no alcohol, so I only pair without it.',
     count: (n: number, of: number) => `${n} of ${of} answered. Skip what you don’t know.`,
+  },
+
+  /** The page that shows what Lumesa thinks you like, and lets you correct it. */
+  taste: {
+    back: 'Back',
+    title: 'Your taste.',
+    sub: 'What I think you like. If I’m wrong, fix me.',
+    open: 'See my taste',
+    openTitle: 'What you like, and what you don’t',
+    likes: 'You go for',
+    lessSo: 'Less so',
+    unknown: 'I don’t know yet. Take the taste test and I’ll have a first idea.',
+    redo: 'Redo my taste',
+    start: 'Take the taste test',
+    no: 'Not for me',
+    noEmpty: 'Coriander? Olives? Tell me and I’ll steer around it.',
+    add: 'Add ingredients',
+    remove: (name: string) => `Remove ${name}`,
+    noteTitle: 'You once told me',
+    noteAsk: 'Shall I leave these out of your picks?',
+    noteNo: 'No, that’s fine',
+    rules: 'Food rules',
+    rulesNone: 'None. You eat everything.',
+    rulesEdit: 'Edit my food rules',
+    /** The menu reader's words, the way people say them. */
+    words: {
+      beef: 'Beef', pork: 'Pork', lamb: 'Lamb', poultry: 'Chicken & duck', fish: 'Fish', shellfish: 'Shellfish', egg: 'Eggs', cheese: 'Cheese', plant: 'Vegetables', pasta: 'Pasta', bread: 'Bread',
+      raw: 'Raw', grilled: 'Grilled', fried: 'Fried', slow: 'Slow-cooked', baked: 'Baked', fresh: 'Fresh',
+      rich: 'Rich', light: 'Light', spicy: 'Spicy', sweet: 'Sweet', salty: 'Salty', sour: 'Sour', smoky: 'Smoky', creamy: 'Creamy', crispy: 'Crispy', umami: 'Savoury', herby: 'Herby',
+      classic: 'Classics', adventurous: 'Adventurous',
+    },
+  },
+
+  dislikes: {
+    title: 'Not for me.',
+    sub: 'Tick what you’d rather not eat. I won’t pick dishes that mention it.',
+    ticked: (n: number) => (n === 0 ? 'Nothing ticked' : `${n} ticked`),
+    done: 'Done',
+    search: 'Search ingredients',
+    all: 'All',
+    onlyTicked: 'Ticked',
+    count: (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`),
+    byKind: 'Sorted by kind',
+    byName: 'Sorted A to Z',
+    usual: 'Usual suspects',
+    empty: 'I don’t have that one on my list.',
+    emptyTicked: 'Nothing ticked yet.',
+    note: 'This is about taste, not allergies. I only know what the menu says, so for an allergy always ask your waiter.',
   },
 
   palate: {
@@ -596,7 +674,7 @@ export const copy = {
     stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
     statsToggle: 'What do these mean?',
     statsHelp: {
-      visited: ['Places visited.', 'Every restaurant where I picked for you. Each one lights up as a lamp on your map.'],
+      visited: ['Places visited.', 'Every restaurant where I picked for you, unless you were just looking. Each one lights up as a lamp on your map.'],
       first: ['First to scan.', 'Places where you were the first person to add the menu.'],
       wildcards: ['Wildcards tried.', 'Times you ordered my N°3, the one outside your usual.'],
     },
@@ -614,7 +692,7 @@ export const copy = {
       drinkYes: 'I did',
       drinkNo: 'Not this time',
       notYet: 'Haven’t eaten yet',
-      seePicks: 'Show my picks again',
+      didntGo: 'Didn’t go',
     },
     drinksLabel: 'Your glass',
     drinksTitle: 'What do you drink?',
@@ -625,6 +703,8 @@ export const copy = {
     drinksEdit: 'Change my drinks',
     drinksMore: (n: number) => `+${n} more`,
     past: 'Past picks',
+    justLooked: 'just looked',
+    pastHint: 'Shows these picks again',
     pastEmpty: 'Nothing yet. Your first pick will show up here.',
     palateLabel: 'Your palate',
     palateTitle: 'Teach me more, one cuisine at a time.',

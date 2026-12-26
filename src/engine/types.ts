@@ -21,6 +21,9 @@ export const RULES = [
 export type Rule = (typeof RULES)[number];
 
 export type Section = 'starter' | 'main' | 'side' | 'dessert' | 'drink';
+/** The courses someone can say they're having tonight, in the order they're eaten. */
+export const COURSES = ['starter', 'main', 'dessert'] as const;
+export type Course = (typeof COURSES)[number];
 export type DrinkKind = 'red' | 'white' | 'rose' | 'sparkling' | 'beer' | 'cocktail' | 'soft';
 
 /** Finer than a kind: not every red wine is the same. Each style belongs to one kind. */
@@ -100,6 +103,8 @@ export type TasteProfile = {
   note: string;
   /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
   avoid?: string[];
+  /** Ids of ingredients ticked as "not for me" (src/engine/ingredients.ts). Taste, not allergies. */
+  dislikes?: string[];
   /** Drink styles the person said yes or no to. A no is never paired. */
   drinks?: Partial<Record<DrinkStyle, boolean>>;
 };
@@ -107,13 +112,18 @@ export type TasteProfile = {
 export type PickRole = 'best' | 'different' | 'wildcard';
 
 export type Pick = {
+  /** The dish this pick is about. For a combination: the main, or the first course when there is no main. */
   dish: Dish;
+  /** The other courses of a combination, in the order they're eaten. */
+  also?: Dish[];
   role: PickRole;
   score: number;
   /** The features that drove this pick, strongest first. Used to write the line. */
   why: Feature[];
   warnings: Contains[];
   pairing?: Dish;
+  /** Ticked ingredients this dish has anyway. Only filled when nothing on the menu was without them. */
+  disliked?: string[];
 };
 
 /** Tonight's vibe, asked while the menu is read. It shapes this visit only, never the saved taste. */
@@ -121,4 +131,6 @@ export type Mood = {
   hunger?: 'light' | 'normal' | 'starving';
   drinking?: 'none' | 'some' | 'lots';
   craving?: 'pasta' | 'fish' | 'meat' | 'veggie' | 'spicy' | 'comfort' | 'surprise' | 'none';
+  /** What they're having. Empty or missing: they didn't say, so pick as usual. */
+  courses?: Course[];
 };

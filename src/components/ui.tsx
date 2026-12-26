@@ -87,12 +87,12 @@ export function Screen({
   );
 }
 
-/** The small row at the top of a screen: a label on the left, something on the right. */
+/** The small row at the top of a screen: a label on the left, something on the right. A long label is cut short, never pushed off the screen. */
 export function TopBar({ left, right }: { left?: React.ReactNode; right?: React.ReactNode }) {
   return (
     <View style={styles.bar}>
-      {typeof left === 'string' ? <Caps>{left}</Caps> : (left ?? <View />)}
-      {typeof right === 'string' ? <Caps>{right}</Caps> : (right ?? <View />)}
+      {typeof left === 'string' ? <Caps numberOfLines={1} style={styles.barText}>{left}</Caps> : (left ?? <View />)}
+      {typeof right === 'string' ? <Caps numberOfLines={1} style={styles.barText}>{right}</Caps> : (right ?? <View />)}
     </View>
   );
 }
@@ -104,7 +104,7 @@ export function Row({ children, gap = 10, style, wrap }: { children: React.React
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap }, wrap && { flexWrap: 'wrap' }, style]}>{children}</View>;
 }
 
-type Press = { label: string; onPress: () => void; disabled?: boolean; accessibilityLabel?: string };
+type Press = { label: string; onPress: () => void; disabled?: boolean; accessibilityLabel?: string; accessibilityHint?: string };
 
 /** The one main action on a screen. */
 export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?: 'wine' | 'inverse' | 'white' | 'ghostWhite' }) {
@@ -131,7 +131,7 @@ export function Cta({ label, onPress, disabled, tone = 'wine' }: Press & { tone?
 }
 
 /** A quiet secondary action: a small rounded pill, never underlined text. */
-export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Press & { tone?: 'danger' }) {
+export function Pill({ label, onPress, disabled, accessibilityLabel, accessibilityHint, tone, on }: Press & { tone?: 'danger'; /** For a pill that switches something on and off. */ on?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
@@ -139,10 +139,12 @@ export function Pill({ label, onPress, disabled, accessibilityLabel, tone }: Pre
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={on === undefined ? undefined : { selected: on }}
       hitSlop={6}
-      style={({ pressed }) => [styles.pill, { backgroundColor: t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.pill, { backgroundColor: on ? t.inverseBg : t.tint, opacity: disabled ? 0.45 : pressed ? 0.6 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.pillText, { color: tone === 'danger' ? t.danger : t.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, { color: tone === 'danger' ? t.danger : on ? t.inverseText : t.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -174,11 +176,12 @@ export function RowItem({ label, note, onPress, tone, arrow = true }: { label: s
 }
 
 /** A choice that can be on or off. */
-export function Chip({ label, on, onPress, small }: Press & { on?: boolean; small?: boolean }) {
+export function Chip({ label, on, onPress, small, accessibilityLabel }: Press & { on?: boolean; small?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
       onPress={onPress}
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected: !!on }}
       style={({ pressed }) => [styles.chip, small && styles.chipSmall, { backgroundColor: on ? t.inverseBg : t.tint, opacity: pressed ? 0.7 : 1 }]}
@@ -200,10 +203,10 @@ export function Option({ label, note, price, on, onPress }: { label: string; not
       style={[styles.option, { borderColor: t.text, backgroundColor: on ? t.inverseBg : 'transparent' }]}
     >
       <View style={{ flex: 1 }}>
-        <Text style={[styles.strong, { color: fg }]}>{label}</Text>
-        {note ? <Text style={[styles.optionNote, { color: fg }]}>{note}</Text> : null}
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.strong, { color: fg }]}>{label}</Text>
+        {note ? <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.optionNote, { color: fg }]}>{note}</Text> : null}
       </View>
-      <Text style={[styles.strong, { color: fg }]}>{price}</Text>
+      <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.strong, { color: fg }]}>{price}</Text>
     </Pressable>
   );
 }
@@ -241,16 +244,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 24, paddingTop: 12, paddingBottom: 14 },
   spread: { justifyContent: 'space-between' },
   scroll: { flex: 0, flexGrow: 1, gap: 22 },
-  bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36 },
+  bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36, gap: 12 },
+  barText: { flexShrink: 1 },
   cta: { height: 52, borderRadius: 26, borderWidth: 2, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch', paddingHorizontal: 20 },
   ctaText: { fontFamily: fonts.bold, fontSize: 16 },
-  pill: { height: 36, paddingHorizontal: 15, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  pill: { maxWidth: '100%', height: 36, paddingHorizontal: 15, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   rows: { borderRadius: 20, overflow: 'hidden' },
   rowItem: { minHeight: 52, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   rowText: { fontFamily: fonts.body, fontSize: 16, flexShrink: 1 },
   rowNote: { fontFamily: fonts.body, fontSize: 14 },
   pillText: { fontFamily: fonts.semi, fontSize: 13 },
-  chip: { height: 44, paddingHorizontal: 18, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  chip: { maxWidth: '100%', height: 44, paddingHorizontal: 18, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   chipSmall: { height: 44, paddingHorizontal: 14 },
   chipText: { fontFamily: fonts.semi, fontSize: 15 },
   option: { minHeight: 60, borderRadius: 18, borderWidth: 2, paddingHorizontal: 20, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },

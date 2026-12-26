@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
-import { Body, Caps, Cta, H1, Pill, Screen, Stack, TopBar } from '../../components/ui';
+import { Body, Caps, Cta, H1, Pill, Screen, Stack, TopBar, FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { getState, setNote } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
@@ -24,6 +24,7 @@ export default function AnythingElse() {
         <Stack>
           <Caps nativeID="noteLabel">{copy.anythingElse.label}</Caps>
           <TextInput
+            maxFontSizeMultiplier={FONT_CAP}
             value={text}
             onChangeText={setText}
             multiline

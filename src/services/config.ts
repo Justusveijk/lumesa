@@ -16,7 +16,11 @@ export const config = {
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   termsUrl: process.env.EXPO_PUBLIC_TERMS_URL || 'https://numinalabs.app/lumesa/terms',
   privacyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL || 'https://numinalabs.app/lumesa/privacy',
+  /** The version of the privacy policy this app tells people about. Change it only when something important in the policy changes. */
+  privacyVersion: '2026-12-26',
   contactEmail: process.env.EXPO_PUBLIC_CONTACT_EMAIL || 'justus@numinalabs.app',
+  /** Goes with every shared pick. The `ct` part tells App Store Connect the download came from a share. */
+  shareUrl: 'https://apps.apple.com/app/apple-store/id6842968394?pt=129286916&ct=share&mt=8',
   /** Free picks everyone gets each calendar month. Unused ones don't carry over. */
   freePicksPerMonth: 2,
   packPicks: 3,

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { TableRing } from '../components/Floor';
 import { Sheet } from '../components/Sheet';
-import { Body, Box, Caps, Chip, Cta, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
+import { Body, Box, Caps, Chip, Cta, Divider, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { CrewError, crews, dayLabel, dayTimes, isoDay, leader, leaderDay, MAX_SEATS, refreshCrews, seatName, useCrews, type Crew, type Day } from '../services/crews';
 import { useStore } from '../state/store';
@@ -168,6 +168,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
           <View>{places.map((p) => voteRow(p.id, p.name, p.votes, c.votes(p.votes), p.mine, [c.vote, c.voted], () => run(() => crews.vote(p.id))))}</View>
           <Row gap={8}>
             <TextInput
+              maxFontSizeMultiplier={FONT_CAP}
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => text.trim() && add(text)}
@@ -218,7 +219,7 @@ function Table({ crew, busy }: { crew: Crew; busy: boolean }) {
 
       <Sheet open={sheet === 'rename'} onClose={() => setSheet(null)}>
         <H2 style={{ fontSize: 26, lineHeight: 29 }}>{copy.friends.renameTitle}</H2>
-        <TextInput autoFocus value={name} onChangeText={setName} maxLength={40} returnKeyType="done" accessibilityLabel={c.rename} style={[styles.sheetInput, { color: theme.text, backgroundColor: theme.bg }]} />
+        <TextInput maxFontSizeMultiplier={FONT_CAP} autoFocus value={name} onChangeText={setName} maxLength={40} returnKeyType="done" accessibilityLabel={c.rename} style={[styles.sheetInput, { color: theme.text, backgroundColor: theme.bg }]} />
         <Cta tone="inverse" label={copy.friends.save} disabled={!name.trim() || busy} onPress={() => run(() => crews.rename(crew.id, name)).then(() => setSheet(null))} />
       </Sheet>
 

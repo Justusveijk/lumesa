@@ -1,6 +1,6 @@
 import { Slot, router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Dimensions, Easing, PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFeature } from '../../components/Feature';
 import { Lamp } from '../../components/Lamp';
@@ -31,6 +31,8 @@ export default function TabsLayout() {
   const theme = useTheme();
   const path = usePathname();
   const insets = useSafeAreaInsets();
+  // A small phone, or one set to Larger Text under Display Zoom: five tabs only fit closer together.
+  const tight = useWindowDimensions().width < 360;
   const [spots, setSpots] = useState<Record<string, Spot>>({});
   const left = useRef(new Animated.Value(0)).current;
   const width = useRef(new Animated.Value(0)).current;
@@ -195,9 +197,9 @@ export default function TabsLayout() {
               onPress={() => router.replace(tab.path)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={styles.tab}
+              style={[styles.tab, tight && styles.tabTight]}
             >
-              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, { color: on ? WHITE : theme.dim }]}>
+              <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.label, tight && styles.labelTight, { color: on ? WHITE : theme.dim }]}>
                 {tab.label}
               </Text>
             </Pressable>
@@ -229,5 +231,7 @@ const styles = StyleSheet.create({
   barFew: { justifyContent: 'space-evenly' },
   light: { position: 'absolute' },
   tab: { height: 44, minWidth: 54, paddingHorizontal: 12, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  tabTight: { minWidth: 40, paddingHorizontal: 6 },
+  labelTight: { fontSize: 10, letterSpacing: 0.3 },
   label: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase' },
 });

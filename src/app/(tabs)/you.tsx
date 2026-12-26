@@ -6,12 +6,12 @@ import { Feedback } from '../../components/Feedback';
 import { Lamp, type LampMood } from '../../components/Lamp';
 import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { tasteTitle } from '../../engine/lines';
-import { lampLevel } from '../../engine/taste';
+import { plateNames, tasteTitle } from '../../engine/lines';
+import { lampLevel, platesOf } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
 import type { DrinkStyle } from '../../engine/types';
 import { inviteLink, myInvite, type MyInvite } from '../../services/invites';
-import { stats, useStore } from '../../state/store';
+import { ateAt, reopenVisit, stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -30,7 +30,7 @@ export default function You() {
   const [help, setHelp] = useState(false);
   const level = lampLevel(profile);
   const st = stats(visits);
-  const toJudge = visits.find((v) => !v.verdict);
+  const toJudge = ateAt(visits).find((v) => !v.verdict);
   const h = copy.you.statsHelp;
   const liked = (Object.entries(profile.drinks ?? {}) as [DrinkStyle, boolean][])
     .filter(([, v]) => v)
@@ -93,17 +93,33 @@ export default function You() {
           {visits.slice(0, 3).map((v) => (
             <View key={v.id}>
               <Divider />
-              <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Strong>{(v.picks[v.chosen] ?? v.picks[0]).dish.name}</Strong>
-                  {v.place ? <Fine>{v.place}</Fine> : null}
-                </View>
-                <Fine>{when(v.date)}</Fine>
-              </Row>
+              <Pressable
+                onPress={() => {
+                  if (reopenVisit(v.id)) router.push('/reveal');
+                }}
+                accessibilityRole="button"
+                accessibilityHint={copy.you.pastHint}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Strong>{plateNames(platesOf(v.picks[v.chosen] ?? v.picks[0]))}</Strong>
+                    {v.place || v.looked ? <Fine>{[v.place, v.looked ? copy.you.justLooked : ''].filter(Boolean).join(' · ')}</Fine> : null}
+                  </View>
+                  <Fine>{when(v.date)}</Fine>
+                </Row>
+              </Pressable>
             </View>
           ))}
         </View>
       ) : null}
+
+      <Box>
+        <H2>{copy.taste.openTitle}</H2>
+        <Row>
+          <Pill label={copy.taste.open} onPress={() => router.push('/taste')} />
+        </Row>
+      </Box>
 
       <Box>
         <H2>{liked.length ? copy.you.drinksSetTitle : copy.you.drinksTitle}</H2>

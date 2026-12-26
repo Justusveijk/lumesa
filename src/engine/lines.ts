@@ -1,4 +1,5 @@
-import type { Contains, Feature, Pick, TasteProfile } from './types';
+import { platesOf } from './taste';
+import type { Contains, Dish, Feature, Pick, TasteProfile } from './types';
 
 /**
  * Lumesa's lines are written from the features that actually drove the pick.
@@ -58,6 +59,29 @@ export function lineFor(pick: Pick): string {
     if (line) return line;
   }
   return FALLBACK_BEST;
+}
+
+const isLight = (d: Dish) => d.features.some((f) => f === 'light' || f === 'fresh' || f === 'raw');
+const isBig = (d: Dish) => d.features.some((f) => f === 'rich' || f === 'slow' || f === 'creamy' || f === 'fried') && !isLight(d);
+
+/** The line for a combination: about how the courses follow each other, not about one dish. */
+export function comboLine(pick: Pick): string {
+  const [first, second] = platesOf(pick);
+  if (pick.role === 'wildcard') return pickFrom(WILDCARD, pick.dish.id);
+  if (second.section === 'dessert') return 'Save some room. You’ll want both.';
+  if (isLight(first) && isBig(second)) return 'Light first, then the big one.';
+  if (isBig(first) && isLight(second)) return 'A rich start, then something lighter.';
+  return 'Different enough to keep it interesting. Still very you.';
+}
+
+/**
+ * "Burrata, roasted peppers" for one dish. Several get their short names, so the commas don't run together:
+ * "Burrata, the Lamb shoulder and the Tiramisu". Reads on after "the".
+ */
+export function plateNames(plates: Dish[]): string {
+  if (plates.length === 1) return plates[0].name;
+  const names = plates.map((d) => d.name.split(',')[0].trim() || d.name);
+  return `${names.slice(0, -1).join(', the ')} and the ${names[names.length - 1]}`;
 }
 
 export function pairingLine(pick: Pick): string | undefined {

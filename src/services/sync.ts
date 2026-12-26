@@ -1,4 +1,4 @@
-import { adoptProfile, getState, subscribe, type State, type Visit } from '../state/store';
+import { adoptProfile, ateAt, getState, subscribe, type State, type Visit } from '../state/store';
 import { supabase } from './supabase';
 
 /**
@@ -7,6 +7,7 @@ import { supabase } from './supabase';
  * Runs quietly in the background; a failed sync just tries again on the next change.
  */
 const WAIT = 2500;
+const LOOKED = 'looked';
 let timer: ReturnType<typeof setTimeout> | null = null;
 let lastProfile = '';
 const sentVisits = new Map<string, string>();
@@ -15,13 +16,13 @@ let pulledFor = '';
 const signedIn = (s: State) => !!supabase && !!s.account && !s.account.id.startsWith('demo-');
 
 function profileRow(s: State, userId: string) {
-  const { weights, bias, signals, rules, note, avoid, drinks } = s.profile;
+  const { weights, bias, signals, rules, note, avoid, drinks, dislikes } = s.profile;
   return {
     user_id: userId,
     name: s.person.name || null,
     handle: s.person.handle || null,
     share_stats: s.shareStats !== false,
-    taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {} },
+    taste: { weights, bias, signals, rules, note, avoid: avoid ?? [], drinks: drinks ?? {}, dislikes: dislikes ?? [] },
     updated_at: new Date().toISOString(),
   };
 }
@@ -31,7 +32,7 @@ function visitRow(v: Visit, userId: string) {
     user_id: userId,
     client_id: v.id,
     place: v.place || null,
-    picks: v.picks.map((p) => ({ name: p.dish.name, role: p.role, features: p.dish.features, pairing: p.pairing?.name ?? null })),
+    picks: v.picks.map((p) => ({ name: p.dish.name, also: p.also?.map((d) => d.name), role: p.role, features: p.dish.features, pairing: p.pairing?.name ?? null })),
     chosen: v.chosen,
     verdict: v.verdict ?? null,
     reason: v.reason ?? null,
@@ -67,10 +68,16 @@ async function push() {
     if (error?.code === '23505') ({ error } = await supabase.from('profiles').upsert({ ...row, handle: null }));
     if (!error) lastProfile = key;
   }
-  const changed = now.visits
+  const changed = ateAt(now.visits)
     .map((v) => ({ v, key: JSON.stringify([v.chosen, v.verdict, v.reason, v.tookDrink, v.picks.length]) }))
     .filter(({ v, key: k }) => sentVisits.get(v.id) !== k)
     .slice(0, 50);
+  // Just looking isn't a visit: it's never sent, and taken back when it was already there.
+  const looked = now.visits.filter((v) => v.looked && sentVisits.get(v.id) !== LOOKED).map((v) => v.id).slice(0, 50);
+  if (looked.length > 0) {
+    const { error } = await supabase.from('visits').delete().eq('user_id', userId).in('client_id', looked);
+    if (!error) looked.forEach((id) => sentVisits.set(id, LOOKED));
+  }
   if (changed.length > 0) {
     const { error } = await supabase.from('visits').upsert(changed.map(({ v }) => visitRow(v, userId)), { onConflict: 'user_id,client_id' });
     if (!error) changed.forEach(({ v, key: k }) => sentVisits.set(v.id, k));

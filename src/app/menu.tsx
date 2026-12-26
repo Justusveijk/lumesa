@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Caps, Chip, Divider, Fine, H1, Pill, Row, Screen, Stack, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { allowed } from '../engine/taste';
+import { platesOf } from '../engine/taste';
 import type { Dish, Rule, Section } from '../engine/types';
 import { useFeature } from '../components/Feature';
 import { endVisit, isSaved, toggleToTry, useStore } from '../state/store';
@@ -77,7 +78,7 @@ export default function WholeMenu() {
     endVisit();
   };
 
-  const rank = new Map(session.picks.map((p, i) => [p.dish.id, i]));
+  const rank = new Map([...session.picks].reverse().flatMap((p, i, all) => platesOf(p).map((d) => [d.id, all.length - 1 - i] as const)));
   // "Cheaper" means the cheaper third of the food on this menu.
   const foodPrices = session.menu.dishes.filter((d) => d.section !== 'drink').map(priceOf).filter((p): p is number => p !== null).sort((a, b) => a - b);
   const cheapUnder = foodPrices.length >= 3 ? foodPrices[Math.floor((foodPrices.length - 1) / 3)] : null;

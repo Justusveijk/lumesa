@@ -1,4 +1,5 @@
-import { DRINK_STYLES, STYLE_NAMES, type Contains, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
+import { dislikedIn } from './ingredients';
+import { COURSES, DRINK_STYLES, STYLE_NAMES, type Contains, type Course, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
 
@@ -92,14 +93,19 @@ export function reasons(profile: TasteProfile, dish: Dish): Feature[] {
 const FOOD: Dish['section'][] = ['starter', 'main'];
 
 /** Everything the reveal needs to show one dish to this person. */
-export function toPick(profile: TasteProfile, menu: Menu, dish: Dish, role: Pick['role']): Pick {
+export function toPick(profile: TasteProfile, menu: Menu, dish: Dish, role: Pick['role'], also: Dish[] = []): Pick {
+  const all = [dish, ...also];
+  const disliked = [...new Set(all.flatMap((d) => dislikedIn(d, profile).map((i) => i.name)))];
+  const drinks = profile.dislikes?.length ? { ...menu, dishes: menu.dishes.filter((d) => d.section !== 'drink' || dislikedIn(d, profile).length === 0) } : menu;
   return {
     dish,
+    also: also.length > 0 ? also : undefined,
     role,
     score: score(profile, dish.features),
     why: reasons(profile, dish),
-    warnings: warningsFor(dish, profile.rules),
-    pairing: pairingFor(dish, menu, profile.rules, profile.drinks),
+    warnings: [...new Set(all.flatMap((d) => warningsFor(d, profile.rules)))],
+    pairing: pairingFor(dish, drinks, profile.rules, profile.drinks),
+    disliked: disliked.length > 0 ? disliked : undefined,
   };
 }
 
@@ -136,11 +142,15 @@ export function avoided(dish: Dish, profile: TasteProfile): boolean {
  *   best      = the highest score
  *   different = the best dish that isn't a near-copy of the first
  *   wildcard  = a dish the person would probably like that sits outside their usual pattern
+ * Dishes with a ticked ingredient are left out, unless that leaves nothing at all.
  */
 export function pick(profile: TasteProfile, menu: Menu): Pick[] {
-  const fits = (d: Dish) => allowed(d, profile.rules) && !avoided(d, profile);
-  let pool = menu.dishes.filter((d) => FOOD.includes(d.section) && fits(d));
-  if (pool.length === 0) pool = menu.dishes.filter((d) => d.section !== 'drink' && fits(d));
+  const fits = (d: Dish) => d.section !== 'drink' && allowed(d, profile.rules) && !avoided(d, profile);
+  const able = menu.dishes.filter(fits);
+  const liked = able.filter((d) => dislikedIn(d, profile).length === 0);
+  const left = liked.length > 0 ? liked : able;
+  let pool = left.filter((d) => FOOD.includes(d.section));
+  if (pool.length === 0) pool = left;
   if (pool.length === 0) return [];
 
   // Mains first when scores are close: people ask "what should I get", not "which starter".
@@ -188,6 +198,62 @@ export function pick(profile: TasteProfile, menu: Menu): Pick[] {
   return out;
 }
 
+/** Every dish of a pick in the order it's eaten. One dish, unless it's a combination. */
+export function platesOf(p: { dish: Dish; also?: Dish[] }): Dish[] {
+  const at = (d: Dish) => (COURSES as readonly string[]).indexOf(d.section);
+  return [p.dish, ...(p.also ?? [])].sort((a, b) => at(a) - at(b));
+}
+
+const orderable = (profile: TasteProfile, d: Dish) => allowed(d, profile.rules) && !avoided(d, profile);
+
+/** The courses on this menu with something this person can have. Asking makes no sense for small plates: those come together. */
+export function coursesOn(profile: TasteProfile, menu: Menu): Course[] {
+  if (menu.sharing) return [];
+  return COURSES.filter((c) => menu.dishes.some((d) => d.section === c && orderable(profile, d)));
+}
+
+const HEAVY: Feature[] = ['rich', 'creamy', 'fried', 'slow', 'cheese'];
+const heavy = (d: Dish) => d.features.filter((f) => HEAVY.includes(f)).length >= 2;
+
+/** How much worse two courses get for being eaten after each other: too alike, or both heavy. */
+const clash = (a: Dish, b: Dish) => 0.4 * similarity(a.features, b.features) + (heavy(a) && heavy(b) ? 0.2 : 0);
+
+/**
+ * Picks for the courses they said they're having.
+ *   none   = the usual three picks
+ *   one    = three picks from that course
+ *   more   = up to three combinations, one dish per course, that go well together
+ * A course where every dish has a ticked ingredient is left out, unless that leaves nothing at all.
+ */
+export function pickCourses(profile: TasteProfile, menu: Menu, courses: Course[] = []): Pick[] {
+  if (courses.length === 0 || menu.sharing) return pick(profile, menu);
+  const lists = COURSES.filter((c) => courses.includes(c))
+    .map((c) => pick(profile, { ...menu, dishes: menu.dishes.filter((d) => d.section === c || d.section === 'drink') }))
+    .filter((l) => l.length > 0);
+  if (lists.length === 0) return pick(profile, menu);
+  const clean = lists.filter((l) => !l[0].disliked);
+  const usable = clean.length > 0 ? clean : lists.slice(0, 1);
+  if (usable.length === 1) return usable[0];
+
+  const lead = usable.find((l) => l[0].dish.section === 'main') ?? usable[0];
+  const others = usable.filter((l) => l !== lead);
+  const used = new Set<string>();
+  // As many combinations as the longest course allows: that course never repeats, so no two are the same.
+  return Array.from({ length: Math.max(...usable.map((l) => l.length)) }, (_, i) => {
+    const main = lead[i % lead.length];
+    const also: Dish[] = [];
+    for (const list of others) {
+      const unused = list.filter((p) => !used.has(p.dish.id));
+      const best = (unused.length > 0 ? unused : list)
+        .map((p) => ({ dish: p.dish, value: p.score - Math.max(...[main.dish, ...also].map((d) => clash(d, p.dish))) }))
+        .sort((a, b) => b.value - a.value)[0].dish;
+      used.add(best.id);
+      also.push(best);
+    }
+    return toPick(profile, menu, main.dish, i < lead.length ? main.role : 'different', also);
+  });
+}
+
 /** How many extra plates to suggest on a sharing menu, on top of the usual three. */
 const SHARING_EXTRA = 2;
 
@@ -200,6 +266,11 @@ const has = (d: Dish, ...fs: Feature[]) => fs.some((f) => d.features.includes(f)
 export function pairingFor(dish: Dish, menu: Menu, rules: Rule[], likes: TasteProfile['drinks'] = {}): Dish | undefined {
   const drinks = menu.dishes.filter((d) => d.section === 'drink' && d.drinkKind && allowed(d, rules));
   if (drinks.length === 0) return undefined;
+  // With only a dessert: something sweet or sparkling, or nothing. Never a red by default.
+  if (dish.section === 'dessert') {
+    const fine = (d: Dish) => !(d.drinkStyle && likes[d.drinkStyle] === false) && !kindRuledOut(d.drinkKind!, likes);
+    return drinks.find((d) => d.drinkStyle === 'white-sweet' && fine(d)) ?? drinks.find((d) => d.drinkKind === 'sparkling' && fine(d));
+  }
   const order: NonNullable<Dish['drinkKind']>[] = has(dish, 'beef', 'lamb')
     ? ['red', 'beer', 'soft']
     : has(dish, 'spicy')
@@ -225,16 +296,32 @@ export function pairingFor(dish: Dish, menu: Menu, rules: Rule[], likes: TastePr
   return undefined;
 }
 
-/** What a verdict after the meal teaches. `reason` only applies to a miss. */
-export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reason?: string): TasteProfile {
+/**
+ * What a verdict after the meal teaches. `reason` only applies to a miss.
+ * A miss on several courses doesn't say which one, so each of them counts for less.
+ */
+export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reason?: string, also: Dish[] = []): TasteProfile {
   if (reason === 'The place, not the pick') return { ...profile, signals: profile.signals + 1 };
-  let next = learn(profile, dish.features, right, 1.0);
+  const plates = [dish, ...also];
+  let next = profile;
+  for (const d of plates) next = learn(next, d.features, right, right ? 1.0 : 1 / plates.length);
+  // One meal is one signal, however many courses it had.
+  if (next !== profile) next = { ...next, signals: profile.signals + 1 };
   if (!right) {
     if (reason === 'Too heavy') next = nudge(next, { rich: -0.4, creamy: -0.2, light: 0.3 });
     if (reason === 'Too plain') next = nudge(next, { classic: -0.3, adventurous: 0.3, spicy: 0.1 });
     if (reason === 'Too spicy') next = nudge(next, { spicy: -0.6 });
   }
   return next;
+}
+
+/** The words this person leans towards and away from, strongest first. For showing, not for picking. */
+export function leanings(profile: TasteProfile): { likes: Feature[]; lessSo: Feature[] } {
+  const all = (Object.entries(profile.weights) as [Feature, number][]).sort((a, b) => b[1] - a[1]);
+  return {
+    likes: all.filter(([, w]) => w > 0.1).slice(0, 6).map(([f]) => f),
+    lessSo: all.filter(([, w]) => w < -0.1).reverse().slice(0, 4).map(([f]) => f),
+  };
 }
 
 /** 1 to 5: how well Lumesa knows this person. Drives how bright their lamp is. */

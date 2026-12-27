@@ -183,8 +183,8 @@ export default function Reveal() {
                   ) : null;
                   const choose =
                     chosen === i ? <Caps>{copy.reveal.chosen}</Caps> : <Pill label={copy.reveal.chooseThis} onPress={() => visitId && chooseDish(visitId, i)} />;
-                  // Three courses on a short phone need every bit of the page, so the lamp makes room.
-                  const lampFits = plates.length === 1 || pageHeight >= (plates.length > 2 ? 420 : 340);
+                  // Three courses on a short phone need every bit of the page, and "Back again" takes two lines, so the lamp makes room.
+                  const lampFits = plates.length === 1 || pageHeight >= (plates.length > 2 ? 420 : 340) + (i === 0 && lastDish ? 130 : 0);
                   // Shows what in this dish matches their taste. Not on the wildcard, which is meant to be a stretch.
                   const fits = p.role !== 'wildcard' && pageHeight >= 500 && plates.length < 3 ? p.why.slice(0, 3) : [];
                   const priceBeside = plates.length > 2 || !lampFits;

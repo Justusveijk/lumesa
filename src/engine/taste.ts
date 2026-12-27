@@ -379,6 +379,11 @@ const CRAVINGS: Record<NonNullable<Mood['craving']>, Partial<Record<Feature, num
   none: {},
 };
 
+/** How much of "more of this" and "less of this" is left on a night with a craving. */
+const TONIGHT = 0.5;
+/** And a craving counts double, so N°1 really is what they feel like tonight. */
+const CRAVE = 2;
+
 const HUNGER: Record<NonNullable<Mood['hunger']>, Partial<Record<Feature, number>>> = {
   light: { light: 0.9, fresh: 0.5, rich: -0.7, fried: -0.5, creamy: -0.3 },
   normal: {},
@@ -393,10 +398,14 @@ export function withMood(profile: TasteProfile, mood: Mood | null | undefined): 
   if (!mood) return profile;
   let next = profile;
   if (mood.craving) {
-    // Craving fish tonight beats "less fish" in general.
-    const wants = { ...(next.wants ?? {}) };
-    for (const [f, d] of Object.entries(CRAVINGS[mood.craving]) as [Feature, number][]) if (d > 0 && wants[f] === -1) delete wants[f];
-    next = nudge({ ...next, wants }, CRAVINGS[mood.craving]);
+    // Tonight beats in general: a craving for fish wins from "less fish", and from "more spicy" on another dish.
+    // What they said still decides which fish, so it's folded in at part of its strength instead of dropped.
+    const craving = Object.fromEntries(Object.entries(CRAVINGS[mood.craving]).map(([f, d]) => [f, d * CRAVE])) as Partial<Record<Feature, number>>;
+    const weights: Weights = { ...next.weights };
+    for (const [f, say] of Object.entries(next.wants ?? {}) as [Feature, 1 | -1][]) {
+      if (say === 1 || !((craving[f] ?? 0) > 0)) weights[f] = (weights[f] ?? 0) + WANT * TONIGHT * say;
+    }
+    next = nudge({ ...next, weights, wants: {} }, craving);
   }
   if (mood.hunger) next = nudge(next, HUNGER[mood.hunger]);
   if (mood.drinking === 'none') {

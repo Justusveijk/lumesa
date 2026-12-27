@@ -62,3 +62,12 @@ test('ingredients in someone’s own words are recognised', () => {
   assert.deepEqual(mentioned('Coriander is the enemy, and no olives please').map((i) => i.id).sort(), ['coriander', 'olives']);
   assert.deepEqual(mentioned('  '), []);
 });
+
+test('tonight’s craving decides N°1, also against a strong general taste', () => {
+  let p = emptyProfile();
+  for (const f of ['spicy', 'crispy', 'fried'] as Feature[]) p = setWant(p, f, 1);
+  p = setWant(p, 'creamy', -1);
+  const m = menu(dish('chicken', ['poultry', 'fried', 'crispy', 'spicy']), dish('pasta', ['pasta', 'creamy', 'rich']), dish('soup', ['plant', 'light']));
+  assert.equal(pick(p, m)[0].dish.id, 'chicken');
+  assert.equal(pick(withMood(p, { craving: 'pasta' } as Parameters<typeof withMood>[1]), m)[0].dish.id, 'pasta');
+});

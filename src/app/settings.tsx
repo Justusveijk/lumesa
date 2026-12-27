@@ -11,7 +11,7 @@ import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotif
 import { config } from '../services/config';
 import { CODE_ENTRY, redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -140,7 +140,6 @@ export default function Settings() {
           <RowItem
             label={copy.you.redoTaste}
             onPress={() => {
-              resetTaste();
               router.push({ pathname: '/swipes', params: { redo: '1' } });
             }}
           />

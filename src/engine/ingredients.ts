@@ -239,10 +239,45 @@ export function searchIngredients(query: string, list: Ingredient[] = INGREDIENT
   return list.filter((i) => [plain(i.name).trim(), ...i.words, ...(i.inName ?? [])].some((w) => ` ${w}`.includes(` ${q}`)));
 }
 
+/** The ingredients named in someone's own words. */
+export const mentioned = (text: string) => (text.trim() ? INGREDIENTS.filter((i) => mentions(i, text, 'name', true)) : []);
+
 /** Ingredients someone named in their own words during the first run, and hasn't ticked yet. */
-export function fromNote(profile: TasteProfile): Ingredient[] {
-  if (!profile.note) return [];
-  return INGREDIENTS.filter((i) => !(profile.dislikes ?? []).includes(i.id) && mentions(i, profile.note, 'name', true));
+export const fromNote = (profile: TasteProfile) => mentioned(profile.note).filter((i) => !(profile.dislikes ?? []).includes(i.id));
+
+/**
+ * How menus write the dishes from the swipes, where the name alone isn't enough: other languages, one word or two,
+ * and things that only look like it. A dish without an entry goes by its key as a whole word.
+ */
+const DISH_WORDS: Record<string, { words: string; not?: string[] }> = {
+  'truffle fries': { words: 'truffle fries, truffle chips, truffelfriet*, truffelfrites, truffel friet, trueffelpommes, truffelpommes, frites a la truffe, patatas trufadas' },
+  oyster: { words: 'oyster, oester*, auster, huitre, ostra, ostrica, ostriche', not: ['oyster sauce', 'oyster mushrooms?'] },
+  'fried chicken': { words: 'fried chicken, gefrituurde kip, backhendl, backhahnchen, poulet frit, pollo frito, pollo fritto' },
+  'lamb shoulder': { words: 'lamb shoulder, shoulder of lamb, lamsschouder*, lammschulter*, epaule d agneau, paletilla de cordero, spalla di agnello, spalla d agnello' },
+  tartare: { words: 'tartare, tartar, tartaar*, tatar*, tartara', not: ['tartare? sauce', 'sauce tartare', 'tartaarsaus', 'salsa tartara'] },
+  broccoli: { words: 'broccoli, brokkoli*, brocoli' },
+  burger: { words: 'burger, hamburger*, cheeseburger, smashburger, hamburguesa' },
+  'green curry': { words: 'green curry, green thai curry, thai green curry, groene curry, groene thaise curry, grunes curry, curry vert, curry verde' },
+  'sea bass': { words: 'sea bass, seabass, zeebaars*, wolfsbarsch*, loup de mer, branzino, lubina, spigola' },
+  ribs: { words: 'ribs, rib, sparerib, spare rib, rippchen, costillas, costine, travers de porc', not: ['rib eye', 'ribeye', 'prime rib', 'rib steak'] },
+  'duck confit': { words: 'duck confit, confit duck, confit de canard, canard confit, eendenconfit, gekonfijte eend' },
+  confit: { words: 'duck confit, confit duck, confit de canard, canard confit, eendenconfit, gekonfijte eend' },
+  moules: { words: 'moules, mussel, mossel*, miesmuschel*, muschel*, mejillon, cozze' },
+  dal: { words: 'dal, daal, dhal, dahl' },
+};
+const dishMatchers = new Map<string, { find: RegExp; not: RegExp | null }>();
+
+/** Is this the dish someone swiped "nope" on? Whole words only: "dal" is not in "pork medallions". */
+export function swipedOut(name: string, key: string): boolean {
+  let m = dishMatchers.get(key);
+  if (!m) {
+    const entry = DISH_WORDS[key];
+    const words = entry ? entry.words.split(', ') : [plain(key).trim()];
+    m = { find: new RegExp(` (?:${pattern(words)})(?= )`), not: entry?.not ? new RegExp(` (?:${entry.not.join('|')})(?= )`, 'g') : null };
+    dishMatchers.set(key, m);
+  }
+  const text = plain(name);
+  return m.find.test(m.not ? text.replace(m.not, ' ') : text);
 }
 
 const DECK = new Map([...SWIPE_DISHES, ...Object.values(CUISINES).flat()].map((d) => [d.key, d.name]));

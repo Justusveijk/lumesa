@@ -11,6 +11,7 @@ import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { PrivacyNotice, usePrivacyNotice } from '../../components/PrivacyNotice';
 import { Body, Caps, Cta, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
+import { TunePrompt, useTunePrompt } from '../../components/TunePrompt';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { askLocation, currentSpot, locationAllowed } from '../../services/location';
@@ -166,6 +167,7 @@ export default function Scan() {
     return () => clearTimeout(t);
   }, [path, showGuide]);
   const privacyNotice = usePrivacyNotice();
+  const tunePrompt = useTunePrompt();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const selling = useStore((s) => paywallOn(s));
@@ -196,6 +198,7 @@ export default function Scan() {
 
       {toJudge && pages.length === 0 ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
       {privacyNotice && !toJudge && pages.length === 0 ? <PrivacyNotice /> : null}
+      {tunePrompt && !privacyNotice && !toJudge && pages.length === 0 ? <TunePrompt /> : null}
 
       <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, pages.length > 0 && { aspectRatio: undefined, height: cameraWithPages }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (

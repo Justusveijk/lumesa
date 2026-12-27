@@ -1,16 +1,17 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Body, Box, Caps, Chip, Fine, H1, H2, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
+import { TasteWords } from '../components/TasteWords';
 import { copy } from '../copy/en';
 import { fromNote, ingredient, swipedNo } from '../engine/ingredients';
 import { leanings } from '../engine/taste';
-import { allowDish, markSeen, resetTaste, setDislike, useStore } from '../state/store';
+import { allowDish, markSeen, setDislike, useStore } from '../state/store';
 import { useTheme } from '../theme';
 
 /** Once the question about their own words has been answered with a no, it stays away. */
 const NOTE_ASKED = 'taste-note';
 
-/** What Lumesa thinks you like, what you ticked as "not for me", and your food rules, all in one place. */
+/** What you told Lumesa you love, what it noticed by itself, what you ticked as "not for me", and your food rules, all in one place. */
 export default function Taste() {
   const theme = useTheme();
   const profile = useStore((s) => s.profile);
@@ -36,24 +37,9 @@ export default function Taste() {
       </Stack>
 
       <Box>
-        <H2>{c.likes}</H2>
-        {known ? null : <Body style={{ fontSize: 15 }}>{c.unknown}</Body>}
-        {likes.length > 0 ? <Row wrap gap={8}>{likes.map((f) => tag(c.words[f]))}</Row> : null}
-        {lessSo.length > 0 ? (
-          <>
-            <Caps style={{ paddingTop: 6 }}>{c.lessSo}</Caps>
-            <Row wrap gap={8}>{lessSo.map((f) => tag(c.words[f]))}</Row>
-          </>
-        ) : null}
-        <Row>
-          <Pill
-            label={known ? c.redo : c.start}
-            onPress={() => {
-              resetTaste();
-              router.push({ pathname: '/swipes', params: { redo: '1' } });
-            }}
-          />
-        </Row>
+        <H2>{c.tuneTitle}</H2>
+        <Body style={{ fontSize: 15 }}>{c.tuneSub}</Body>
+        <TasteWords />
       </Box>
 
       {wrote.length > 0 ? (
@@ -85,6 +71,26 @@ export default function Taste() {
         </Row>
         <Row>
           <Pill label={c.add} onPress={() => router.push('/dislikes')} />
+        </Row>
+      </Box>
+
+      <Box>
+        <H2>{c.noticed}</H2>
+        <Body style={{ fontSize: 15 }}>{known ? c.noticedSub : c.unknown}</Body>
+        {likes.length > 0 ? (
+          <>
+            <Caps style={{ paddingTop: 6 }}>{c.likes}</Caps>
+            <Row wrap gap={8}>{likes.map((f) => tag(c.words[f]))}</Row>
+          </>
+        ) : null}
+        {lessSo.length > 0 ? (
+          <>
+            <Caps style={{ paddingTop: 6 }}>{c.lessSo}</Caps>
+            <Row wrap gap={8}>{lessSo.map((f) => tag(c.words[f]))}</Row>
+          </>
+        ) : null}
+        <Row>
+          <Pill label={known ? c.redo : c.start} onPress={() => router.push({ pathname: '/swipes', params: { redo: '1' } })} />
         </Row>
       </Box>
 

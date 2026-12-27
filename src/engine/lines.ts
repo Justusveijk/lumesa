@@ -1,4 +1,4 @@
-import { platesOf } from './taste';
+import { platesOf, tuned } from './taste';
 import type { Contains, Dish, Feature, Pick, TasteProfile } from './types';
 
 /**
@@ -136,7 +136,7 @@ const TITLES: Partial<Record<Feature, string>> = {
 
 /** A short title for the person's taste, from their strongest preference. */
 export function tasteTitle(profile: TasteProfile): string {
-  const top = (Object.entries(profile.weights) as [Feature, number][])
+  const top = (Object.entries(tuned(profile)) as [Feature, number][])
     .filter(([, w]) => w > 0.1)
     .sort((a, b) => b[1] - a[1]);
   for (const [f] of top) {

@@ -17,7 +17,7 @@ import { crews, refreshCrews, useCrews } from '../services/crews';
 import { allowNotifications, cancelVerdictReminder, remindVerdict } from '../services/push';
 import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, setLooked, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
-import { reveal as revealPalette, WINE } from '../theme/colors';
+import { reveal as revealPalette, WHITE, WINE } from '../theme/colors';
 
 /**
  * The one full-colour screen. Wine floods out from the lamp, then N°1 arrives.
@@ -182,6 +182,8 @@ export default function Reveal() {
                     chosen === i ? <Caps>{copy.reveal.chosen}</Caps> : <Pill label={copy.reveal.chooseThis} onPress={() => visitId && chooseDish(visitId, i)} />;
                   // Three courses on a short phone need every bit of the page, so the lamp makes room.
                   const lampFits = plates.length === 1 || pageHeight >= (plates.length > 2 ? 420 : 340);
+                  // Shows what in this dish matches their taste. Not on the wildcard, which is meant to be a stretch.
+                  const fits = p.role !== 'wildcard' && pageHeight >= 500 && plates.length < 3 ? p.why.slice(0, 3) : [];
                   const priceBeside = plates.length > 2 || !lampFits;
                   const plateSize = Math.round((plates.length > 2 ? 21 : longest > 44 ? 21 : 27) * k);
                   return (
@@ -220,6 +222,9 @@ export default function Reveal() {
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[2]) : undefined]}>
                         <Body numberOfLines={3}>{p.also ? [comboLine(p), pair].filter(Boolean).join(' ') : lineFor(p)}</Body>
+                        {fits.length > 0 ? (
+                          <Fine style={{ color: WHITE }}>{copy.reveal.yourTaste(fits.map((f) => copy.taste.words[f].toLowerCase()).join(', '))}</Fine>
+                        ) : null}
                         {p.also ? null : <Row>{more}</Row>}
                       </Animated.View>
                       <Animated.View style={[{ gap: 8 }, anim ? rise(steps[3]) : undefined]} onLayout={anim ? (e) => setRoomForHint(e.nativeEvent.layout.y + e.nativeEvent.layout.height < pageHeight - HINT_SPACE) : undefined}>

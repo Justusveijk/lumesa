@@ -176,15 +176,16 @@ export function RowItem({ label, note, onPress, tone, arrow = true }: { label: s
 }
 
 /** A choice that can be on or off. */
-export function Chip({ label, on, onPress, small, accessibilityLabel }: Press & { on?: boolean; small?: boolean }) {
+export function Chip({ label, on, less, onPress, small, accessibilityLabel, accessibilityHint }: Press & { on?: boolean; /** Chosen, but as a no: an outline instead of a filled chip. */ less?: boolean; small?: boolean }) {
   const t = useTheme();
   return (
     <Pressable
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!on }}
-      style={({ pressed }) => [styles.chip, small && styles.chipSmall, { backgroundColor: on ? t.inverseBg : t.tint, opacity: pressed ? 0.7 : 1 }]}
+      accessibilityState={{ selected: !!on || !!less }}
+      style={({ pressed }) => [styles.chip, small && styles.chipSmall, { backgroundColor: on ? t.inverseBg : less ? 'transparent' : t.tint, borderWidth: 1.5, borderColor: less ? t.text : 'transparent', opacity: pressed ? 0.7 : 1 }]}
     >
       <Text maxFontSizeMultiplier={FONT_CAP} numberOfLines={1} style={[styles.chipText, small && { fontSize: 14 }, { color: on ? t.inverseText : t.text }]}>{label}</Text>
     </Pressable>

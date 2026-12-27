@@ -6,7 +6,7 @@
 // diner, and compare with two baselines: a random dish, and the picks of a profile that never
 // learns. Run it with: npm run learning
 import { SWIPE_DISHES } from './seed';
-import { emptyProfile, learn, pick, verdict } from './taste';
+import { emptyProfile, learn, pick, setWant, verdict } from './taste';
 import { FEATURES, type Dish, type Feature, type Menu, type TasteProfile } from './types';
 
 const PROTEINS: Feature[] = ['beef', 'pork', 'lamb', 'poultry', 'fish', 'shellfish', 'egg', 'cheese', 'plant', 'pasta', 'bread'];
@@ -63,9 +63,10 @@ export type Result = { meals: number; learned: number[]; frozen: number[]; rando
  * Runs `diners` made-up people through the swipe test and `meals` meals each. Returns, per meal,
  * the average quality of N°1 (1 = the best dish on that menu) for the learning profile, for a
  * profile that only had the swipe test and never learned after, and for a random dish; and how
- * often the learning N°1 was in the diner's real top third.
+ * often the learning N°1 was in the diner's real top third. `says` is the chance that a diner tells
+ * Lumesa about each thing they strongly love or dislike ("What do you love?").
  */
-export function simulate(diners = 400, meals = 12, seed = 7): Result {
+export function simulate(diners = 400, meals = 12, seed = 7, says = 0): Result {
   const r = rng(seed);
   const sum = { learned: Array(meals).fill(0), frozen: Array(meals).fill(0), random: Array(meals).fill(0), topThird: Array(meals).fill(0) };
   for (let n = 0; n < diners; n++) {
@@ -76,6 +77,7 @@ export function simulate(diners = 400, meals = 12, seed = 7): Result {
       const liked = truth(taste, d.features) > 0;
       profile = learn(profile, d.features, r() < 0.1 ? !liked : liked);
     }
+    if (says > 0) for (const f of FEATURES) if (Math.abs(taste[f] ?? 0) > 1 && r() < says) profile = setWant(profile, f, taste[f]! > 0 ? 1 : -1);
     const afterSwipes = profile;
     for (let k = 0; k < meals; k++) {
       const m = menu(r);

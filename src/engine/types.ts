@@ -103,6 +103,8 @@ export type TasteProfile = {
   note: string;
   /** Words from dishes the person said a flat no to ("oyster"). Dishes with these in the name are never picked. */
   avoid?: string[];
+  /** What the person said themselves: 1 = more of this, -1 = less of this. Weighs more than anything Lumesa works out. */
+  wants?: Partial<Record<Feature, 1 | -1>>;
   /** Ids of ingredients ticked as "not for me" (src/engine/ingredients.ts). Taste, not allergies. */
   dislikes?: string[];
   /** Drink styles the person said yes or no to. A no is never paired. */

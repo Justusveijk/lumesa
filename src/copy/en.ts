@@ -29,7 +29,7 @@ export const copy = {
   },
 
   swipes: {
-    step: '1 of 3',
+    step: '1 of 4',
     title: 'Quick. Yes or no?',
     sub: 'Don’t think. Just answer.',
     cardLabel: 'Would you order',
@@ -38,8 +38,24 @@ export const copy = {
     skip: 'Never tried it',
   },
 
+  tune: {
+    step: '2 of 4',
+    title: 'What do you love?',
+    sub: 'Tap once for more of it, twice for less. This steers my picks the most.',
+    groups: { taste: 'How it tastes', what: 'What it is', how: 'How it’s made' },
+    moreOf: (word: string) => `${word}: more of this`,
+    lessOf: (word: string) => `${word}: less of this`,
+    hint: 'Tap for more of this, again for less, once more for no opinion',
+    next: 'That’s me',
+    skip: 'Skip for now',
+    open: 'Tune my taste',
+    notNow: 'Not now',
+    promptTitle: 'Make my picks yours',
+    promptText: 'Tell me what you love and what you’d rather have less of. Nothing steers my picks more.',
+  },
+
   rules: {
-    step: '2 of 3',
+    step: '3 of 4',
     editStep: 'Your food rules',
     title: 'Any food rules?',
     sub: 'Tap all that apply. Or none, you legend.',
@@ -61,13 +77,15 @@ export const copy = {
   },
 
   anythingElse: {
-    step: '3 of 3',
+    step: '4 of 4',
     title: 'Anything else I should know?',
     sub: 'Be as picky as you like. I can take it.',
     label: 'In your own words',
     placeholder: 'No raw fish, cooked is fine. And coriander is the enemy.',
     cta: 'That’s everything',
     skip: 'Nothing, I’m easy',
+    /** Under the text field, for ingredients recognised in what they typed. */
+    leaveOut: 'Tap what I should leave out of your picks',
   },
 
   remember: {
@@ -303,6 +321,7 @@ export const copy = {
     toStart: 'To start',
     theMain: 'The main',
     then: 'Then',
+    yourTaste: (words: string) => `Fits your taste: ${words}`,
     toFinish: 'To finish',
     onThePlates: 'What you’d be eating',
     noCourse: (course: string) => `I found no ${course} for you here.`,
@@ -392,9 +411,12 @@ export const copy = {
   taste: {
     back: 'Back',
     title: 'Your taste.',
-    sub: 'What I think you like. If I’m wrong, fix me.',
-    open: 'See my taste',
-    openTitle: 'What you like, and what you don’t',
+    sub: 'This is what I pick with. If something’s off, fix me.',
+    tuneTitle: 'What do you love?',
+    tuneSub: 'Tap once for more, twice for less. Nothing steers my picks more.',
+    boxEmpty: 'Tell me what you love and my picks become yours.',
+    noticed: 'What I noticed',
+    noticedSub: 'From your yes-or-no answers and the meals you told me about.',
     likes: 'You go for',
     lessSo: 'Less so',
     unknown: 'I don’t know yet. Take the taste test and I’ll have a first idea.',

@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
-import { Body, Caps, Cta, H1, Pill, Screen, Stack, TopBar, FONT_CAP } from '../../components/ui';
+import { Body, Caps, Chip, Cta, H1, Pill, Row, Screen, Stack, TopBar, FONT_CAP } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { getState, setNote } from '../../state/store';
+import { mentioned } from '../../engine/ingredients';
+import { getState, setDislike, setNote, useStore } from '../../state/store';
 import { fonts, useTheme } from '../../theme';
 import { pulseTo } from '../../nav';
 
 export default function AnythingElse() {
   const theme = useTheme();
   const [text, setText] = useState(() => getState().profile.note);
+  const ticked = useStore((s) => s.profile.dislikes) ?? [];
+  // Recognised while they type. A tap makes it count: "I love olives" shouldn't ban olives by itself.
+  const found = mentioned(text).slice(0, 8);
   const done = (save: boolean) => {
     if (save) setNote(text);
     pulseTo(copy.pulse.done, '/remember', 3);
@@ -34,6 +38,16 @@ export default function AnythingElse() {
             placeholderTextColor={theme.dim}
             style={[styles.input, { backgroundColor: theme.tint, color: theme.text }]}
           />
+          {found.length > 0 ? (
+            <Stack gap={8}>
+              <Caps>{copy.anythingElse.leaveOut}</Caps>
+              <Row wrap gap={8}>
+                {found.map((i) => (
+                  <Chip key={i.id} small on={ticked.includes(i.id)} label={ticked.includes(i.id) ? `✓ ${i.name}` : i.name} onPress={() => setDislike(i.id, !ticked.includes(i.id))} />
+                ))}
+              </Row>
+            </Stack>
+          ) : null}
         </Stack>
         <Stack center>
           <Cta label={copy.anythingElse.cta} onPress={() => done(true)} />

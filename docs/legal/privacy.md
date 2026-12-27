@@ -1,6 +1,6 @@
 # Lumesa privacy policy
 
-*Version of 26 December 2026.*
+*Version of 27 December 2026.*
 
 Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Netherlands). Contact: justus@numinalabs.app.
 
@@ -30,6 +30,7 @@ Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Neth
 
 ## Who else handles data
 - **Supabase** (database and sign-in), servers in the EU.
+- **GitHub** (stores locked backups of our database, each for 30 days).
 - **Anthropic** (reads menu photos). Photos are sent only to read the menu. Anthropic normally deletes them within 30 days.
 - **Resend** (sends sign-in codes).
 - **Apple** (App Store payments, Sign in with Apple, maps and place search, notifications).
@@ -41,7 +42,7 @@ Lumesa is made by Numina Labs (Justus van Eijk, eenmanszaak, Amsterdam, the Neth
 Restaurants may see things like "how many people picked this dish" or "how often the suggested drink was ordered". These numbers are combined and only shown when at least 10 people are behind them. They never include your name, email or anything that identifies you. You can switch this off for yourself in the app under Settings > Helping restaurants; your picks are then left out of these numbers.
 
 ## Your rights
-You can see, correct or delete your data. In the app: Settings > Delete account removes your account and everything stored with it. No longer have the app? See [how to delete your account](https://numinalabs.app/lumesa/delete-account). "Forget my taste" clears your taste on the phone. For anything else, email justus@numinalabs.app. You can also complain to the Dutch data protection authority (Autoriteit Persoonsgegevens).
+You can see, correct or delete your data. In the app: Settings > Delete account removes your account and everything stored with it. It stays in our backups for up to 30 days after that. No longer have the app? See [how to delete your account](https://numinalabs.app/lumesa/delete-account). "Forget my taste" clears your taste on the phone. For anything else, email justus@numinalabs.app. You can also complain to the Dutch data protection authority (Autoriteit Persoonsgegevens).
 
 ## Children
 Lumesa is not meant for children under 16.

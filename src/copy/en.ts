@@ -223,7 +223,7 @@ export const copy = {
       'Checking whether “to share” really means to share.',
       'Translating the fancy bits.',
       'Picturing the plate.',
-      'Asking myself what you’d regret not ordering.',
+      'Asking myself what you’d order twice.',
       'Reading the specials twice.',
       'Looking for the thing the kitchen does best.',
       'Weighing crispy against creamy.',
@@ -693,7 +693,7 @@ export const copy = {
       right === total
         ? `${right} out of ${total} so far. Don’t jinx it.`
         : `${right} out of ${total} so far. I’m working on the ${total - right === 1 ? 'other one' : 'rest'}.`,
-    stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
+    stats: { visited: (n: number) => (n === 1 ? 'place visited' : 'places visited'), first: 'first to scan', wildcards: (n: number) => (n === 1 ? 'wildcard tried' : 'wildcards tried') },
     statsToggle: 'What do these mean?',
     statsHelp: {
       visited: ['Places visited.', 'Every restaurant where I picked for you, unless you were just looking. Each one lights up as a lamp on your map.'],

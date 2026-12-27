@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Dimensions, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, PanResponder, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { copy } from '../copy/en';
 import { fonts, useTheme } from '../theme';
 import { WINE } from '../theme/colors';
+import { fitWords } from '../theme/fitWords';
 import { Lamp, type LampMood } from './Lamp';
-import { Body, Caps, H1, Pill, Stack } from './ui';
+import { Body, Caps, FONT_CAP, H1, Pill, Stack } from './ui';
 
 const WIDTH = Dimensions.get('window').width;
 const THRESHOLD = WIDTH * 0.25;
@@ -35,6 +36,7 @@ export function SwipeDeck({
   header?: (position: number, total: number) => ReactNode;
 }) {
   const theme = useTheme();
+  const { width, fontScale } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [mood, setMood] = useState<LampMood>('idle');
   const x = useRef(new Animated.Value(0)).current;
@@ -79,6 +81,8 @@ export function SwipeDeck({
   );
 
   if (!card) return null;
+  // The card's own padding (28) and the page's (24), on both sides.
+  const dishSize = fitWords(card.name, 40, width - 2 * (28 + 24), Math.min(fontScale, FONT_CAP));
   const rotate = x.interpolate({ inputRange: [-WIDTH, 0, WIDTH], outputRange: ['-14deg', '0deg', '14deg'] });
 
   return (
@@ -99,7 +103,7 @@ export function SwipeDeck({
 
       <Animated.View {...pan.panHandlers} style={[styles.card, { backgroundColor: theme.soft, transform: [{ translateX: x }, { rotate }] }]}>
         <Caps>{card.label ?? copy.swipes.cardLabel}</Caps>
-        <Text maxFontSizeMultiplier={1.15} style={[styles.dish, { color: theme.text }]}>{card.name}</Text>
+        <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.dish, { color: theme.text, fontSize: dishSize, lineHeight: dishSize + 2 }]}>{card.name}</Text>
         <Body>{card.note}</Body>
       </Animated.View>
 

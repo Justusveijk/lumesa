@@ -83,9 +83,9 @@ export default function You() {
 
       <Pressable onPress={() => setHelp((v) => !v)} accessibilityRole="button" accessibilityHint={copy.you.statsToggle}>
         <Row gap={12} style={{ justifyContent: 'center' }}>
-          <Stat value={String(st.visited)} label={copy.you.stats.visited} />
+          <Stat value={String(st.visited)} label={copy.you.stats.visited(st.visited)} />
           <Stat value={String(st.first)} label={copy.you.stats.first} />
-          <Stat value={String(st.wildcards)} label={copy.you.stats.wildcards} />
+          <Stat value={String(st.wildcards)} label={copy.you.stats.wildcards(st.wildcards)} />
         </Row>
       </Pressable>
       {help ? (

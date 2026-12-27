@@ -153,7 +153,10 @@ export default function Scan() {
   // the height that the heading, the buttons and the floating tab bar need.
   const insets = useSafeAreaInsets();
   const [headHeight, setHeadHeight] = useState(80);
-  const cameraWithPages = Math.max(140, Math.min((width - 48) * (4 / 3), height - insets.top - Math.max(insets.bottom, 12) - headHeight - AROUND_CAMERA));
+  // Always a height, never an aspect ratio: iOS keeps an old ratio when it's taken away, and then the box runs off the screen.
+  const boxWidth = width - 48;
+  const cameraEmpty = boxWidth / (compact ? (short ? 1.45 : 1.2) : 3 / 4);
+  const cameraWithPages = Math.max(140, Math.min(boxWidth * (4 / 3), height - insets.top - Math.max(insets.bottom, 12) - headHeight - AROUND_CAMERA));
   // The guide opens by itself once, before the first scan. The short wait lets a page that opens
   // right after onboarding (your name) go first; the guide then follows when that one closes.
   const path = usePathname();
@@ -200,7 +203,7 @@ export default function Scan() {
       {privacyNotice && !toJudge && pages.length === 0 ? <PrivacyNotice /> : null}
       {tunePrompt && !privacyNotice && !toJudge && pages.length === 0 ? <TunePrompt /> : null}
 
-      <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, pages.length > 0 && { aspectRatio: undefined, height: cameraWithPages }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
+      <View style={[styles.camera, { height: pages.length > 0 ? cameraWithPages : cameraEmpty }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
             {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}
@@ -324,7 +327,7 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  camera: { aspectRatio: 3 / 4, borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  camera: { borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   expand: { position: 'absolute', top: 12, right: 12 },
   scrim: { backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 22 },
   count: { position: 'absolute', top: 12, left: 12 },

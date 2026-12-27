@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Lamp } from '../components/Lamp';
 import { Sheet } from '../components/Sheet';
-import { Body, Caps, Cta, Divider, Fine, H1, Pill, Row, Strong, TopBar } from '../components/ui';
+import { FONT_CAP, Body, Caps, Cta, Divider, Fine, H1, Pill, Row, Strong, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { comboLine, lineFor, pairingLine, plateNames, warningWords } from '../engine/lines';
 import { platesOf } from '../engine/taste';
@@ -17,6 +17,7 @@ import { crews, refreshCrews, useCrews } from '../services/crews';
 import { allowNotifications, cancelVerdictReminder, remindVerdict } from '../services/push';
 import { chooseDish, earlierVisits, endVisit, isSaved, pickSomethingNew, setLooked, toggleToTry, useStore } from '../state/store';
 import { ThemeProvider, useTheme } from '../theme';
+import { fitWords } from '../theme/fitWords';
 import { reveal as revealPalette, WHITE, WINE } from '../theme/colors';
 
 /**
@@ -25,7 +26,7 @@ import { reveal as revealPalette, WHITE, WINE } from '../theme/colors';
  */
 export default function Reveal() {
   const base = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const session = useStore((s) => s.session);
   const visits = useStore((s) => s.visits);
   const toTry = useStore((s) => s.toTry);
@@ -113,7 +114,9 @@ export default function Reveal() {
 
   // Every pick's name is set in the same size: the longest name decides it.
   const longest = Math.max(0, ...(session?.picks ?? []).map((p) => p.dish.name.length));
-  const dishSize = longest <= 16 ? 42 : longest <= 28 ? 34 : longest <= 44 ? 28 : 24;
+  const roomy = longest <= 16 ? 42 : longest <= 28 ? 34 : longest <= 44 ? 28 : 24;
+  // And no word may break in two.
+  const dishSize = Math.min(roomy, ...(session?.picks ?? []).map((p) => fitWords(p.dish.name, roomy, width - 2 * 24, Math.min(fontScale, FONT_CAP))));
 
   const openTables = () => {
     setTabled('');

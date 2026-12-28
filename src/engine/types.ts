@@ -105,6 +105,8 @@ export type TasteProfile = {
   avoid?: string[];
   /** What the person said themselves: 1 = more of this, -1 = less of this. Weighs more than anything Lumesa works out. */
   wants?: Partial<Record<Feature, 1 | -1>>;
+  /** Quick yes-or-no answers about one flavour or kind of food: 1 = yes, -1 = no, 0 = asked, no opinion. */
+  swipes?: Partial<Record<Feature, 1 | 0 | -1>>;
   /** Ids of ingredients ticked as "not for me" (src/engine/ingredients.ts). Taste, not allergies. */
   dislikes?: string[];
   /** Drink styles the person said yes or no to. A no is never paired. */

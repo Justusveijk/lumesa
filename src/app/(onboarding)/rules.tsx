@@ -12,7 +12,7 @@ export default function Rules() {
   const next = () => {
     setRules(picked);
     if (edit) router.back();
-    else router.replace('/anything-else');
+    else router.replace('/swipes');
   };
   return (
     <Screen fit>

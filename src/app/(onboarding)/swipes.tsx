@@ -1,44 +1,47 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef } from 'react';
-import { SwipeDeck } from '../../components/SwipeDeck';
+import { useState } from 'react';
+import { SwipeDeck, type Card } from '../../components/SwipeDeck';
 import { Screen, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
 import { CUISINES } from '../../engine/cuisines';
-import { SWIPE_DISHES } from '../../engine/seed';
-import { pulseTo } from '../../nav';
+import { quickDeck } from '../../engine/taste';
 import type { Feature } from '../../engine/types';
-import { markPalate, recordSwipe, redoTaste } from '../../state/store';
+import { pulseTo } from '../../nav';
+import { getState, markPalate, recordQuick, recordSwipe } from '../../state/store';
 
 /**
- * The taste swipes. Three uses of one screen:
- *   first time (onboarding), `redo` from the You page, and `cuisine` for a deeper test of one kitchen.
+ * Quick yes-or-no questions. Three uses of one screen:
+ *   first time (onboarding) and `redo` from the taste page, each time about other flavours,
+ *   and `cuisine` for a deeper test of one kitchen, which shows whole dishes.
  */
 export default function Swipes() {
   const { redo, cuisine } = useLocalSearchParams<{ redo?: string; cuisine?: string }>();
-  const deck = (cuisine && CUISINES[cuisine]) || SWIPE_DISHES;
+  const kitchen = cuisine ? CUISINES[cuisine] : undefined;
   const again = !!redo || !!cuisine;
-  // A redo only counts once it's finished: until then the old taste stays as it was.
-  const redone = useRef<{ features: Feature[]; liked: boolean; key: string }[]>([]);
-  const byKey = new Map(deck.map((d) => [d.key, d]));
+  // Drawn once per visit, so the cards don't change while someone is answering.
+  const [cards] = useState<Card[]>(() =>
+    kitchen
+      ? kitchen.map((d) => ({ id: d.key, name: d.name, note: d.note, label: copy.swipes.dishLabel }))
+      : quickDeck(getState().profile).map((f) => ({ id: f, name: copy.swipes.cards[f][0], note: copy.swipes.cards[f][1] })),
+  );
 
   return (
     <Screen>
       <SwipeDeck
-        cards={deck.map((d) => ({ id: d.key, name: d.name, note: d.note }))}
+        cards={cards}
         title={cuisine ? copy.palate.title(cuisine) : copy.swipes.title}
         sub={cuisine ? copy.palate.sub : copy.swipes.sub}
+        skipLabel={kitchen ? copy.swipes.skip : copy.swipes.either}
         header={(n, total) => <TopBar left={copy.brand} right={again ? `${n} / ${total}` : copy.swipes.step} />}
         onAnswer={(card, liked) => {
-          const dish = byKey.get(card.id);
-          if (!dish || liked === null) return;
-          if (redo) redone.current.push({ features: dish.features, liked, key: dish.key });
-          else recordSwipe(dish.features, liked, dish.key);
+          if (!kitchen) return recordQuick(card.id as Feature, liked === null ? 0 : liked ? 1 : -1);
+          const dish = kitchen.find((d) => d.key === card.id);
+          if (dish && liked !== null) recordSwipe(dish.features, liked, dish.key);
         }}
         onDone={() => {
           if (cuisine) markPalate(cuisine);
-          if (redo && redone.current.length > 0) redoTaste(redone.current);
           if (again) router.back();
-          else pulseTo(copy.pulse.afterSwipes, '/tune', 2);
+          else pulseTo(copy.pulse.afterSwipes, '/anything-else', 2);
         }}
       />
     </Screen>

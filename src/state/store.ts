@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { emptyProfile, learn, pick, pickCourses, platesOf, withMood, setAvoid, setDrink as withDrink, setWant as withWant, toPick, verdict } from '../engine/taste';
+import { emptyProfile, learn, pick, pickCourses, platesOf, withMood, setAvoid, setDrink as withDrink, setSwipe, setWant as withWant, toPick, verdict } from '../engine/taste';
 import { setDislike as withDislike } from '../engine/ingredients';
 import { STYLE_NAMES } from '../engine/types';
 import type { Dish, DrinkKind, DrinkStyle, Feature, Menu, Mood, Pick, Rule, TasteProfile } from '../engine/types';
@@ -148,7 +148,7 @@ export function subscribe(listener: () => void) {
 
 /** Takes over a taste profile from the server, keeping this phone's food rules, ticked ingredients and own words if the server has none. */
 export function adoptProfile(remote: Partial<TasteProfile>, name: string, handle: string) {
-  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules, dislikes: remote.dislikes && remote.dislikes.length > 0 ? remote.dislikes : state.profile.dislikes, wants: remote.wants && Object.keys(remote.wants).length > 0 ? remote.wants : state.profile.wants };
+  const profile = { ...state.profile, ...remote, rules: remote.rules && remote.rules.length > 0 ? remote.rules : state.profile.rules, dislikes: remote.dislikes && remote.dislikes.length > 0 ? remote.dislikes : state.profile.dislikes, wants: remote.wants && Object.keys(remote.wants).length > 0 ? remote.wants : state.profile.wants, swipes: { ...(state.profile.swipes ?? {}), ...(remote.swipes ?? {}) } };
   set({ profile, person: { name: name || state.person.name, handle: handle || state.person.handle } });
 }
 
@@ -205,15 +205,9 @@ export function recordSwipe(features: Feature[], liked: boolean, key?: string) {
   set({ profile: key ? setAvoid(profile, key, !liked) : profile });
 }
 
-/**
- * The taste test again: starts over with these answers. Only called once the whole test is done, so backing out
- * halfway never costs anyone what Lumesa already knew. What they told it themselves stays.
- */
-export function redoTaste(answers: { features: Feature[]; liked: boolean; key: string }[]) {
-  const { rules, note, drinks, dislikes, wants } = state.profile;
-  let profile: TasteProfile = { ...emptyProfile(), rules, note, drinks, dislikes, wants };
-  for (const a of answers) profile = setAvoid(learn(profile, a.features, a.liked), a.key, !a.liked);
-  set({ profile });
+/** A quick yes, no or "doesn't matter" about one flavour or kind of food. */
+export function recordQuick(feature: Feature, say: 1 | 0 | -1) {
+  set({ profile: setSwipe(state.profile, feature, say) });
 }
 
 /** "More of this", "less of this", or null for no opinion. */

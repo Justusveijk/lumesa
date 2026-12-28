@@ -14,7 +14,7 @@ const THRESHOLD = WIDTH * 0.25;
 export type Card = { id: string; name: string; note: string; label?: string };
 
 /**
- * Tinder-style yes or no on a stack of dishes. Used for the first taste swipes,
+ * Tinder-style yes or no on a stack of cards. Used for the quick taste questions,
  * the per-cuisine tests and "where and what".
  */
 export function SwipeDeck({
@@ -36,7 +36,7 @@ export function SwipeDeck({
   header?: (position: number, total: number) => ReactNode;
 }) {
   const theme = useTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [mood, setMood] = useState<LampMood>('idle');
   const x = useRef(new Animated.Value(0)).current;
@@ -101,7 +101,7 @@ export function SwipeDeck({
         </View>
       </Stack>
 
-      <Animated.View {...pan.panHandlers} style={[styles.card, { backgroundColor: theme.soft, transform: [{ translateX: x }, { rotate }] }]}>
+      <Animated.View {...pan.panHandlers} style={[styles.card, height < 620 && { minHeight: 200 }, { backgroundColor: theme.soft, transform: [{ translateX: x }, { rotate }] }]}>
         <Caps>{card.label ?? copy.swipes.cardLabel}</Caps>
         <Text maxFontSizeMultiplier={FONT_CAP} style={[styles.dish, { color: theme.text, fontSize: dishSize, lineHeight: dishSize + 2 }]}>{card.name}</Text>
         <Body>{card.note}</Body>

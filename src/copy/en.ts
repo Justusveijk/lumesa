@@ -1,5 +1,6 @@
 import { mealNow, partOfDay } from '../engine/time';
 import { config } from '../services/config';
+import type { Feature } from '../engine/types';
 
 /**
  * Every sentence Lumesa says lives here.
@@ -19,7 +20,7 @@ export const copy = {
     title: 'Too busy having a good time to read the menu?',
     sub: 'Good. That’s my job.',
     cta: 'Let’s go',
-    skip: 'Skip the taste test',
+    skip: 'Skip the questions',
   },
 
   pulse: {
@@ -29,17 +30,53 @@ export const copy = {
   },
 
   swipes: {
-    step: '1 of 4',
+    step: '3 of 4',
     title: 'Quick. Yes or no?',
-    sub: 'Don’t think. Just answer.',
-    cardLabel: 'Would you order',
+    sub: 'The taste, not one dish. Just answer.',
+    cardLabel: 'Are you into',
+    /** For the kitchens, which still show whole dishes. */
+    dishLabel: 'Would you order',
     yes: 'Yes',
     no: 'Nope',
     skip: 'Never tried it',
+    either: 'Doesn’t matter',
+    /** One card per flavour or kind of food. The examples show what it means, so nobody has to judge a single dish. */
+    cards: {
+      spicy: ['Spicy food', 'Green curry, harissa, hot wings.'],
+      rich: ['Rich food', 'Stews, truffle, butter sauces.'],
+      light: ['Light plates', 'You could still go dancing after.'],
+      creamy: ['Creamy', 'Risotto, burrata, cream sauces.'],
+      crispy: ['Crispy', 'Fries, tempura, anything with a crunch.'],
+      fresh: ['Fresh', 'Raw veg, citrus, a lot of green.'],
+      smoky: ['Smoky', 'Barbecue, charred edges, smoked fish.'],
+      herby: ['Herby', 'Pesto, chimichurri, too much parsley.'],
+      umami: ['Savoury', 'Mushrooms, soy, old cheese. The deep stuff.'],
+      salty: ['Salty', 'Olives, anchovies, feta.'],
+      sweet: ['Sweet', 'Honey, sticky glaze, fruit on your plate.'],
+      sour: ['Sour', 'Pickles, lemon, vinegar.'],
+      classic: ['The classics', 'Dishes you already know by heart.'],
+      adventurous: ['Something new', 'The one you can’t pronounce yet.'],
+      beef: ['Beef', 'Steak, burgers, stew.'],
+      poultry: ['Chicken or duck', 'Roasted, fried, or in a curry.'],
+      lamb: ['Lamb', 'Chops, shoulder, kofta.'],
+      pork: ['Pork', 'Ribs, belly, schnitzel.'],
+      fish: ['Fish', 'Sea bass, salmon, cod.'],
+      shellfish: ['Shellfish', 'Prawns, mussels, oysters.'],
+      pasta: ['Pasta', 'Any shape. We don’t judge.'],
+      cheese: ['Cheese', 'On it, in it, next to it.'],
+      plant: ['Vegetables', 'As the main thing, not the side.'],
+      egg: ['Eggs', 'Not just for breakfast.'],
+      bread: ['Bread', 'Sandwiches, pizza, flatbread.'],
+      grilled: ['Grilled', 'Straight off the fire.'],
+      slow: ['Slow-cooked', 'Falls apart when you look at it.'],
+      fried: ['Fried', 'Golden, hot, a bit wrong.'],
+      baked: ['From the oven', 'Lasagne, gratin, pie.'],
+      raw: ['Raw', 'Tartare, sashimi, carpaccio.'],
+    } satisfies Record<Feature, [name: string, examples: string]>,
   },
 
   tune: {
-    step: '2 of 4',
+    step: '1 of 4',
     title: 'What do you love?',
     sub: 'Tap once for more of it, twice for less. This steers my picks the most.',
     groups: { taste: 'How it tastes', what: 'What it is', how: 'How it’s made' },
@@ -55,7 +92,7 @@ export const copy = {
   },
 
   rules: {
-    step: '3 of 4',
+    step: '2 of 4',
     editStep: 'Your food rules',
     title: 'Any food rules?',
     sub: 'Tap all that apply. Or none, you legend.',
@@ -167,6 +204,7 @@ export const copy = {
     cameraDenied: 'The camera is off for Lumesa. Turn it on in Settings, or use a photo or a PDF below.',
     cameraSettings: 'Open Settings',
     scanLabel: 'Scan the menu',
+    zoom: (n: string) => `Zoom ${n} times`,
   },
 
   /** The three-step guide: once before the first scan, and again from the scan screen. */
@@ -416,12 +454,12 @@ export const copy = {
     tuneSub: 'Tap once for more, twice for less. Nothing steers my picks more.',
     boxEmpty: 'Tell me what you love and my picks become yours.',
     noticed: 'What I noticed',
-    noticedSub: 'From your yes-or-no answers and the meals you told me about.',
+    noticedSub: 'From your quick answers and the meals you told me about. Every round asks something else.',
     likes: 'You go for',
     lessSo: 'Less so',
-    unknown: 'I don’t know yet. Take the taste test and I’ll have a first idea.',
-    redo: 'Redo my taste',
-    start: 'Take the taste test',
+    unknown: 'I don’t know yet. Answer a few quick questions and I’ll have a first idea.',
+    redo: 'Ask me more',
+    start: 'Ask me a few things',
     no: 'Not for me',
     noEmpty: 'Coriander? Olives? Tell me and I’ll steer around it.',
     add: 'Add ingredients',
@@ -733,7 +771,7 @@ export const copy = {
     palateSub: 'Deeper taste tests, one cuisine at a time.',
     palateShort: 'Taste tests per cuisine',
     cuisines: ['Italian', 'Japanese', 'Mexican', 'Indian', 'Thai', 'Surinamese', 'Middle Eastern', 'French'],
-    redoTaste: 'Redo my taste',
+    redoTaste: 'More taste questions',
     editRules: 'Edit my food rules',
     addName: 'Add my name and handle',
     editName: 'Change name or handle',

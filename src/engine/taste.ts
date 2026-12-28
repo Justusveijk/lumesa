@@ -1,5 +1,5 @@
 import { dislikedIn, swipedOut } from './ingredients';
-import { COURSES, DRINK_STYLES, STYLE_NAMES, type Contains, type Course, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
+import { FEATURES, COURSES, DRINK_STYLES, STYLE_NAMES, type Contains, type Course, type Mood, type Dish, type DrinkKind, type DrinkStyle, type Feature, type Menu, type Pick, type Rule, type TasteProfile, type Weights } from './types';
 
 export const emptyProfile = (): TasteProfile => ({ weights: {}, bias: 0, signals: 0, rules: [], note: '' });
 
@@ -13,14 +13,25 @@ function activation(weights: Weights, bias: number, features: Feature[]): number
 }
 
 /**
- * How much "more of this" or "less of this" counts, next to what Lumesa learned by itself. One swipe moves a
- * weight by about 0.15, so what someone says outright decides, and a strong craving tonight can still go against it.
+ * How much "more of this" or "less of this" counts, next to what Lumesa learned by itself. Five times a quick
+ * yes or no, so what someone says they love decides, and a strong craving tonight can still go against it.
  */
 export const WANT = 1.2;
+/** How much a quick yes or no about one flavour counts. */
+export const SWIPE = 0.25;
 
-/** What Lumesa goes by: what it learned, plus what the person said themselves. */
-export function tuned(profile: TasteProfile): Weights {
+/** What Lumesa learned from meals, plus the quick answers. Something they set themselves replaces the quick answer. */
+function noticed(profile: TasteProfile): Weights {
   const weights: Weights = { ...profile.weights };
+  for (const [f, say] of Object.entries(profile.swipes ?? {}) as [Feature, 1 | 0 | -1][]) {
+    if (say !== 0 && profile.wants?.[f] === undefined) weights[f] = (weights[f] ?? 0) + SWIPE * say;
+  }
+  return weights;
+}
+
+/** What Lumesa goes by: what it noticed, plus what the person said themselves. */
+export function tuned(profile: TasteProfile): Weights {
+  const weights = noticed(profile);
   for (const [f, say] of Object.entries(profile.wants ?? {}) as [Feature, 1 | -1][]) weights[f] = (weights[f] ?? 0) + WANT * say;
   return weights;
 }
@@ -73,6 +84,28 @@ const WORD_CONTAINS: Partial<Record<Feature, Contains>> = { beef: 'beef', pork: 
 export function wordRuledOut(f: Feature, rules: Rule[]): boolean {
   const c = WORD_CONTAINS[f];
   return !!c && excludedBy(rules).has(c);
+}
+
+/** How many quick questions in one go. */
+export const QUICK = 10;
+
+/**
+ * The flavours and foods to ask about this time, in random order: first what was never asked, so doing it again
+ * always tells Lumesa something new. Leaves out what they already said they love or want less of, and what their
+ * food rules exclude.
+ */
+export function quickDeck(profile: TasteProfile, random: () => number = Math.random, size = QUICK): Feature[] {
+  const mixed = (list: Feature[]) => list.map((f) => [random(), f] as const).sort((a, b) => a[0] - b[0]).map(([, f]) => f);
+  const words = FEATURES.filter((f) => !wordRuledOut(f, profile.rules));
+  const open = words.filter((f) => profile.wants?.[f] === undefined);
+  const asked = (f: Feature) => profile.swipes?.[f] !== undefined;
+  const deck = [...mixed(open.filter((f) => !asked(f))), ...mixed(open.filter(asked))].slice(0, size);
+  return deck.length > 0 ? deck : mixed(words).slice(0, size);
+}
+
+/** Remember a quick answer. Asked again later, the new answer replaces the old one. */
+export function setSwipe(profile: TasteProfile, feature: Feature, say: 1 | 0 | -1): TasteProfile {
+  return { ...profile, swipes: { ...(profile.swipes ?? {}), [feature]: say } };
 }
 
 const MEAT: Contains[] = ['meat', 'beef', 'pork'];
@@ -354,7 +387,7 @@ export function verdict(profile: TasteProfile, dish: Dish, right: boolean, reaso
 /** The words Lumesa noticed by itself, from swipes and meals, strongest first. For showing, not for picking. */
 export function leanings(profile: TasteProfile): { likes: Feature[]; lessSo: Feature[] } {
   const said = profile.wants ?? {};
-  const all = (Object.entries(profile.weights) as [Feature, number][]).filter(([f]) => said[f] === undefined).sort((a, b) => b[1] - a[1]);
+  const all = (Object.entries(noticed(profile)) as [Feature, number][]).filter(([f]) => said[f] === undefined).sort((a, b) => b[1] - a[1]);
   return {
     likes: all.filter(([, w]) => w > 0.1).slice(0, 6).map(([f]) => f),
     lessSo: all.filter(([, w]) => w < -0.1).reverse().slice(0, 4).map(([f]) => f),
@@ -364,7 +397,7 @@ export function leanings(profile: TasteProfile): { likes: Feature[]; lessSo: Fea
 /** 1 to 5: how well Lumesa knows this person. Drives how bright their lamp is. */
 export function lampLevel(profile: TasteProfile): 1 | 2 | 3 | 4 | 5 {
   // Saying it outright tells more than a swipe.
-  const s = profile.signals + 2 * Object.keys(profile.wants ?? {}).length;
+  const s = profile.signals + Object.values(profile.swipes ?? {}).filter((v) => v !== 0).length + 2 * Object.keys(profile.wants ?? {}).length;
   return s >= 40 ? 5 : s >= 20 ? 4 : s >= 8 ? 3 : s >= 3 ? 2 : 1;
 }
 
@@ -402,10 +435,13 @@ export function withMood(profile: TasteProfile, mood: Mood | null | undefined): 
     // What they said still decides which fish, so it's folded in at part of its strength instead of dropped.
     const craving = Object.fromEntries(Object.entries(CRAVINGS[mood.craving]).map(([f, d]) => [f, d * CRAVE])) as Partial<Record<Feature, number>>;
     const weights: Weights = { ...next.weights };
+    for (const [f, say] of Object.entries(next.swipes ?? {}) as [Feature, 1 | 0 | -1][]) {
+      if (next.wants?.[f] === undefined && (say === 1 || !((craving[f] ?? 0) > 0))) weights[f] = (weights[f] ?? 0) + SWIPE * say;
+    }
     for (const [f, say] of Object.entries(next.wants ?? {}) as [Feature, 1 | -1][]) {
       if (say === 1 || !((craving[f] ?? 0) > 0)) weights[f] = (weights[f] ?? 0) + WANT * TONIGHT * say;
     }
-    next = nudge({ ...next, weights, wants: {} }, craving);
+    next = nudge({ ...next, weights, wants: {}, swipes: {} }, craving);
   }
   if (mood.hunger) next = nudge(next, HUNGER[mood.hunger]);
   if (mood.drinking === 'none') {

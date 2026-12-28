@@ -12,6 +12,7 @@ import { Feedback } from '../../components/Feedback';
 import { PrivacyNotice, usePrivacyNotice } from '../../components/PrivacyNotice';
 import { Body, Caps, Cta, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
 import { TunePrompt, useTunePrompt } from '../../components/TunePrompt';
+import { LOOK, MenuCamera } from '../../components/MenuCamera';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { askLocation, currentSpot, locationAllowed } from '../../services/location';
@@ -44,6 +45,7 @@ export default function Scan() {
   // One photo per page of the menu. Nothing is read until the person says so.
   const [pages, setPages] = useState<string[]>([]);
   const [full, setFull] = useState(false);
+  const [look, setLook] = useState(LOOK);
   const [note, setNote] = useState('');
   const places = knownPlaces(visits, menus);
   // Ask how it was once they've had time to eat, not while the plate is still on its way.
@@ -206,8 +208,8 @@ export default function Scan() {
       <View style={[styles.camera, { height: pages.length > 0 ? cameraWithPages : cameraEmpty }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
-            {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}
             <ThemeProvider palette={night}>
+              {full ? null : <MenuCamera ref={camera} look={look} onLook={setLook} onReady={() => setReady(true)} />}
               <View style={[styles.expand, styles.scrim]}>
                 <Pill label={copy.home.fullScreen} onPress={() => setFull(true)} />
               </View>
@@ -255,8 +257,8 @@ export default function Scan() {
         <SafeAreaProvider>
         <ThemeProvider palette={night}>
         <View style={{ flex: 1, backgroundColor: '#000' }}>
-          {full && permission?.granted ? <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} /> : null}
-          <SafeAreaView style={styles.fullUi} edges={['top', 'bottom']}>
+          {full && permission?.granted ? <MenuCamera ref={camera} look={look} onLook={setLook} onReady={() => setReady(true)} bottom={Math.max(insets.bottom, 12) + 146} /> : null}
+          <SafeAreaView pointerEvents="box-none" style={styles.fullUi} edges={['top', 'bottom']}>
             <Row style={{ justifyContent: 'space-between' }}>
               <View style={styles.scrim}>
                 <Pill label={copy.home.fullClose} onPress={() => setFull(false)} />

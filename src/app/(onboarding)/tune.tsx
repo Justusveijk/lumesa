@@ -5,7 +5,7 @@ import { Body, Cta, H1, Pill, Screen, Stack, TopBar } from '../../components/ui'
 import { copy } from '../../copy/en';
 import { markSeen, useStore } from '../../state/store';
 
-/** Right after the swipes: say outright what you love and what you'd rather have less of. */
+/** The first question, because it steers the picks the most: say outright what you love and what you'd rather have less of. */
 export default function Tune() {
   const said = useStore((s) => Object.keys(s.profile.wants ?? {}).length > 0);
   const c = copy.tune;

@@ -1,4 +1,6 @@
 import { mealNow, partOfDay } from '../engine/time';
+import { config } from '../services/config';
+import type { Feature } from '../engine/types';
 
 /**
  * Every sentence Lumesa says lives here.
@@ -18,7 +20,7 @@ export const copy = {
     title: 'Too busy having a good time to read the menu?',
     sub: 'Good. That’s my job.',
     cta: 'Let’s go',
-    skip: 'Skip the taste test',
+    skip: 'Skip the questions',
   },
 
   pulse: {
@@ -28,17 +30,69 @@ export const copy = {
   },
 
   swipes: {
-    step: '1 of 3',
+    step: '3 of 4',
     title: 'Quick. Yes or no?',
-    sub: 'Don’t think. Just answer.',
-    cardLabel: 'Would you order',
+    sub: 'The taste, not one dish. Just answer.',
+    cardLabel: 'Are you into',
+    /** For the kitchens, which still show whole dishes. */
+    dishLabel: 'Would you order',
     yes: 'Yes',
     no: 'Nope',
     skip: 'Never tried it',
+    either: 'Doesn’t matter',
+    /** One card per flavour or kind of food. The examples show what it means, so nobody has to judge a single dish. */
+    cards: {
+      spicy: ['Spicy food', 'Green curry, harissa, hot wings.'],
+      rich: ['Rich food', 'Stews, truffle, butter sauces.'],
+      light: ['Light plates', 'You could still go dancing after.'],
+      creamy: ['Creamy', 'Risotto, burrata, cream sauces.'],
+      crispy: ['Crispy', 'Fries, tempura, anything with a crunch.'],
+      fresh: ['Fresh', 'Raw veg, citrus, a lot of green.'],
+      smoky: ['Smoky', 'Barbecue, charred edges, smoked fish.'],
+      herby: ['Herby', 'Pesto, chimichurri, too much parsley.'],
+      umami: ['Savoury', 'Mushrooms, soy, old cheese. The deep stuff.'],
+      salty: ['Salty', 'Olives, anchovies, feta.'],
+      sweet: ['Sweet', 'Honey, sticky glaze, fruit on your plate.'],
+      sour: ['Sour', 'Pickles, lemon, vinegar.'],
+      classic: ['The classics', 'Dishes you already know by heart.'],
+      adventurous: ['Something new', 'The one you can’t pronounce yet.'],
+      beef: ['Beef', 'Steak, burgers, stew.'],
+      poultry: ['Chicken or duck', 'Roasted, fried, or in a curry.'],
+      lamb: ['Lamb', 'Chops, shoulder, kofta.'],
+      pork: ['Pork', 'Ribs, belly, schnitzel.'],
+      fish: ['Fish', 'Sea bass, salmon, cod.'],
+      shellfish: ['Shellfish', 'Prawns, mussels, oysters.'],
+      pasta: ['Pasta', 'Any shape. We don’t judge.'],
+      cheese: ['Cheese', 'On it, in it, next to it.'],
+      plant: ['Vegetables', 'As the main thing, not the side.'],
+      egg: ['Eggs', 'Not just for breakfast.'],
+      bread: ['Bread', 'Sandwiches, pizza, flatbread.'],
+      grilled: ['Grilled', 'Straight off the fire.'],
+      slow: ['Slow-cooked', 'Falls apart when you look at it.'],
+      fried: ['Fried', 'Golden, hot, a bit wrong.'],
+      baked: ['From the oven', 'Lasagne, gratin, pie.'],
+      raw: ['Raw', 'Tartare, sashimi, carpaccio.'],
+    } satisfies Record<Feature, [name: string, examples: string]>,
+  },
+
+  tune: {
+    step: '1 of 4',
+    title: 'What do you love?',
+    sub: 'Tap once for more of it, twice for less. This steers my picks the most.',
+    groups: { taste: 'How it tastes', what: 'What it is', how: 'How it’s made' },
+    moreOf: (word: string) => `${word}: more of this`,
+    lessOf: (word: string) => `${word}: less of this`,
+    hint: 'Tap for more of this, again for less, once more for no opinion',
+    next: 'That’s me',
+    skip: 'Skip for now',
+    open: 'Tune my taste',
+    notNow: 'Not now',
+    promptTitle: 'Make my picks yours',
+    promptText: 'Tell me what you love and what you’d rather have less of. Nothing steers my picks more.',
   },
 
   rules: {
-    step: '2 of 3',
+    step: '2 of 4',
     editStep: 'Your food rules',
     title: 'Any food rules?',
     sub: 'Tap all that apply. Or none, you legend.',
@@ -60,13 +114,15 @@ export const copy = {
   },
 
   anythingElse: {
-    step: '3 of 3',
+    step: '4 of 4',
     title: 'Anything else I should know?',
     sub: 'Be as picky as you like. I can take it.',
     label: 'In your own words',
     placeholder: 'No raw fish, cooked is fine. And coriander is the enemy.',
     cta: 'That’s everything',
     skip: 'Nothing, I’m easy',
+    /** Under the text field, for ingredients recognised in what they typed. */
+    leaveOut: 'Tap what I should leave out of your picks',
   },
 
   remember: {
@@ -148,6 +204,7 @@ export const copy = {
     cameraDenied: 'The camera is off for Lumesa. Turn it on in Settings, or use a photo or a PDF below.',
     cameraSettings: 'Open Settings',
     scanLabel: 'Scan the menu',
+    zoom: (n: string) => `Zoom ${n} times`,
   },
 
   /** The three-step guide: once before the first scan, and again from the scan screen. */
@@ -204,7 +261,7 @@ export const copy = {
       'Checking whether “to share” really means to share.',
       'Translating the fancy bits.',
       'Picturing the plate.',
-      'Asking myself what you’d regret not ordering.',
+      'Asking myself what you’d order twice.',
       'Reading the specials twice.',
       'Looking for the thing the kitchen does best.',
       'Weighing crispy against creamy.',
@@ -271,15 +328,41 @@ export const copy = {
         ],
       },
     ],
+    /** Asked last, once the menu is read and has more than one course. */
+    courses: {
+      q: 'What are you having?',
+      sub: 'Tap all that apply.',
+      names: { starter: 'Starter', main: 'Main', dessert: 'Dessert' },
+      go: 'Pick for me',
+    },
     done: ['Noted.', 'Got the vibe.', 'Say no more.'],
     skip: 'Skip, just pick',
+  },
+
+  privacyNotice: {
+    title: 'The privacy policy changed',
+    text: 'It now says more about what I count, internet addresses and your menu photos.',
+    read: 'Read it',
+    ok: 'Got it',
   },
 
   reveal: {
     close: 'Close',
     scrollHint: (n: number) => (n > 2 ? 'Swipe up for N°2 and N°3' : 'Swipe up for N°2'),
+    comboHint: 'Swipe up for another combination',
     share: 'Show the table',
     sharePick: 'Share my pick',
+    /** The same, short enough to sit next to two other buttons. */
+    shareShort: 'Share',
+    justLooking: 'Just looking',
+    justLookingHint: 'Keeps this in your past picks, but not as a place you ate at.',
+    toStart: 'To start',
+    theMain: 'The main',
+    then: 'Then',
+    yourTaste: (words: string) => `Fits your taste: ${words}`,
+    toFinish: 'To finish',
+    onThePlates: 'What you’d be eating',
+    noCourse: (course: string) => `I found no ${course} for you here.`,
     more: 'Tell me more',
     noInfo: 'The menu keeps this one a secret, and I won’t guess. Your waiter knows.',
     gotIt: 'Got it',
@@ -289,6 +372,8 @@ export const copy = {
     noTables: 'You don’t have a table yet. Set one for the people you’re eating with.',
     setTable: 'Set a table',
     menu: 'Whole menu',
+    /** The same, for narrow phones. */
+    menuShort: 'Menu',
     whatIsIt: (drink: string) => `What’s ${/^[aeiou]/i.test(drink) ? 'an' : 'a'} ${drink}?`,
     chooseThis: 'I’m having this one',
     backAgain: (dish: string) => `Back again. Last time: the ${dish}.`,
@@ -300,11 +385,13 @@ export const copy = {
     chosen: 'Good choice',
     allergens: 'I’m guessing on allergens. Ask your waiter.',
     mayContain: (what: string) => `May contain ${what}. Ask your waiter.`,
+    /** Only when every dish left on the menu has something they ticked as "not for me". */
+    disliked: (what: string) => `Has ${what}, I know. Everything else I could pick did too. Ask if they can leave it out.`,
     nothingTitle: 'Nothing fits',
     nothingLine:
       'With everything you ruled out, this menu has nothing for you. Ask the waiter what the kitchen can do.',
-    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.`,
-    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.`,
+    shareMessage: (dish: string, place: string) => `Lumesa picked the ${dish} for me at ${place}.\n${config.shareUrl}`,
+    shareMessageNoPlace: (dish: string) => `Lumesa picked the ${dish} for me.\n${config.shareUrl}`,
   },
 
   menu: {
@@ -356,6 +443,57 @@ export const copy = {
     },
     ruled: 'You told me no alcohol, so I only pair without it.',
     count: (n: number, of: number) => `${n} of ${of} answered. Skip what you don’t know.`,
+  },
+
+  /** The page that shows what Lumesa thinks you like, and lets you correct it. */
+  taste: {
+    back: 'Back',
+    title: 'Your taste.',
+    sub: 'This is what I pick with. If something’s off, fix me.',
+    tuneTitle: 'What do you love?',
+    tuneSub: 'Tap once for more, twice for less. Nothing steers my picks more.',
+    boxEmpty: 'Tell me what you love and my picks become yours.',
+    noticed: 'What I noticed',
+    noticedSub: 'From your quick answers and the meals you told me about. Every round asks something else.',
+    likes: 'You go for',
+    lessSo: 'Less so',
+    unknown: 'I don’t know yet. Answer a few quick questions and I’ll have a first idea.',
+    redo: 'Ask me more',
+    start: 'Ask me a few things',
+    no: 'Not for me',
+    noEmpty: 'Coriander? Olives? Tell me and I’ll steer around it.',
+    add: 'Add ingredients',
+    remove: (name: string) => `Remove ${name}`,
+    noteTitle: 'You once told me',
+    noteAsk: 'Shall I leave these out of your picks?',
+    noteNo: 'No, that’s fine',
+    rules: 'Food rules',
+    rulesNone: 'None. You eat everything.',
+    rulesEdit: 'Edit my food rules',
+    /** The menu reader's words, the way people say them. */
+    words: {
+      beef: 'Beef', pork: 'Pork', lamb: 'Lamb', poultry: 'Chicken & duck', fish: 'Fish', shellfish: 'Shellfish', egg: 'Eggs', cheese: 'Cheese', plant: 'Vegetables', pasta: 'Pasta', bread: 'Bread',
+      raw: 'Raw', grilled: 'Grilled', fried: 'Fried', slow: 'Slow-cooked', baked: 'Baked', fresh: 'Fresh',
+      rich: 'Rich', light: 'Light', spicy: 'Spicy', sweet: 'Sweet', salty: 'Salty', sour: 'Sour', smoky: 'Smoky', creamy: 'Creamy', crispy: 'Crispy', umami: 'Savoury', herby: 'Herby',
+      classic: 'Classics', adventurous: 'Adventurous',
+    },
+  },
+
+  dislikes: {
+    title: 'Not for me.',
+    sub: 'Tick what you’d rather not eat. I won’t pick dishes that mention it.',
+    ticked: (n: number) => (n === 0 ? 'Nothing ticked' : `${n} ticked`),
+    done: 'Done',
+    search: 'Search ingredients',
+    all: 'All',
+    onlyTicked: 'Ticked',
+    count: (n: number) => (n === 1 ? '1 ingredient' : `${n} ingredients`),
+    byKind: 'Sorted by kind',
+    byName: 'Sorted A to Z',
+    usual: 'Usual suspects',
+    empty: 'I don’t have that one on my list.',
+    emptyTicked: 'Nothing ticked yet.',
+    note: 'This is about taste, not allergies. I only know what the menu says, so for an allergy always ask your waiter.',
   },
 
   palate: {
@@ -593,10 +731,10 @@ export const copy = {
       right === total
         ? `${right} out of ${total} so far. Don’t jinx it.`
         : `${right} out of ${total} so far. I’m working on the ${total - right === 1 ? 'other one' : 'rest'}.`,
-    stats: { visited: 'places visited', first: 'first to scan', wildcards: 'wildcards tried' },
+    stats: { visited: (n: number) => (n === 1 ? 'place visited' : 'places visited'), first: 'first to scan', wildcards: (n: number) => (n === 1 ? 'wildcard tried' : 'wildcards tried') },
     statsToggle: 'What do these mean?',
     statsHelp: {
-      visited: ['Places visited.', 'Every restaurant where I picked for you. Each one lights up as a lamp on your map.'],
+      visited: ['Places visited.', 'Every restaurant where I picked for you, unless you were just looking. Each one lights up as a lamp on your map.'],
       first: ['First to scan.', 'Places where you were the first person to add the menu.'],
       wildcards: ['Wildcards tried.', 'Times you ordered my N°3, the one outside your usual.'],
     },
@@ -614,7 +752,7 @@ export const copy = {
       drinkYes: 'I did',
       drinkNo: 'Not this time',
       notYet: 'Haven’t eaten yet',
-      seePicks: 'Show my picks again',
+      didntGo: 'Didn’t go',
     },
     drinksLabel: 'Your glass',
     drinksTitle: 'What do you drink?',
@@ -625,13 +763,15 @@ export const copy = {
     drinksEdit: 'Change my drinks',
     drinksMore: (n: number) => `+${n} more`,
     past: 'Past picks',
+    justLooked: 'just looked',
+    pastHint: 'Shows these picks again',
     pastEmpty: 'Nothing yet. Your first pick will show up here.',
     palateLabel: 'Your palate',
     palateTitle: 'Teach me more, one cuisine at a time.',
     palateSub: 'Deeper taste tests, one cuisine at a time.',
     palateShort: 'Taste tests per cuisine',
     cuisines: ['Italian', 'Japanese', 'Mexican', 'Indian', 'Thai', 'Surinamese', 'Middle Eastern', 'French'],
-    redoTaste: 'Redo my taste',
+    redoTaste: 'More taste questions',
     editRules: 'Edit my food rules',
     addName: 'Add my name and handle',
     editName: 'Change name or handle',

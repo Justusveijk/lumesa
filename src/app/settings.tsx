@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
 import { Lamp } from '../components/Lamp';
-import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, RowItem, Rows, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Box, Caps, Chip, Cta, Fine, H1, Pill, Row, RowItem, Rows, Screen, Stack, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, providerName } from '../services/auth';
 import { clearCrews } from '../services/crews';
@@ -11,7 +11,7 @@ import { allowNotifications, forgetPushToken, registerForTableNews, turnOffNotif
 import { config } from '../services/config';
 import { CODE_ENTRY, redeemBetaCode } from '../services/features';
 import { purchases } from '../services/purchases';
-import { applyGrant, forgetTaste, resetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
+import { applyGrant, forgetTaste, setShareStats, picksAvailable, refreshFeatures, setAccount, paywallOn, setAppearance, setBeta, setNotify, useStore, wipeAfterDelete, type Appearance } from '../state/store';
 import { fonts, useTheme } from '../theme';
 
 export default function Settings() {
@@ -140,7 +140,6 @@ export default function Settings() {
           <RowItem
             label={copy.you.redoTaste}
             onPress={() => {
-              resetTaste();
               router.push({ pathname: '/swipes', params: { redo: '1' } });
             }}
           />
@@ -182,6 +181,7 @@ export default function Settings() {
         ) : (
           <Row>
             <TextInput
+              maxFontSizeMultiplier={FONT_CAP}
               value={code}
               onChangeText={setCode}
               autoCapitalize="none"

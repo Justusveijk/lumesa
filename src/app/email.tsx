@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Body, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Cta, Fine, H1, Pill, Row, Screen, Stack, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { auth, BadCode } from '../services/auth';
 import { finishOnboarding, getState, setAccount } from '../state/store';
@@ -70,6 +70,7 @@ export default function Email() {
               <H1>{c.title}</H1>
               <Body>{c.sub}</Body>
               <TextInput
+                maxFontSizeMultiplier={FONT_CAP}
                 value={email}
                 onChangeText={setEmail}
                 onSubmitEditing={send}
@@ -91,6 +92,7 @@ export default function Email() {
               <H1>{c.codeTitle}</H1>
               <Body>{c.codeSub(email.trim())}</Body>
               <TextInput
+                maxFontSizeMultiplier={FONT_CAP}
                 value={code}
                 onChangeText={(t) => {
                   const next = t.replace(/\D/g, '').slice(0, MAX_CODE);

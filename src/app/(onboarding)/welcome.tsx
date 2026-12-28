@@ -16,7 +16,7 @@ export default function Welcome() {
         <Body>{copy.welcome.sub}</Body>
       </Stack>
       <Stack center>
-        <Cta label={copy.welcome.cta} onPress={() => pulseTo(copy.pulse.start, '/swipes', 1)} />
+        <Cta label={copy.welcome.cta} onPress={() => pulseTo(copy.pulse.start, '/tune', 1)} />
         <Pill
           label={copy.welcome.skip}
           onPress={() => {

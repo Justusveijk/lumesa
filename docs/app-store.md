@@ -53,7 +53,15 @@ menu,restaurant,food,dinner,scan,order,dish,recommendation,wine,pairing,eat,tast
 
 **What's New** (not shown for the first version; for later updates)
 
-First release.
+For 1.0.2:
+
+> Your taste, your way. Tell me what you love and what you'd rather have less of, and my picks follow. Tick ingredients that aren't for you and I'll steer around them.
+>
+> Starter, main, dessert? Say what you're having and I'll pick the whole combination.
+>
+> Only curious about a menu? Tap "Just looking".
+>
+> Also: better on small screens and with larger text.
 
 ## 3. Screenshots
 

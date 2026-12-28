@@ -2,11 +2,11 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { copy } from '../copy/en';
-import type { Mood } from '../engine/types';
+import type { Course, Mood } from '../engine/types';
 import { setTonight, useStore } from '../state/store';
 import { fonts, useTheme } from '../theme';
 import { WHITE, WINE } from '../theme/colors';
-import { Caps, Fine, H2, Pill, Row } from './ui';
+import { Caps, Chip, Cta, Fine, H2, Pill, Row } from './ui';
 
 type Step = (typeof copy.mood.steps)[number];
 
@@ -14,8 +14,9 @@ type Step = (typeof copy.mood.steps)[number];
  * Three quick taps while the menu is read: hunger, drinking, craving.
  * Each answer lands with a little bounce and a tick, like a lesson in a language app.
  * Answers shape tonight's picks only.
+ * `courses` arrives once the menu is read. With more than one, the last question is which ones they're having.
  */
-export function MoodCheck({ onProgress }: { onProgress?: (answered: number, finished: boolean) => void }) {
+export function MoodCheck({ courses = [], onProgress }: { courses?: Course[]; onProgress?: (answered: number, finished: boolean) => void }) {
   const theme = useTheme();
   const tonight = useStore((s) => s.tonight);
   const [step, setStep] = useState(0);
@@ -24,12 +25,24 @@ export function MoodCheck({ onProgress }: { onProgress?: (answered: number, fini
   const pop = useRef(new Animated.Value(1)).current;
   const doneLine = useRef(copy.mood.done[Math.floor(Math.random() * copy.mood.done.length)]).current;
   const steps = copy.mood.steps;
-  const finished = step >= steps.length;
+  const [skipped, setSkipped] = useState(false);
+  const [having, setHaving] = useState<Course[]>([]);
+  const total = steps.length + (courses.length > 1 ? 1 : 0);
+  const finished = skipped || step >= total;
 
   useEffect(() => {
     onProgress?.(step, finished);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+  }, [step, finished]);
+
+  const toggle = (c: Course) => {
+    Haptics.selectionAsync().catch(() => {});
+    setHaving((h) => (h.includes(c) ? h.filter((x) => x !== c) : [...h, c]));
+  };
+  const pickNow = () => {
+    setTonight({ ...(tonight ?? {}), courses: courses.filter((c) => having.includes(c)) });
+    setStep(total);
+  };
 
   const answer = (s: Step, value: string) => {
     if (chosen) return;
@@ -51,17 +64,29 @@ export function MoodCheck({ onProgress }: { onProgress?: (answered: number, fini
 
   return (
     <View style={[styles.card, { backgroundColor: theme.soft }]}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Caps>{copy.mood.intro}</Caps>
-        <View style={styles.dots} accessible accessibilityLabel={`${Math.min(step, steps.length)} of ${steps.length}`}>
-          {steps.map((s, i) => (
-            <View key={s.key} style={[styles.dot, { backgroundColor: i < step ? WINE : theme.line }]} />
+      {/* Label and dots side by side when they fit; on narrower phones the dots move to their own line. */}
+      <Row wrap style={{ justifyContent: 'space-between' }}>
+        <Caps style={{ flexShrink: 1 }}>{copy.mood.intro}</Caps>
+        <View style={styles.dots} accessible accessibilityLabel={`${Math.min(step, total)} of ${total}`}>
+          {Array.from({ length: total }, (_, i) => (
+            <View key={i} style={[styles.dot, { backgroundColor: skipped || i < step ? WINE : theme.line }]} />
           ))}
         </View>
       </Row>
       <Animated.View style={[{ gap: 12 }, slide]}>
         {finished ? (
           <H2>{doneLine}</H2>
+        ) : step === steps.length ? (
+          <>
+            <H2>{copy.mood.courses.q}</H2>
+            <Fine>{copy.mood.courses.sub}</Fine>
+            <Row wrap gap={8}>
+              {courses.map((c) => (
+                <Chip key={c} on={having.includes(c)} label={having.includes(c) ? `✓ ${copy.mood.courses.names[c]}` : copy.mood.courses.names[c]} onPress={() => toggle(c)} />
+              ))}
+            </Row>
+            <Cta label={copy.mood.courses.go} onPress={pickNow} />
+          </>
         ) : (
           <>
             <H2>{steps[step].q}</H2>
@@ -85,12 +110,12 @@ export function MoodCheck({ onProgress }: { onProgress?: (answered: number, fini
               })}
             </View>
             <Row>
-              <Pill label={copy.mood.skip} onPress={() => setStep(steps.length)} />
+              <Pill label={copy.mood.skip} onPress={() => setSkipped(true)} />
             </Row>
           </>
         )}
       </Animated.View>
-      {finished ? null : <Fine>{' '}</Fine>}
+      {finished || step >= steps.length ? null : <Fine>{' '}</Fine>}
     </View>
   );
 }

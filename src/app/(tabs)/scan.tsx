@@ -9,13 +9,16 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { Lamp } from '../../components/Lamp';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
+import { PrivacyNotice, usePrivacyNotice } from '../../components/PrivacyNotice';
 import { Body, Caps, Cta, Fine, H1, H2, Pill, Row, Screen, Stack, Strong, TopBar, useCompact } from '../../components/ui';
+import { TunePrompt, useTunePrompt } from '../../components/TunePrompt';
+import { LOOK, MenuCamera } from '../../components/MenuCamera';
 import { copy } from '../../copy/en';
 import { BAR_SPACE, MAX_PAGES, MAX_PDF_BASE64, pending, scanBus } from '../../nav';
 import { askLocation, currentSpot, locationAllowed } from '../../services/location';
 import { nearbyMenus, type NearbyMenu } from '../../services/nearby';
 import { prepareMenuPhoto } from '../../services/photo';
-import { canPick, knownPlaces, markSeen, paywallOn, picksAvailable, useStore } from '../../state/store';
+import { ateAt, canPick, knownPlaces, markSeen, paywallOn, picksAvailable, useStore } from '../../state/store';
 import { ThemeProvider, useTheme } from '../../theme';
 import { night } from '../../theme/colors';
 
@@ -42,10 +45,11 @@ export default function Scan() {
   // One photo per page of the menu. Nothing is read until the person says so.
   const [pages, setPages] = useState<string[]>([]);
   const [full, setFull] = useState(false);
+  const [look, setLook] = useState(LOOK);
   const [note, setNote] = useState('');
   const places = knownPlaces(visits, menus);
   // Ask how it was once they've had time to eat, not while the plate is still on its way.
-  const toJudge = visits.find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
+  const toJudge = ateAt(visits).find((v) => !v.verdict && Date.now() - new Date(v.date).getTime() > ASK_AFTER);
   const stale = (iso: string) => Date.now() - new Date(iso).getTime() > STALE_AFTER;
 
   const addPage = useCallback((base64: string | null | undefined) => {
@@ -151,7 +155,10 @@ export default function Scan() {
   // the height that the heading, the buttons and the floating tab bar need.
   const insets = useSafeAreaInsets();
   const [headHeight, setHeadHeight] = useState(80);
-  const cameraWithPages = Math.max(140, Math.min((width - 48) * (4 / 3), height - insets.top - Math.max(insets.bottom, 12) - headHeight - AROUND_CAMERA));
+  // Always a height, never an aspect ratio: iOS keeps an old ratio when it's taken away, and then the box runs off the screen.
+  const boxWidth = width - 48;
+  const cameraEmpty = boxWidth / (compact ? (short ? 1.45 : 1.2) : 3 / 4);
+  const cameraWithPages = Math.max(140, Math.min(boxWidth * (4 / 3), height - insets.top - Math.max(insets.bottom, 12) - headHeight - AROUND_CAMERA));
   // The guide opens by itself once, before the first scan. The short wait lets a page that opens
   // right after onboarding (your name) go first; the guide then follows when that one closes.
   const path = usePathname();
@@ -164,6 +171,8 @@ export default function Scan() {
     }, 400);
     return () => clearTimeout(t);
   }, [path, showGuide]);
+  const privacyNotice = usePrivacyNotice();
+  const tunePrompt = useTunePrompt();
   const whereOn = useFeature('whereWhat');
   const wrappedOn = useFeature('wrapped');
   const selling = useStore((s) => paywallOn(s));
@@ -193,12 +202,14 @@ export default function Scan() {
       )}
 
       {toJudge && pages.length === 0 ? <Feedback key={toJudge.id} visit={toJudge} /> : null}
+      {privacyNotice && !toJudge && pages.length === 0 ? <PrivacyNotice /> : null}
+      {tunePrompt && !privacyNotice && !toJudge && pages.length === 0 ? <TunePrompt /> : null}
 
-      <View style={[styles.camera, compact && { aspectRatio: short ? 1.45 : 1.2 }, pages.length > 0 && { aspectRatio: undefined, height: cameraWithPages }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
+      <View style={[styles.camera, { height: pages.length > 0 ? cameraWithPages : cameraEmpty }, { backgroundColor: theme.soft, borderColor: theme.dim }]}>
         {permission?.granted ? (
           <>
-            {full ? null : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />}
             <ThemeProvider palette={night}>
+              {full ? null : <MenuCamera ref={camera} look={look} onLook={setLook} onReady={() => setReady(true)} />}
               <View style={[styles.expand, styles.scrim]}>
                 <Pill label={copy.home.fullScreen} onPress={() => setFull(true)} />
               </View>
@@ -246,8 +257,8 @@ export default function Scan() {
         <SafeAreaProvider>
         <ThemeProvider palette={night}>
         <View style={{ flex: 1, backgroundColor: '#000' }}>
-          {full && permission?.granted ? <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} /> : null}
-          <SafeAreaView style={styles.fullUi} edges={['top', 'bottom']}>
+          {full && permission?.granted ? <MenuCamera ref={camera} look={look} onLook={setLook} onReady={() => setReady(true)} bottom={Math.max(insets.bottom, 12) + 146} /> : null}
+          <SafeAreaView pointerEvents="box-none" style={styles.fullUi} edges={['top', 'bottom']}>
             <Row style={{ justifyContent: 'space-between' }}>
               <View style={styles.scrim}>
                 <Pill label={copy.home.fullClose} onPress={() => setFull(false)} />
@@ -267,10 +278,10 @@ export default function Scan() {
         </SafeAreaProvider>
       </Modal>
 
-      {whereOn || (wrappedOn && visits.length > 0) ? (
+      {whereOn || (wrappedOn && ateAt(visits).length > 0) ? (
         <Row wrap style={{ justifyContent: 'center' }}>
           {whereOn ? <Pill label={copy.where.entry} onPress={() => router.push('/where')} /> : null}
-          {wrappedOn && visits.length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
+          {wrappedOn && ateAt(visits).length > 0 ? <Pill label={copy.wrapped.entry} onPress={() => router.push('/wrapped')} /> : null}
         </Row>
       ) : null}
 
@@ -318,7 +329,7 @@ export default function Scan() {
 }
 
 const styles = StyleSheet.create({
-  camera: { aspectRatio: 3 / 4, borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  camera: { borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   expand: { position: 'absolute', top: 12, right: 12 },
   scrim: { backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 22 },
   count: { position: 'absolute', top: 12, left: 12 },

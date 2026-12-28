@@ -14,3 +14,10 @@ test('"Was I right?" answers make later picks better than the swipe test alone',
   const late = (xs: number[]) => mean(xs.slice(-4));
   assert.ok(late(r.learned) > late(r.frozen), `learned ${late(r.learned)} vs frozen ${late(r.frozen)}`);
 });
+
+test('saying what you love makes the very first picks clearly better than swipes alone', () => {
+  const early = (xs: number[]) => mean(xs.slice(0, 3));
+  const quiet = early(simulate(300, 3, 11).learned);
+  const told = early(simulate(300, 3, 11, 0.8).learned);
+  assert.ok(told > quiet + 0.1, `told ${told} vs quiet ${quiet}`);
+});

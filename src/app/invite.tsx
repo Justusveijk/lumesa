@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
 import { Lamp } from '../components/Lamp';
-import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
+import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar, FONT_CAP } from '../components/ui';
 import { copy } from '../copy/en';
 import { demoMode } from '../services/config';
 import { claimInvite, keepInviteCode, type ClaimResult } from '../services/invites';
@@ -58,6 +58,7 @@ function Invite() {
           <Body>{signedIn ? c.claimSub : c.loggedOut}</Body>
           {done ? null : (
             <TextInput
+              maxFontSizeMultiplier={FONT_CAP}
               value={code}
               onChangeText={(t) => {
                 setCode(t.toUpperCase().replace(/[^A-Z0-9]/g, ''));

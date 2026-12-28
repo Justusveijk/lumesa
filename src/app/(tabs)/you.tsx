@@ -4,14 +4,14 @@ import { Pressable, Share, View } from 'react-native';
 import { useFeature } from '../../components/Feature';
 import { Feedback } from '../../components/Feedback';
 import { Lamp, type LampMood } from '../../components/Lamp';
-import { Body, Box, Caps, Chip, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
+import { Body, Box, Caps, Chip, Cta, Divider, Fine, H1, H2, Pill, Row, Screen, Stat, Strong, TopBar } from '../../components/ui';
 import { copy } from '../../copy/en';
-import { tasteTitle } from '../../engine/lines';
-import { lampLevel } from '../../engine/taste';
+import { plateNames, tasteTitle } from '../../engine/lines';
+import { lampLevel, leanings, platesOf } from '../../engine/taste';
 import { BAR_SPACE } from '../../nav';
-import type { DrinkStyle } from '../../engine/types';
+import type { DrinkStyle, Feature } from '../../engine/types';
 import { inviteLink, myInvite, type MyInvite } from '../../services/invites';
-import { stats, useStore } from '../../state/store';
+import { ateAt, reopenVisit, stats, useStore } from '../../state/store';
 import { useTheme } from '../../theme';
 
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -30,12 +30,20 @@ export default function You() {
   const [help, setHelp] = useState(false);
   const level = lampLevel(profile);
   const st = stats(visits);
-  const toJudge = visits.find((v) => !v.verdict);
+  const toJudge = ateAt(visits).find((v) => !v.verdict);
   const h = copy.you.statsHelp;
   const liked = (Object.entries(profile.drinks ?? {}) as [DrinkStyle, boolean][])
     .filter(([, v]) => v)
     .map(([k]): string | undefined => copy.drinks.styles[k]?.[0])
     .filter((n): n is string => !!n);
+  const wants = Object.entries(profile.wants ?? {}) as [Feature, 1 | -1][];
+  const words = copy.taste.words;
+  // What they said comes first, then what Lumesa noticed. A few is enough here; the rest is on the taste page.
+  const told = [
+    ...wants.filter(([, w]) => w === 1).map(([f]) => `+ ${words[f]}`),
+    ...wants.filter(([, w]) => w === -1).map(([f]) => `− ${words[f]}`),
+    ...leanings(profile).likes.map((f) => words[f]),
+  ].slice(0, 6);
   const SHOW = 5;
   const accountId = account?.id;
   useEffect(() => {
@@ -67,11 +75,17 @@ export default function You() {
         </View>
       </Row>
 
+      {/* What the picks are made of, and where to change it. */}
+      <Box>
+        {told.length > 0 ? <Row wrap gap={8}>{told.map(tag)}</Row> : <Body>{copy.taste.boxEmpty}</Body>}
+        <Cta label={copy.tune.open} onPress={() => router.push('/taste')} />
+      </Box>
+
       <Pressable onPress={() => setHelp((v) => !v)} accessibilityRole="button" accessibilityHint={copy.you.statsToggle}>
         <Row gap={12} style={{ justifyContent: 'center' }}>
-          <Stat value={String(st.visited)} label={copy.you.stats.visited} />
+          <Stat value={String(st.visited)} label={copy.you.stats.visited(st.visited)} />
           <Stat value={String(st.first)} label={copy.you.stats.first} />
-          <Stat value={String(st.wildcards)} label={copy.you.stats.wildcards} />
+          <Stat value={String(st.wildcards)} label={copy.you.stats.wildcards(st.wildcards)} />
         </Row>
       </Pressable>
       {help ? (
@@ -93,13 +107,22 @@ export default function You() {
           {visits.slice(0, 3).map((v) => (
             <View key={v.id}>
               <Divider />
-              <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Strong>{(v.picks[v.chosen] ?? v.picks[0]).dish.name}</Strong>
-                  {v.place ? <Fine>{v.place}</Fine> : null}
-                </View>
-                <Fine>{when(v.date)}</Fine>
-              </Row>
+              <Pressable
+                onPress={() => {
+                  if (reopenVisit(v.id)) router.push('/reveal');
+                }}
+                accessibilityRole="button"
+                accessibilityHint={copy.you.pastHint}
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Row style={{ justifyContent: 'space-between', paddingVertical: 14 }}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Strong>{plateNames(platesOf(v.picks[v.chosen] ?? v.picks[0]))}</Strong>
+                    {v.place || v.looked ? <Fine>{[v.place, v.looked ? copy.you.justLooked : ''].filter(Boolean).join(' · ')}</Fine> : null}
+                  </View>
+                  <Fine>{when(v.date)}</Fine>
+                </Row>
+              </Pressable>
             </View>
           ))}
         </View>

@@ -6,7 +6,8 @@ import { MoodCheck } from '../components/MoodCheck';
 import { Body, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
 import { useTheme } from '../theme';
 import { copy } from '../copy/en';
-import type { Menu } from '../engine/types';
+import { coursesOn } from '../engine/taste';
+import type { Course, Menu } from '../engine/types';
 import { pending } from '../nav';
 import { currentSpot, locatePlace } from '../services/location';
 import { matchPlace } from '../services/places';
@@ -48,6 +49,8 @@ export default function Reading() {
   const [seconds] = useState(() => (mode !== 'scan' ? 0 : isPdfAtStart() ? 30 : pagesAtStart <= 2 ? 0 : Math.round((8 + pagesAtStart * 3.2) / 5) * 5));
   const progress = useRef(new Animated.Value(0)).current;
   const [moodDone, setMoodDone] = useState(false);
+  // Known once the menu is read. With more than one course on it, the vibe card asks which ones they're having.
+  const [courses, setCourses] = useState<Course[]>([]);
   const isPdf = !!pending.pdf;
   const lines = copy.reading.lines;
 
@@ -111,6 +114,7 @@ export default function Reading() {
         const placeId = known?.id ?? menu.id;
         setFirst(menu.firstScan === true && !known);
         setLine(lines.length - 1);
+        setCourses(coursesOn(getState().profile, menu));
         setFound(true);
         Animated.timing(progress, { toValue: 1, duration: 250, useNativeDriver: false }).start();
         await wait(900);
@@ -200,6 +204,7 @@ export default function Reading() {
         ) : null}
       </Stack>
       <MoodCheck
+        courses={courses}
         onProgress={(answered, finished) => {
           mood.current = { answered, finished };
           setMoodDone(finished);

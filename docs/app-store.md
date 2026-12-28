@@ -61,7 +61,7 @@ For 1.0.2:
 >
 > Only curious about a menu? Tap "Just looking".
 >
-> Also: better on small screens and with larger text.
+> Also: zoom on the menu camera, and better on small screens and with larger text.
 
 ## 3. Screenshots
 

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { config, demoMode } from './config';
 import type { Spot } from '../state/store';
 
@@ -6,7 +7,8 @@ export type Place = { id: string; name: string; address: string; lat: number; ln
 export type Region = { north: number; east: number; south: number; west: number };
 
 // 'off' once the server says places aren't set up (or there's no server): stop asking this session.
-let state: 'unknown' | 'on' | 'off' = demoMode ? 'off' : 'unknown';
+// Always off on Android: Apple's place data may only be shown with an Apple map.
+let state: 'unknown' | 'on' | 'off' = demoMode || Platform.OS === 'android' ? 'off' : 'unknown';
 export const placesOff = () => state === 'off';
 
 async function ask(body: object): Promise<Place[]> {

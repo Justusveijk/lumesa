@@ -78,7 +78,7 @@ function Tables() {
       />
       {signedIn ? null : <Cta label={c.logIn} onPress={logIn} />}
 
-      <Sheet open={open !== null} onClose={() => show(null)}>
+      <Sheet typing open={open !== null} onClose={() => show(null)}>
         <H2 style={{ fontSize: 26, lineHeight: 29 }}>{open === 'join' ? c.joinTitle : c.nameTitle}</H2>
         <TextInput
           autoFocus

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, TextInput } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, TextInput } from 'react-native';
 import { Body, Caps, Cta, Fine, H1, Pill, Screen, Stack, TopBar } from '../components/ui';
 import { copy } from '../copy/en';
 import { getState, setPerson } from '../state/store';
@@ -12,7 +12,7 @@ export default function Name() {
   const [handle, setHandle] = useState(() => (getState().person.handle ? `@${getState().person.handle}` : ''));
   const input = [styles.input, { backgroundColor: theme.tint, color: theme.text }];
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Screen fit>
         <TopBar left={copy.brand} right={<Pill label={copy.name.back} onPress={() => router.back()} />} />
         <Stack>

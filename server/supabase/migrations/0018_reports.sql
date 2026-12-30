@@ -1,5 +1,5 @@
--- Reporting a table, or a person at it (26 December 2026). NOT applied to the live database yet.
--- Paste into the Supabase SQL editor and run. Safe to run more than once.
+-- Reporting a table, or a person at it (26 December 2026). Applied to the live database on 30 December 2026.
+-- Safe to run more than once.
 -- (0016 is taken by the parked Friends were here branch.)
 --
 -- Google Play and the App Store both ask for this in apps where people see what others write.
